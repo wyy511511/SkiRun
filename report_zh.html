@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>高山滑雪遥测报告</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  /* Layout: one reading column (max 940px) under a sticky section bar; options A/B/C side by side on wide screens, stacked on phones; the roadmap is a 16-day grid in its own horizontal scroller. Race times sit in dark timing-board chips, like the broadcast clock. */
+  --bg:#f3f5f7; --surface:#ffffff; --surface-2:#f6f8fa;
+  --ink:#0f1a26; --ink-2:#44505c; --muted:#66727e; --line:#dce2e8;
+  --accent:#1c5fbf; --accent-soft:#e8f0fb; --on-accent:#ffffff;
+  --gain:#0b7a35; --gain-soft:#e3f2e7; --loss:#c22f2f; --loss-soft:#fbe8e8;
+  --board:#0e1a28; --board-ink:#f3f6f9; --bib-bg:#ffffff; --bib-ink:#111111;
+  --s1:#2a78d6; --s2:#eb6834; --base:#8b949c; --grid:#e9edf1; --axis:#bfc7cf;
+  --band-a:#f3f6f9; --band-b:#e9eef3;
+  --t-all:#52667b; --t-b:#2a78d6; --t-c:#eb6834;
+  --shadow:rgba(15,26,38,.14);
+  --font-body:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-num:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1016; --surface:#131a22; --surface-2:#18212b;
+    --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
+    --accent:#70a9f5; --accent-soft:#15253a; --on-accent:#0b1016;
+    --gain:#45c675; --gain-soft:#12281b; --loss:#ff7373; --loss-soft:#33191b;
+    --board:#04080c; --board-ink:#f3f6f9; --bib-bg:#ffffff; --bib-ink:#111111;
+    --s1:#3987e5; --s2:#d95926; --base:#7f8a95; --grid:#1f2933; --axis:#3a4652;
+    --band-a:#151d26; --band-b:#1b2430;
+    --t-all:#8ea3b8; --t-b:#3987e5; --t-c:#d95926;
+    --shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1016; --surface:#131a22; --surface-2:#18212b;
+  --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
+  --accent:#70a9f5; --accent-soft:#15253a; --on-accent:#0b1016;
+  --gain:#45c675; --gain-soft:#12281b; --loss:#ff7373; --loss-soft:#33191b;
+  --board:#04080c; --board-ink:#f3f6f9; --bib-bg:#ffffff; --bib-ink:#111111;
+  --s1:#3987e5; --s2:#d95926; --base:#7f8a95; --grid:#1f2933; --axis:#3a4652;
+  --band-a:#151d26; --band-b:#1b2430;
+  --t-all:#8ea3b8; --t-b:#3987e5; --t-c:#d95926;
+  --shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--font-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:940px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+p,li{max-width:46em}
+p{margin:.6em 0}
+ul,ol{padding-left:1.3em;margin:.6em 0}
+li{margin:.3em 0}
+code{font-family:var(--font-num);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+small,.small{font-size:13px;color:var(--muted)}
+
+/* header */
+header.top{padding-block:40px 28px}
+.eyebrow{font-size:13px;letter-spacing:.04em;color:var(--muted)}
+h1{font-size:clamp(26px,4.4vw,36px);line-height:1.3;margin:.35em 0 .45em;text-wrap:balance;letter-spacing:.01em}
+.lede{color:var(--ink-2);font-size:17px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-block;font-size:13px;line-height:1.6;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+.chip b{color:var(--ink);font-weight:600}
+.chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--s2);margin-right:6px;vertical-align:1px}
+.summary{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 20px}
+.summary .row{display:grid;grid-template-columns:5em 1fr;gap:14px;padding-block:12px;border-bottom:1px solid var(--line)}
+.summary .row:last-child{border-bottom:0}
+.summary .k{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.05em;padding-top:2px}
+.summary p{margin:0}
+@media (max-width:520px){.summary .row{grid-template-columns:1fr;gap:2px}}
+
+/* section nav */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding-block:5px}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;font-size:14px;color:var(--ink-2);text-decoration:none;padding:6px 10px;border-radius:6px}
+nav.toc a:hover{background:var(--accent-soft);color:var(--ink)}
+nav.toc a.on{color:var(--accent);font-weight:600}
+nav.toc a span{font-family:var(--font-num);font-size:12px;margin-right:4px;color:var(--muted)}
+
+/* sections */
+main section{padding-block:48px 8px;scroll-margin-top:52px}
+h2{font-size:26px;line-height:1.35;margin:0 0 .5em;text-wrap:balance;display:flex;align-items:baseline;gap:12px}
+h2 .n{flex:none;font:600 14px/1.6 var(--font-num);color:var(--accent);border:1.5px solid currentColor;border-radius:6px;padding:0 7px;transform:translateY(-3px)}
+h3{font-size:19px;line-height:1.45;margin:2.1em 0 .5em;text-wrap:balance;scroll-margin-top:60px}
+.note{background:var(--accent-soft);border-radius:12px;padding:14px 18px;margin:1.1em 0}
+.note .lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent);margin-bottom:2px}
+.note.plain{background:var(--surface-2);border:1px solid var(--line)}
+.note.plain .lbl{color:var(--ink-2)}
+.note p{margin:.3em 0}
+.cols2{columns:2 17em;column-gap:2.5em}
+.cols2 li{break-inside:avoid}
+
+/* race-specific inline elements */
+.tb{font:600 .92em/1 var(--font-num);font-variant-numeric:tabular-nums;background:var(--board);color:var(--board-ink);padding:3px 6px;border-radius:4px;white-space:nowrap}
+.gain,.loss{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.gain{color:var(--gain)} .loss{color:var(--loss)}
+.bib{display:inline-block;min-width:2em;text-align:center;font:700 12px/1.45 var(--font-num);background:var(--bib-bg);color:var(--bib-ink);border:1.5px solid var(--bib-ink);border-radius:3px;padding:0 4px;vertical-align:1px}
+.kmh{font-family:var(--font-num);font-size:.86em;color:var(--muted);white-space:nowrap}
+
+/* tables */
+.tbl{overflow-x:auto;margin:1em 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--surface-2);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.hl{background:var(--accent-soft);font-weight:600}
+tr.sum td{background:var(--surface-2);font-weight:600}
+.rate{white-space:nowrap}
+
+/* cards */
+.two{display:grid;grid-template-columns:1fr;gap:16px;margin:1em 0}
+@media (min-width:720px){.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.card h4{margin:0 0 2px;font-size:17px}
+.card .sub{font-size:13px;color:var(--muted);margin-bottom:8px}
+.card ul{padding-left:1.1em;margin:0}
+.card li{font-size:15px}
+
+/* figures */
+figure{margin:1.2em 0}
+figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:var(--surface-2)}
+figcaption{font-size:13.5px;color:var(--ink-2);margin-top:8px;line-height:1.65}
+
+/* charts */
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px;margin:1.1em 0}
+.chart .ch{font-weight:600;font-size:15.5px;margin:0 4px 2px}
+.chart .cs{font-size:13px;color:var(--muted);margin:0 4px 8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2);margin:4px 4px 6px}
+.legend>span,.legend>label{display:inline-flex;align-items:center;gap:7px}
+.legend input{accent-color:var(--accent);margin:0}
+.kl{display:inline-block;width:18px;height:0;border-top:2px solid var(--s1)}
+.kl.dash{border-top-style:dashed}
+.kl.base{border-top-color:var(--base)}
+.kd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--s2)}
+.kd.ring{background:transparent;border:2px solid var(--s2)}
+.kd.gate{background:var(--s1)} .kd.gate.ring{border-color:var(--s1);background:transparent}
+.kr{display:inline-block;width:10px;height:12px;border-radius:2px;background:var(--s1)}
+.kr.hot{background:var(--s2)}
+.kr.gain{background:var(--gain)} .kr.loss{background:var(--loss)}
+.plot{position:relative;outline-offset:4px}
+.plot svg{display:block;max-width:100%;height:auto;overflow:visible}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.split{stroke:var(--axis);stroke-width:1}
+.tick{fill:var(--muted);font-size:12px;font-family:var(--font-num)}
+.lab{fill:var(--ink-2);font-size:12.5px}
+.labm{fill:var(--muted);font-size:11.5px}
+.val{fill:var(--ink);font-size:12.5px;font-weight:600;font-family:var(--font-num)}
+.lab,.labm,.val{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.ttl{fill:var(--muted);font-size:12px}
+.l-base{stroke:var(--base);stroke-width:2;fill:none;stroke-linecap:round}
+.l-raw{stroke:var(--s1);stroke-width:1;opacity:.45;fill:none}
+.l-est{stroke:var(--s1);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.l-est.weak{stroke-dasharray:5 5}
+.d-off{fill:var(--s2);stroke:var(--surface);stroke-width:2}
+.d-anchor{fill:var(--surface);stroke:var(--s2);stroke-width:2.5}
+.f-gain{fill:var(--gain)} .f-loss{fill:var(--loss)}
+.cross{stroke:var(--ink-2);stroke-width:1}
+.hit{fill:transparent;cursor:crosshair}
+.d-est{fill:var(--s1);stroke:var(--surface);stroke-width:2}
+.area{fill:var(--s1);fill-opacity:.1;stroke:none}
+.l-prof{stroke:var(--s1);stroke-width:2;fill:none;stroke-linejoin:round}
+.d-gate{fill:var(--s1);stroke:var(--surface);stroke-width:2}
+.d-gate.del{fill:var(--surface);stroke:var(--s1);stroke-width:2}
+.band-a{fill:var(--band-a)} .band-b{fill:var(--band-b)}
+.bar1{fill:var(--s1)} .bar2{fill:var(--s2)}
+.tip{position:absolute;pointer-events:none;min-width:200px;max-width:280px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px var(--shadow);border-radius:8px;padding:8px 11px;font-size:13px;line-height:1.55;z-index:3}
+.tip .hd{color:var(--muted);font-size:12px;margin-bottom:3px}
+.tip .r{display:grid;grid-template-columns:16px auto 1fr;gap:8px;align-items:center}
+.tip .v{font-family:var(--font-num);font-weight:700;color:var(--ink);white-space:nowrap}
+.tip .n{color:var(--ink-2)}
+.k-est,.k-base,.k-raw{display:inline-block;width:14px;height:0;border-top:2px solid var(--s1)}
+.k-base{border-top-color:var(--base)} .k-raw{border-top-width:1px;opacity:.6}
+.k-off{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--s2)}
+.k-bar,.k-bar2{display:inline-block;width:9px;height:11px;border-radius:2px;background:var(--s1)}
+.k-bar2{background:var(--s2)}
+.k-prof{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--s1)}
+details.more{margin:.8em 0}
+details.more summary{cursor:pointer;color:var(--accent);font-size:14.5px;padding:4px 0}
+details.more[open] summary{margin-bottom:6px}
+.gloss{display:grid;grid-template-columns:minmax(9em,auto) 1fr;gap:6px 16px;font-size:15px;margin:.4em 0}
+.gloss dt{font-weight:600}
+.gloss dd{margin:0;color:var(--ink-2)}
+@media (max-width:520px){.gloss{grid-template-columns:1fr;gap:0}.gloss dd{margin-bottom:8px}}
+
+/* options A/B/C */
+.opts{display:grid;grid-template-columns:1fr;gap:16px;margin:1.2em 0}
+@media (min-width:860px){.opts{grid-template-columns:repeat(3,1fr)}}
+.opt{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.opt.rec{border:2px solid var(--accent);padding:19px}
+.opt .oh{display:flex;align-items:center;gap:12px}
+.opt .letter{flex:none;width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:700 22px var(--font-num);color:var(--accent);background:var(--accent-soft)}
+.opt.rec .letter{background:var(--accent);color:var(--on-accent)}
+.opt h4{margin:0;font-size:17px;line-height:1.35}
+.opt .badge{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);margin-top:1px}
+.opt .one{font-size:15px;margin:0;color:var(--ink)}
+.opt .lbl{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-top:4px}
+.opt ul{margin:0;padding-left:1.1em}
+.opt li{font-size:14.5px;margin:.2em 0}
+.opt .facts{margin-top:auto;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.opt .facts dt{color:var(--muted)}
+.opt .facts dd{margin:0;font-weight:600}
+
+/* roadmap */
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:1em 0}
+.gantt{display:grid;grid-template-columns:minmax(310px,3.6fr) repeat(16,minmax(30px,1fr));min-width:830px;font-size:13px}
+.gantt .h{padding:8px 0 6px;text-align:center;color:var(--muted);border-bottom:1px solid var(--line);font-family:var(--font-num);line-height:1.3}
+.gantt .h.we{color:var(--ink-2)}
+.gantt .h.today{color:var(--accent);font-weight:700}
+.gantt .h.due{color:var(--loss);font-weight:700}
+.gantt .lab0{padding:8px 12px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:600}
+.gantt .lab{padding:7px 12px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;line-height:1.45}
+.gantt .bgc{border-bottom:1px solid var(--line);border-left:1px solid var(--grid)}
+.gantt .bgc.we{background:var(--surface-2)}
+.gantt .bgc.today{background:var(--accent-soft)}
+.gantt .bar{align-self:center;height:14px;border-radius:4px;margin:0 3px;z-index:1}
+.gantt .bar.all{background:var(--t-all)} .gantt .bar.b{background:var(--t-b)} .gantt .bar.c{background:var(--t-c)}
+.gantt .ms{align-self:center;justify-self:center;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;font:600 11px var(--font-num);color:var(--ink-2)}
+.gantt .ms i{width:11px;height:11px;transform:rotate(45deg);background:var(--ink);border-radius:2px}
+.gantt .ms.due i{background:var(--loss)}
+.oc{display:inline-flex;gap:2px;flex:none}
+.oc b{font:600 10.5px/1.5 var(--font-num);width:15px;text-align:center;border-radius:3px;color:var(--muted);border:1px solid var(--line)}
+.oc b.on{color:var(--ink);border-color:var(--ink-2)}
+.mslist{list-style:none;padding:0;display:grid;gap:4px;font-size:15px}
+.mslist b{font-family:var(--font-num)}
+
+/* architecture */
+.flow{display:grid;grid-template-columns:1fr;gap:10px;margin:1em 0;padding:0;list-style:none}
+@media (min-width:760px){.flow{grid-template-columns:repeat(5,1fr)}}
+.flow li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;max-width:none;min-width:0}
+.flow .sn{font:600 12px var(--font-num);color:var(--accent)}
+.flow h4{margin:2px 0 4px;font-size:15px}
+.flow p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.6}
+.srcs{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;margin:1em 0;font-size:15px}
+.src{justify-self:start;font:600 12px/1.6 var(--font-num);padding:1px 8px;border-radius:4px;border:1.5px solid var(--ink-2);color:var(--ink);white-space:nowrap}
+.src.m{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.src.mo{border-style:dashed}
+.src.cd{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.src.ma{border-style:dotted}
+
+/* form */
+.form fieldset{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 16px 10px;margin:0 0 12px;min-width:0}
+.form legend{font-weight:600;padding:0 6px;font-size:15.5px}
+.form .hint{font-size:13px;color:var(--muted);margin:0 4px 6px;max-width:none}
+.form label{display:flex;gap:10px;align-items:flex-start;padding:6px 6px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1.6}
+.form label:hover{background:var(--surface-2)}
+.form input[type=radio]{margin-top:.38em;accent-color:var(--accent);flex:none;width:16px;height:16px}
+.form .rec-tag{font-size:12px;font-weight:600;color:var(--accent)}
+.form input[type=text],.form textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.form textarea{min-height:90px;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.btn{font:inherit;font-size:15px;font-weight:600;border-radius:8px;padding:9px 18px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+#answerOut{width:100%;min-height:250px;font:14px/1.7 var(--font-num);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#copyStatus{font-size:14px;color:var(--ink-2)}
+
+/* files */
+pre.tree{font:13.5px/1.7 var(--font-num);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:1em 0}
+pre.tree .c{color:var(--muted)}
+footer{padding-block:48px 56px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+
+<header class="top wrap">
+  <div class="eyebrow">Cloudflare × U.S. Ski &amp; Snowboard 挑战赛 · 高山滑雪比赛遥测（Alpine Race Telemetry）</div>
+  <h1>把比赛录像变成教练看得懂的速度和时间差</h1>
+  <p class="lede">项目中文报告：这个挑战要做什么，我们已经发现了什么，三个可选方案，到截止日的路线图，以及需要你做的决定。</p>
+  <div class="meta">
+    <span class="chip">更新 <b>2026-11-15（周日）</b></span>
+    <span class="chip">截止 <b>11 月 30 日（周一）</b>，还剩 15 天</span>
+    <span class="chip"><span class="dot"></span>进度：<b>分析完成，等你选方案</b></span>
+  </div>
+  <div class="summary">
+    <div class="row"><div class="k">任务</div><p>做一个部署在 Cloudflare 上的网页。教练播放比赛视频时，画面上显示用时、速度，以及和另一名选手相比领先或落后几秒。</p></div>
+    <div class="row"><div class="k">发现</div><p>两段视频正好相反。滑降（DH）画面上有官方计时和测速，我们已经能自动读出来；超级大回转（SG）画面上一个数字都没有。</p></div>
+    <div class="row"><div class="k">结果</div><p>只看摄像机画面、不看计时，我们算出的分段时间差和官方结果平均只差 <b>0.04 秒</b>（简单方法差 0.23 秒）。目前只验证了 1 对选手。</p></div>
+    <div class="row"><div class="k">你要做的</div><p>看完<a href="#plans">第 3 部分</a>的三个方案，到<a href="#input">第 6 部分</a>选一个、回答几个问题，点“生成我的回答”，再复制粘贴给 Claude。</p></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="章节">
+  <div class="wrap">
+    <a href="#challenge"><span>1</span>挑战</a>
+    <a href="#find"><span>2</span>发现</a>
+    <a href="#plans"><span>3</span>方案 A B C</a>
+    <a href="#roadmap"><span>4</span>路线图</a>
+    <a href="#arch"><span>5</span>怎么做</a>
+    <a href="#input"><span>6</span>你的意见</a>
+    <a href="#files"><span>7</span>文件与版本</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 -->
+<section id="challenge">
+  <h2><span class="n">1</span>挑战是什么</h2>
+  <p>高山滑雪是计时项目：选手一个接一个在同一条赛道上滑，总用时最短的人赢。最终成绩只告诉你谁最快。教练想知道得更多：谁在哪一段带的速度更多？谁在哪里丢了时间？哪一段决定了胜负？</p>
+  <p>这个挑战要做的，就是把比赛录像变成教练的分析工具：在视频画面上直接显示速度、逐秒用时和时间差。</p>
+
+  <h3>网页需要有什么（主办方的清单）</h3>
+  <ul>
+    <li>播放比赛视频</li>
+    <li>叠加显示<b>估计的当前速度</b></li>
+    <li>叠加显示<b>逐秒的比赛用时</b></li>
+    <li>至少能<b>比较两次滑行</b>，或者和一条参考时间线比较</li>
+    <li>标出在哪里领先、在哪里落后：比参考快的路段标<span class="gain">绿色</span>，慢的标<span class="loss">红色</span></li>
+    <li>视频下方有<b>速度和时间差的图表</b></li>
+    <li>一段<b>总结</b>：比赛大概在哪几段赢、在哪几段输</li>
+    <li>可选：SG 视频显示“大约在第 X 个门”（要用到赛道表格）</li>
+  </ul>
+
+  <h3>规则和限制</h3>
+  <div class="note">
+    <span class="lbl">最重要的四条</span>
+    <ol>
+      <li>必须<b>部署在 Cloudflare</b> 上。</li>
+      <li>必须<b>同时适用于 SG 和 DH</b> 两段视频。</li>
+      <li>核心功能<b>不能依赖赛道地图</b>。DH 没有地图；SG 的赛道表格只是加分项，而且不能拿来套在 DH 上。</li>
+      <li>这是训练分析原型，<b>不是官方计时</b>，数字可以是近似值。但必须诚实：每个数字都要标明是测量的、估计的、插值的、人工标注的，还是来自赛道数据。</li>
+    </ol>
+  </div>
+
+  <h3>评委看什么（评分标准）</h3>
+  <ol class="cols2">
+    <li>对教练和运动员是否有用</li>
+    <li>视频叠加层是否清楚</li>
+    <li>速度和计时估计的质量</li>
+    <li>赛道位置估计的质量（如果做了）</li>
+    <li>能不能看出时间在哪里赢、在哪里输</li>
+    <li>是否诚实地处理不确定性</li>
+    <li>原型的技术质量</li>
+    <li>Cloudflare 部署的质量</li>
+    <li>最终演示的质量</li>
+  </ol>
+
+  <h3>要交什么</h3>
+  <p>部署好的网址、GitHub 仓库链接，以及一份简短的方法说明。说明里要写：用了哪些视频；两种项目是否都能用；是否用了 SG 表格；速度和时间差怎么估计；做了哪些假设；已知的局限；评委复现最佳例子的步骤；不确定性说明。</p>
+
+  <h3>主办方给的素材</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>文件</th><th>内容</th><th>特点</th></tr></thead>
+      <tbody>
+        <tr><td>DH 滑降视频（2025-12-04）</td><td>2 小时 41 分，19.1 GB</td><td><b>带图形信号</b>（dirty feed）：有官方计时、分段、测速</td></tr>
+        <tr><td>SG 超级大回转视频（2025-12-05）</td><td>2 小时 22 分，16.9 GB</td><td><b>干净信号</b>（clean feed）：比赛中画面上没有计时图形</td></tr>
+        <tr><td>SG 赛道表格（.xlsx）</td><td>37 个门 + 终点</td><td>每个门的距离、落差、坡度、角度；只适用于 SG</td></tr>
+        <tr><td>两份说明文档（.docx）</td><td>挑战说明、入门资料</td><td>文件夹里各有一份内容相同的副本</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details class="more">
+    <summary>术语小词典（看不懂的词可以在这里查）</summary>
+    <dl class="gloss">
+      <dt>超级大回转 Super-G（SG）</dt><dd>速度项目，门比较多，有明显的转弯。</dd>
+      <dt>滑降 Downhill（DH）</dt><dd>最快的项目，赛道更长，转弯更少，速度可超过 120 km/h。</dd>
+      <dt>门 gate</dt><dd>选手必须通过的旗门。SG 的门是红色和蓝色交替；“慢门”（delayed gate）会让路线变长、节奏变慢。</dd>
+      <dt>分段计时 split</dt><dd>赛道中途的计时点。这场 DH 有 4 个分段 + 终点。</dd>
+      <dt>区段 sector</dt><dd>两个计时点之间的一段赛道。这场 DH 有 5 个区段。</dd>
+      <dt>号码布 bib</dt><dd>选手的出发号码，例如 <span class="bib">11</span>。</dd>
+      <dt>时间差 gap / delta</dt><dd>在同一个位置，两名选手用时的差。正数表示落后，负数表示领先。</dd>
+      <dt>参考选手 reference</dt><dd>拿来比较的对象，比如冠军。</dd>
+      <dt>OCR</dt><dd>文字识别：从画面上的数字图形自动读出文字。</dd>
+      <dt>对齐 alignment</dt><dd>找出两次滑行中“同一个位置”分别对应哪一刻。</dd>
+      <dt>DTW 动态时间规整</dt><dd>把两段快慢不同的序列一一对上的算法，这里用来对齐两次滑行的画面。</dd>
+      <dt>锚点 anchor</dt><dd>已经确定的对应点，例如出发、终点、官方分段，用来固定对齐结果。</dd>
+    </dl>
+  </details>
+</section>
+
+<!-- 2 -->
+<section id="find">
+  <h2><span class="n">2</span>我们发现了什么</h2>
+
+  <h3>两段视频正好相反</h3>
+  <div class="two">
+    <div class="card">
+      <h4>DH 滑降 · 12 月 4 日</h4>
+      <div class="sub">带图形信号：答案就在画面上</div>
+      <ul>
+        <li>官方计时钟：比赛中显示到 0.1 秒，经过计时点时显示到 0.01 秒。</li>
+        <li>4 个分段 + 终点，每个区段的排名和差距，选手名字。</li>
+        <li>LIVE SPEED 实时测速表，但只在部分镜头里出现，大约占每次滑行的 19%。</li>
+        <li>0:09–1:56 连续比赛，约每 2 分钟一名选手；1:56–2:18 比赛中断约 22 分钟；2:28 公布成绩，Odermatt 以 <span class="tb">1:29.84</span> 夺冠。</li>
+        <li>晴天，阴影清楚：两次滑行的画面能匹配上约 65%。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>SG 超级大回转 · 12 月 5 日</h4>
+      <div class="sub">干净信号：只能靠视频本身</div>
+      <ul>
+        <li>比赛中画面上没有计时、分段和速度。时间只能从视频里的事件得到：出发、过门、到达终点。</li>
+        <li>每次滑行的镜头顺序都一样：出发房特写 → 出发 → 远景 → 12–18 个固定机位镜头（每个 3–15 秒）→ 终点 → 回放。这是“不用地图对齐”的基础。</li>
+        <li>回放前后有 FIS 动画转场，可以自动识别并排除。</li>
+        <li>有出发杆特写时，出发时刻能精确到约 0.03 秒，但这个镜头不是每次都有；终点线常常不在画面里，终点误差约 0.2–0.3 秒。</li>
+        <li>阴天下雪，对比度低：画面只能匹配上约 53%。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">
+    <span class="lbl">所以策略是</span>
+    <p>先在 DH 上验证方法（DH 有官方答案可以对照），再把同样的方法用到 SG（SG 没有答案）。</p>
+  </div>
+  <figure>
+    <a href="analysis/figures/09_dh_graphics_bottom_strip_clock_speed.jpg"><img src="analysis/figures/09_dh_graphics_bottom_strip_clock_speed.jpg" width="1920" height="600" loading="lazy" alt="DH 转播画面底部的四个截图：实时测速、分段速度、计时钟和选手名字条"></a>
+    <figcaption>DH 画面底部的四个例子（从上到下）：① 实时测速 115 km/h，计时钟 1:00.4；② 分段 4：速度 95.7 km/h（比对手慢 3.3），用时 1:20.11，领先 0.43 秒（绿色）；③ 比赛中的计时钟 20.3；④ 到终点后的名字条：号码、终点时间和与领先者的差距。OCR 程序读的就是这些数字。</figcaption>
+  </figure>
+  <figure>
+    <a href="analysis/figures/02_run_structure_one-frame-per-shot_08m52-12m24.jpg"><img src="analysis/figures/02_run_structure_one-frame-per-shot_08m52-12m24.jpg" width="1920" height="1296" loading="lazy" alt="SG 视频 8 分 52 秒到 12 分 24 秒之间每个镜头取一帧"></a>
+    <figcaption>SG 视频 8:52–12:24，每个镜头取一帧。每次滑行都按同样的机位顺序出现，所以“摄像机在拍哪里”就能说明“选手在赛道哪里”。</figcaption>
+  </figure>
+
+  <h3>OCR 读出的官方数据（例子）</h3>
+  <p>程序逐帧读取 DH 画面上的计时钟和测速表。下面是冠军 Marco Odermatt（瑞士，<span class="bib">11</span>）和美国选手 Ryan Cochran-Siegle（<span class="bib">4</span>）的读数。两人的出发时刻都从计时钟每 0.1 秒跳动一次的时刻反推出来，精确到约 ±1 毫秒。</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>计时点</th><th>Odermatt <span class="bib">11</span></th><th>Cochran-Siegle <span class="bib">4</span></th><th>时间差<br><span class="small">Cochran-Siegle − Odermatt</span></th><th>这一区段</th></tr></thead>
+      <tbody>
+        <tr><td>分段 1</td><td class="num"><span class="tb">25.77</span> <span class="kmh">89.2 km/h</span></td><td class="num"><span class="tb">25.68</span> <span class="kmh">90.5 km/h</span></td><td><span class="gain">−0.09</span></td><td>区段 1：快 <span class="gain">0.09</span></td></tr>
+        <tr><td>分段 2</td><td class="num"><span class="tb">50.71</span></td><td class="num"><span class="tb">51.27</span></td><td><span class="loss">+0.56</span></td><td>区段 2：慢 <span class="loss">0.65</span> ← 输在这里</td></tr>
+        <tr><td>分段 3</td><td class="num"><span class="tb">1:04.72</span> <span class="kmh">119.8 km/h</span></td><td class="num"><span class="tb">1:05.12</span> <span class="kmh">118.8 km/h</span></td><td><span class="loss">+0.40</span></td><td>区段 3：快 <span class="gain">0.16</span></td></tr>
+        <tr><td>分段 4</td><td class="num"><span class="tb">1:20.11</span> <span class="kmh">95.7 km/h</span></td><td class="num"><span class="tb">1:20.54</span> <span class="kmh">99.0 km/h</span></td><td><span class="loss">+0.43</span></td><td>区段 4：慢 <span class="loss">0.03</span></td></tr>
+        <tr><td>终点</td><td class="num"><span class="tb">1:29.84</span></td><td class="num"><span class="tb">1:30.14</span></td><td><span class="loss">+0.30</span></td><td>区段 5：快 <span class="gain">0.13</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><b>只看数据就能讲出比赛故事：</b>Cochran-Siegle 在分段 1 还领先 0.09 秒，在区段 2 丢了 0.65 秒，这就是输掉比赛的地方。后面他在区段 3 和区段 5 一共追回 0.29 秒（区段 4 又慢了 0.03 秒），最后落后 0.30 秒。</p>
+  <p><b>三个自检都通过了：</b>① 终点差 +0.30 和电视上的排名图形一致；② 画面上 Odermatt 在分段 4 显示“95.7 km/h，−3.3”，正好等于 95.7 − 99.0（Cochran-Siegle 在同一点的速度）；③ 每个官方时间都在计时钟走到这个数字后 0.02–0.05 秒出现。</p>
+
+  <h3 id="validate">关键验证：只看画面，能算出时间差吗？</h3>
+  <p><b>方法（不需要赛道地图）：</b>转播的摄像机位置是固定的，每名选手经过同一个位置时，同一台摄像机拍到的画面很相似。程序把两次滑行的画面逐帧比较，找到“画面最像”的对应时刻（DTW 动态时间规整）。如果 Odermatt 在第 t 秒到达某处，Cochran-Siegle 在第 t′ 秒到达同一处，时间差就是 t′ − t。</p>
+  <p><b>物理平滑：</b>原始匹配有噪声，时间差会在一两秒内大幅跳动，这在物理上不可能。所以再做一次平滑：时间差只能慢慢变化（约 10 秒的尺度），画面匹配越可靠的地方权重越大，出发和终点固定。平滑强度在看答案之前就按物理定好了，没有用官方分段去调参数。</p>
+  <p><b>检验：</b>只告诉程序出发和终点，让它预测中间 4 个分段的时间差，再和官方数据对比。</p>
+
+  <div class="chart" id="gapChart">
+    <div class="ch">Cochran-Siegle 比 Odermatt 慢多少秒（正数 = 落后）</div>
+    <div class="cs">横轴：Odermatt 的比赛用时（秒）。上方色条：<span class="kr gain"></span> 这一区段 Cochran-Siegle 更快，<span class="kr loss"></span> 更慢。把鼠标移到图上，或用 Tab 选中后按 ← → 键，可以看到每一刻的数值。</div>
+    <div class="legend">
+      <span><span class="kd"></span><span>官方分段时间差（OCR 读取，<b>测量值</b>）</span></span>
+      <span><span class="kd ring"></span>给定的锚点（出发、终点）</span>
+      <span><span class="kl"></span><span>视频画面对齐（<b>估计值</b>）</span></span>
+      <span><span class="kl dash"></span>画面匹配弱的部分</span>
+      <span><span class="kl base"></span>简单方法：终点差平均分摊</span>
+      <label><input type="checkbox" id="showRaw">显示原始匹配（平滑前）</label>
+    </div>
+    <div class="plot" tabindex="0" aria-label="时间差曲线图：官方分段时间差、视频对齐估计和简单方法的对比。下方表格有同样的数字。"><svg role="img" aria-hidden="true"></svg><div class="tip" hidden></div></div>
+    <noscript><p class="small">图表需要 JavaScript。下方表格有同样的数字。</p></noscript>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>计时点</th><th class="num">官方时间差</th><th class="num">视频对齐（平滑后）</th><th class="num">原始匹配</th><th class="num">简单方法</th></tr></thead>
+      <tbody>
+        <tr><td>分段 1</td><td class="num">−0.09</td><td class="num hl">−0.16</td><td class="num">−0.30</td><td class="num">+0.09</td></tr>
+        <tr><td>分段 2</td><td class="num">+0.56</td><td class="num hl">+0.56</td><td class="num">+0.80</td><td class="num">+0.17</td></tr>
+        <tr><td>分段 3</td><td class="num">+0.40</td><td class="num hl">+0.40</td><td class="num">+0.60</td><td class="num">+0.22</td></tr>
+        <tr><td>分段 4</td><td class="num">+0.43</td><td class="num hl">+0.52</td><td class="num">+0.60</td><td class="num">+0.27</td></tr>
+        <tr class="sum"><td>平均 / 最大误差</td><td class="num">—</td><td class="num hl">0.04 / 0.09 秒</td><td class="num">0.21 / 0.24 秒</td><td class="num">0.23 / 0.39 秒</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note plain">
+    <span class="lbl">要谨慎地看这个结果</span>
+    <p>只有 1 对选手、4 个检查点，两个 0.00 的完全吻合有一部分是运气。原始匹配本身只比简单方法好一点，真正起作用的是物理平滑。SG 光线更差（画面匹配 53%，DH 是 65%），误差会更大，除非再加上过门时刻作为锚点。下一步：至少验证 10 对 DH 选手，并把误差分布显示在网页上。</p>
+  </div>
+
+  <h3 id="course">SG 赛道表格能带来什么（可选加分项）</h3>
+  <p>表格里有 <b>37 个门 + 终点</b>：门到门直线距离合计 <b>1,672.9 米</b>，总落差 <b>528.8 米</b>，平均坡度 0.316，慢门是 5、19、23 号。我们用它做了一个简单的物理模型（重力、空气阻力、雪面摩擦、转弯损失），按一次约 71.3 秒的 SG 滑行校准。</p>
+  <div class="chart" id="courseChart">
+    <div class="ch">SG 赛道剖面，以及“每少 1 km/h 要付出多少时间”</div>
+    <div class="cs">上图：相对终点的高度（米）。下图：在这个门之后少 1 km/h，到终点会多花多少毫秒（物理模型估计）。横轴：距出发的距离（米）。</div>
+    <div class="legend">
+      <span><span class="kd gate"></span>门</span>
+      <span><span class="kd gate ring"></span>慢门</span>
+      <span><span class="kr"></span>每少 1 km/h 的终点代价</span>
+      <span><span class="kr hot"></span>代价最高的 4 个门</span>
+    </div>
+    <div class="plot" tabindex="0" aria-label="SG 赛道剖面和每个门的速度代价图。下方可以展开完整数据表。"><svg role="img" aria-hidden="true"></svg><div class="tip" hidden></div></div>
+  </div>
+  <p><b>模型给出的速度：</b>上段陡坡约 73–104 km/h，最高约 108 km/h，平缓段最低约 68 km/h。</p>
+  <p><b>教练能用的结论：</b>在进入平缓段前后（G26–G29），每少 1 km/h，终点要多花约 <b>0.09 秒</b>；在上段陡坡（G3–G13）只多花约 <b>0.04 秒</b>。也就是说，带进平缓段的速度，价值是陡坡上的 2 倍多。</p>
+  <p><b>表格还能做的事：</b></p>
+  <ul>
+    <li>距离轴：显示“第 17 门 · 约 812 米”</li>
+    <li>门到门速度 = 距离 ÷ 时间：SG 上最好的速度估计</li>
+    <li>区段标签：起点段、上段陡坡、中段、平缓段、终段</li>
+    <li>模型补全没有测量的速度，并排除不可能的数值（例如超过能量上限的速度）</li>
+    <li>过门时刻作为对齐的锚点，提高 SG 时间差的精度</li>
+  </ul>
+  <p class="small">限制：模型是“先验估计”，不是测量，网页上要标为“模型”；71.3 秒只是粗略用时；表格里的 Angle 列没有说明含义，我们只用它的大小；没有 GPS 坐标；只适用于 SG。</p>
+  <details class="more">
+    <summary>查看每个门的数据表</summary>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>门</th><th class="num">距出发（米）</th><th class="num">相对终点高度（米）</th><th class="num">模型速度（km/h）</th><th class="num">每少 1 km/h 代价（毫秒）</th><th>类型</th><th class="num">角度</th><th>区段</th></tr></thead>
+        <tbody id="gateRows"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <h3>还没解决的问题</h3>
+  <ul>
+    <li>验证样本太少：只有 1 对选手。</li>
+    <li>DH 的测速表只覆盖约 19% 的时间，其余时间的速度要估计。</li>
+    <li>SG 没有官方计时：出发和终点要靠画面检测，终点误差约 0.2–0.3 秒。</li>
+    <li>OCR 偶尔会读错（例如一个 94 km/h 的错误读数），需要用物理规则过滤。</li>
+    <li>电脑硬盘只剩约 12 GB，处理时不能产生大的中间文件。</li>
+    <li>评委可能觉得 DH 部分“只是把电视图形再读一遍”，所以要突出我们新增的价值：分段之间的连续时间差、区段分析、任意两人对比，以及在没有图形的 SG 上也能用。</li>
+  </ul>
+</section>
+
+<!-- 3 -->
+<section id="plans">
+  <h2><span class="n">3</span>三个方案</h2>
+  <p>三个方案是一层一层叠加的：B 包含 A 的全部，C 包含 B 的全部。区别是做多少、风险多大、需要多少时间。</p>
+  <div class="opts">
+    <article class="opt">
+      <div class="oh"><div class="letter">A</div><div><h4>官方数据版</h4><span class="badge">稳妥的最小版本</span></div></div>
+      <p class="one">把 DH 画面上的官方数据读出来，做成一个清楚的对比播放器。</p>
+      <div class="lbl">做什么</div>
+      <ul>
+        <li>DH：读出全部约 60 名选手的出发、分段、终点和速度，任选两人对比</li>
+        <li>分段之间的时间差用直线连接（标为“插值”）</li>
+        <li>速度只在测速表出现时显示（标为“测量”）</li>
+        <li>SG：自动找出每次滑行的出发和终点，显示逐秒用时和终点差</li>
+        <li>网页：视频 + 叠加层 + 图表，部署在 Cloudflare</li>
+      </ul>
+      <div class="lbl">优点</div>
+      <ul><li>风险低；数字大多是测量值，最容易做到诚实</li></ul>
+      <div class="lbl">缺点</div>
+      <ul><li>SG 很弱：没有中途的时间差和速度</li><li>分段之间只是直线</li><li>评委可能觉得新意不够</li></ul>
+      <dl class="facts"><dt>时间</dt><dd>约 6–7 天</dd><dt>风险</dt><dd>低</dd></dl>
+    </article>
+    <article class="opt rec">
+      <div class="oh"><div class="letter">B</div><div><h4>视频对齐版</h4><span class="badge">推荐</span></div></div>
+      <p class="one">在 A 的基础上，用摄像机画面对齐任意两次滑行，得到每一刻的时间差，DH 和 SG 都能用。</p>
+      <div class="lbl">做什么</div>
+      <ul>
+        <li>A 的全部内容</li>
+        <li>画面对齐 + 物理平滑：每一秒都知道领先或落后多少</li>
+        <li>DH：官方分段作为锚点，同时用来检验；扩大到 10 对以上，误差统计放在网页上</li>
+        <li>SG：出发和终点作为锚点，中途时间差来自画面对齐，并标出可信度（匹配弱的地方用虚线）</li>
+        <li>速度：测量值 + 从对齐曲线推出的相对速度</li>
+      </ul>
+      <div class="lbl">优点</div>
+      <ul><li>正好满足“两种视频都能用、不依赖地图、诚实标注不确定性”</li><li>有验证数据支撑，技术亮点明显</li></ul>
+      <div class="lbl">缺点</div>
+      <ul><li>导播切换的镜头不同时，匹配会变差，需要可信度和人工检查</li><li>SG 光线差，误差会比 DH 大；SG 的绝对速度仍然较弱</li></ul>
+      <dl class="facts"><dt>时间</dt><dd>约 10–11 天</dd><dt>风险</dt><dd>中</dd></dl>
+    </article>
+    <article class="opt">
+      <div class="oh"><div class="letter">C</div><div><h4>物理模型 + 教练洞察版</h4><span class="badge">进阶</span></div></div>
+      <p class="one">在 B 的基础上，用 SG 赛道表格和物理模型给出位置、速度和教练建议。</p>
+      <div class="lbl">做什么</div>
+      <ul>
+        <li>B 的全部内容</li>
+        <li>SG：半自动标注过门时刻（程序提示“约在 G17”，人按一个键确认）</li>
+        <li>门到门速度 = 距离 ÷ 时间；画面显示“约在第 17 门”</li>
+        <li>物理模型补全没有测量的速度（标为“模型”）</li>
+        <li>区段分析和“每少 1 km/h 的代价”提示</li>
+        <li>自动教练总结：Workers AI 只负责措辞，数字全部来自计算</li>
+        <li>可选：两名选手的重影叠加；教练和运动员同步观看</li>
+      </ul>
+      <div class="lbl">优点</div>
+      <ul><li>教练价值和演示效果最好；SG 的速度估计最好</li></ul>
+      <div class="lbl">缺点</div>
+      <ul><li>赛道部分只适用于 SG，要向评委说明</li><li>模型有假设；过门标注需要人工时间</li><li>时间最紧，可能做不完</li></ul>
+      <dl class="facts"><dt>时间</dt><dd>约 14–15 天，几乎没有缓冲</dd><dt>风险</dt><dd>高</dd></dl>
+    </article>
+  </div>
+  <div class="note">
+    <span class="lbl">我的建议</span>
+    <p>选 <b>B</b> 作为主线。如果 11 月 25 日前 B 已经完成，再从 C 里加两个已经有数据、成本很低的部分：SG 区段标签（陡坡 / 平缓段）和“每少 1 km/h 的代价”提示，大约 1 天。</p>
+  </div>
+
+  <h3>和评分标准对照</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>评分标准</th><th>A 官方数据版</th><th>B 视频对齐版</th><th>C 进阶版</th></tr></thead>
+      <tbody>
+        <tr><td>对教练和运动员有用</td><td class="rate">◐ 部分</td><td class="rate">● 强</td><td class="rate">● 强</td></tr>
+        <tr><td>速度和计时估计质量</td><td>◐ DH 计时好，SG 弱</td><td>◐ 计时好，速度一般</td><td>● 强</td></tr>
+        <tr><td>赛道位置估计（可选）</td><td>— 不做</td><td>— 不做</td><td>● 仅 SG</td></tr>
+        <tr><td>看出哪里赢、哪里输</td><td>◐ 只在分段点</td><td>● 每一刻</td><td>● 每一刻 + 区段分析</td></tr>
+        <tr><td>诚实处理不确定性</td><td>● 强</td><td>● 强，有验证数据</td><td>● 强，但要标注模型假设</td></tr>
+        <tr><td>技术质量</td><td>◐ 部分</td><td>● 强</td><td>● 强</td></tr>
+        <tr><td>按时完成的把握</td><td>高</td><td>中高</td><td>中低</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">● 强　◐ 部分　— 不涉及。叠加层清楚程度、部署质量和演示质量主要取决于打磨时间：A 留给打磨的时间最多，C 最少。</p>
+</section>
+
+<!-- 4 -->
+<section id="roadmap">
+  <h2><span class="n">4</span>路线图（按推荐方案 B）</h2>
+  <p>今天是 11 月 15 日（周日），截止日是 11 月 30 日（周一）。每一行右边的 A B C 表示哪些方案需要做这项工作。</p>
+  <div class="legend">
+    <span><span class="kr" style="background:var(--t-all)"></span>所有方案都要做</span>
+    <span><span class="kr" style="background:var(--t-b)"></span>方案 B 和 C</span>
+    <span><span class="kr" style="background:var(--t-c)"></span>只在方案 C（B 有空时可以加）</span>
+    <span><span class="kd" style="background:var(--ink);border-radius:2px;transform:rotate(45deg)"></span>里程碑</span>
+  </div>
+  <div class="gwrap"><div class="gantt" id="gantt" role="table" aria-label="路线图：11 月 15 日到 30 日的任务安排"></div></div>
+  <ul class="mslist">
+    <li><b>M1 · 11/21（周六）</b>：第一个能打开的网址，A 的核心功能可用</li>
+    <li><b>M2 · 11/25（周三）</b>：方案 B 的功能全部完成</li>
+    <li><b>M3 · 11/29（周日）</b>：停止加新功能，只修问题</li>
+    <li><b>11/30（周一）</b>：提交截止</li>
+  </ul>
+  <p><b>如果选 A：</b>去掉蓝色的三行（画面对齐、验证、SG 连续时间差），大约 11/24 就能完成，多出来的时间用来打磨界面和演示。</p>
+  <p><b>如果选 C：</b>橙色那一行变成 3 天（过门标注、门到门速度、物理模型、教练总结），功能要到 11/28 才能完成，只剩 1 天写说明和提交，风险高。</p>
+</section>
+
+<!-- 5 -->
+<section id="arch">
+  <h2><span class="n">5</span>怎么做出来（技术架构）</h2>
+  <ol class="flow">
+    <li><div class="sn">①</div><h4>本地电脑处理</h4><p>Python 把长视频切成每次滑行，去掉回放，OCR 读计时，检测出发和终点，对齐画面，估计速度。</p></li>
+    <li><div class="sn">②</div><h4>输出两样东西</h4><p>每次滑行一个短视频片段（720p），加一个遥测数据文件（JSON）。</p></li>
+    <li><div class="sn">③</div><h4>Cloudflare R2</h4><p>存放视频片段和数据，约 5–6 GB，在 10 GB 免费额度内。</p></li>
+    <li><div class="sn">④</div><h4>Workers + D1</h4><p>Workers 提供网页和接口；D1 数据库存选手、锚点和人工修正。</p></li>
+    <li><div class="sn">⑤</div><h4>教练的浏览器</h4><p>视频 + 叠加层（用时、速度、时间差）+ 下方图表 + 总结。</p></li>
+  </ol>
+  <h3>每个数字都标明来源</h3>
+  <p>这是评分标准里“诚实处理不确定性”的关键。网页上每个数字旁边都会显示它的来源：</p>
+  <div class="srcs">
+    <span class="src m">测量 MEASURED</span><span>OCR 读出的官方数字，或者数视频帧得到的时间</span>
+    <span class="src">插值 INTERPOLATED</span><span>两个锚点之间，由画面对齐推算出来的值</span>
+    <span class="src mo">模型 MODEL</span><span>物理模型给出的估计</span>
+    <span class="src cd">赛道数据 COURSE DATA</span><span>来自 SG 赛道表格</span>
+    <span class="src ma">人工 MANUAL</span><span>人工标注或修正的值</span>
+  </div>
+  <p>DH 画面本来就有电视图形，所以我们的叠加层放在左上角或侧边，不能挡住它们。</p>
+</section>
+
+<!-- 6 -->
+<section id="input">
+  <h2><span class="n">6</span>需要你的意见</h2>
+  <p>选好后点“生成我的回答”，再点“复制”，然后粘贴到 Claude Code 里发给我。没想好的可以空着。你填的内容只保存在这个浏览器里，不会上传。</p>
+  <form id="inputs" class="form" autocomplete="off">
+    <fieldset>
+      <legend>1. 你选哪个方案？</legend>
+      <label><input type="radio" name="q1" id="q1a" value="A · 官方数据版">A · 官方数据版（稳妥的最小版本）</label>
+      <label><input type="radio" name="q1" id="q1b" value="B · 视频对齐版">B · 视频对齐版 <span class="rec-tag">推荐</span></label>
+      <label><input type="radio" name="q1" id="q1c" value="C · 物理模型 + 教练洞察版">C · 物理模型 + 教练洞察版（进阶）</label>
+      <label><input type="radio" name="q1" id="q1d" value="还不确定，想先讨论">还不确定，想先讨论</label>
+    </fieldset>
+    <fieldset>
+      <legend>2. 你有 Cloudflare 账号吗？</legend>
+      <p class="hint">网页部署在 Workers 上，视频片段放在 R2。开通 R2 时 Cloudflare 可能会要求绑定付款方式（有 10 GB 免费额度，我们预计用 5–6 GB）。</p>
+      <label><input type="radio" name="q2" id="q2a" value="有账号，R2 已开通">有账号，R2 已开通</label>
+      <label><input type="radio" name="q2" id="q2b" value="有账号，还没开通 R2">有账号，还没开通 R2</label>
+      <label><input type="radio" name="q2" id="q2c" value="还没有账号">还没有账号</label>
+      <label><input type="radio" name="q2" id="q2d" value="不确定">不确定</label>
+    </fieldset>
+    <fieldset>
+      <legend>3. GitHub 仓库</legend>
+      <p class="hint">提交时要给评委仓库链接。仓库公开后，提交记录里的名字和邮箱（来自你电脑的 git 设置）别人也能看到；如果介意，可以改用 GitHub 提供的隐私邮箱。</p>
+      <label><input type="radio" name="q3" id="q3a" value="有账号，仓库可以公开">有账号，仓库可以公开</label>
+      <label><input type="radio" name="q3" id="q3b" value="有账号，先设为私有">有账号，先设为私有</label>
+      <label><input type="radio" name="q3" id="q3c" value="还没有账号">还没有账号</label>
+      <p class="hint" style="margin-top:8px">GitHub 用户名（可选）</p>
+      <input type="text" id="ghUser" placeholder="例如 your-name">
+    </fieldset>
+    <fieldset>
+      <legend>4. 写代码怎么分工？</legend>
+      <label><input type="radio" name="q4" id="q4a" value="Claude 主写，我检查和测试">Claude 主写，我检查和测试</label>
+      <label><input type="radio" name="q4" id="q4b" value="一起写，我想边做边学">一起写，我想边做边学</label>
+      <label><input type="radio" name="q4" id="q4c" value="我主写，Claude 帮忙">我主写，Claude 帮忙</label>
+    </fieldset>
+    <fieldset>
+      <legend>5. 你每天大概能投入多少时间？</legend>
+      <label><input type="radio" name="q5" id="q5a" value="少于 1 小时">少于 1 小时</label>
+      <label><input type="radio" name="q5" id="q5b" value="1–3 小时">1–3 小时</label>
+      <label><input type="radio" name="q5" id="q5c" value="3 小时以上">3 小时以上</label>
+    </fieldset>
+    <fieldset>
+      <legend>6. 演示时重点展示哪些选手？</legend>
+      <p class="hint">主办方之一是美国滑雪和单板滑雪协会，用美国选手做演示可能更容易引起共鸣（只是建议）。</p>
+      <label><input type="radio" name="q6" id="q6a" value="冠军 Odermatt 对比美国选手（例如 Cochran-Siegle）">冠军 Odermatt 对比美国选手（例如 Cochran-Siegle）</label>
+      <label><input type="radio" name="q6" id="q6b" value="Claude 决定，能讲清楚就行">你来决定，能讲清楚就行</label>
+      <label><input type="radio" name="q6" id="q6c" value="我有指定的选手（见备注）">我有指定的选手（写在最后的备注里）</label>
+    </fieldset>
+    <fieldset>
+      <legend>7. 网页用什么语言？</legend>
+      <label><input type="radio" name="q7" id="q7a" value="只用英文">只用英文（评委看英文）</label>
+      <label><input type="radio" name="q7" id="q7b" value="英文 + 中文切换">英文 + 中文切换</label>
+    </fieldset>
+    <fieldset>
+      <legend>8. 以后每完成一步，要不要自动保存一个版本（git 提交）？</legend>
+      <label><input type="radio" name="q8" id="q8a" value="要，每完成一步就自动提交">要，每完成一步就自动提交</label>
+      <label><input type="radio" name="q8" id="q8b" value="不要，等我说了再提交">不要，等我说了再提交</label>
+    </fieldset>
+    <fieldset>
+      <legend>9. 其它想法、担心或问题</legend>
+      <textarea id="q9" placeholder="例如：我更关心……；我担心……；我不明白……"></textarea>
+    </fieldset>
+    <div class="actions">
+      <button type="submit" class="btn">生成我的回答</button>
+      <button type="button" class="btn ghost" id="copyBtn" hidden>复制</button>
+      <span id="copyStatus" role="status"></span>
+    </div>
+    <textarea id="answerOut" readonly hidden aria-label="生成的回答"></textarea>
+  </form>
+</section>
+
+<!-- 7 -->
+<section id="files">
+  <h2><span class="n">7</span>文件在哪里 · 版本管理</h2>
+  <p>项目文件夹 <code>02 - Alpine Race Telemetry</code> 里的结构：</p>
+<pre class="tree">02 - Alpine Race Telemetry/
+├── report_zh.html      <span class="c">← 这份中文报告</span>
+├── README.md           <span class="c">← 项目说明（英文）</span>
+├── .gitignore          <span class="c">← 告诉 git 哪些文件不保存</span>
+├── requirements.txt    <span class="c">← Python 需要的包</span>
+├── analysis/
+│   ├── README.md       <span class="c">← 完整的英文分析报告</span>
+│   ├── prototypes/     <span class="c">← 10 个 Python 原型脚本</span>
+│   ├── figures/        <span class="c">← 22 张图</span>
+│   └── data/           <span class="c">← 11 个数据文件</span>
+└── <span class="c">（不进 git）2 个视频、4 个 .docx、1 个 .xlsx</span></pre>
+  <h3>版本管理（git）已经建好</h3>
+  <ul>
+    <li>已经把所有分析、脚本、图和数据保存为第一个版本。以后每次改动都会留下记录，任何文件改坏了都能找回以前的版本。</li>
+    <li><b>不保存的内容：</b>两个视频（每个 17–19 GB，GitHub 单个文件上限 100 MB）；主办方提供的文档和表格（确认可以公开之前先不放进仓库）；大的中间文件。这些文件仍然在你的文件夹里，只是 git 不管它们。</li>
+    <li>目前只保存在你的电脑上，还没有上传到 GitHub。等你回答第 6 部分的问题后再上传。</li>
+  </ul>
+  <p>想自己看看的话，在终端里进入项目文件夹后可以用：<code>git status</code>（有哪些改动）、<code>git log --oneline</code>（保存记录）。不需要记这些命令，我每次工作后都会告诉你改了什么。</p>
+</section>
+
+</main>
+
+<footer class="wrap">由 Claude Code 根据 analysis/README.md 和分析数据生成 · 2026-11-15 · 图中的模型值都是估计值，不是测量值。</footer>
+
+<script>
+(() => {
+"use strict";
+const D = {"gap":[[0.0,0.0,-0.0,1],[0.5,0.0,0.004,1],[1.0,0.0,0.009,1],[1.5,0.0,0.015,0],[2.0,-0.1,0.024,0],[2.5,-0.1,0.036,0],[3.0,-0.1,0.051,0],[3.3,0.1,0.061,0],[3.7,0.2,0.074,0],[4.2,0.2,0.089,0],[4.7,0.2,0.1,0],[5.2,0.2,0.107,0],[5.7,0.2,0.11,0],[6.2,0.2,0.108,0],[6.7,0.2,0.104,0],[7.2,0.0,0.098,0],[7.7,0.0,0.092,0],[8.2,0.0,0.088,0],[8.7,0.0,0.088,0],[9.2,0.0,0.091,0],[9.7,0.0,0.098,0],[10.2,0.0,0.108,0],[10.6,0.1,0.119,0],[11.0,0.2,0.13,0],[11.5,0.2,0.144,0],[12.0,0.2,0.158,0],[12.5,0.2,0.17,0],[13.0,0.2,0.18,0],[13.5,0.2,0.188,0],[14.0,0.2,0.193,0],[14.5,0.2,0.195,0],[15.0,0.2,0.195,0],[15.5,0.2,0.192,0],[16.0,0.2,0.186,0],[16.5,0.2,0.177,0],[17.0,0.2,0.165,0],[17.5,0.2,0.151,0],[18.0,0.2,0.134,0],[18.5,0.2,0.116,0],[19.0,0.1,0.096,0],[19.5,0.0,0.076,0],[20.0,0.0,0.056,0],[20.5,0.0,0.036,0],[21.0,0.0,0.017,0],[21.5,0.0,-0.001,0],[22.0,0.0,-0.02,0],[22.5,0.0,-0.039,0],[23.0,0.0,-0.058,0],[23.5,0.0,-0.078,0],[24.0,0.0,-0.098,0],[24.5,0.0,-0.118,0],[25.0,-0.3,-0.136,0],[25.5,-0.3,-0.152,0],[26.0,-0.3,-0.163,0],[26.4,-0.2,-0.169,0],[26.8,-0.1,-0.173,0],[27.3,-0.1,-0.175,0],[27.8,-0.1,-0.175,0],[28.3,-0.1,-0.172,0],[28.8,-0.1,-0.168,0],[29.3,-0.1,-0.159,0],[29.8,-0.1,-0.146,0],[30.3,-0.1,-0.126,0],[30.8,-0.501,-0.097,0],[31.1,-0.3,-0.075,0],[31.6,-0.3,-0.03,0],[32.1,-0.3,0.026,0],[32.4,-0.1,0.064,0],[32.8,0.0,0.119,0],[32.8,0.5,0.119,0],[33.3,0.501,0.192,1],[33.8,0.501,0.269,1],[34.3,0.5,0.344,1],[34.8,0.501,0.416,1],[35.3,0.501,0.481,1],[35.8,0.5,0.536,0],[36.3,0.501,0.578,0],[36.5,0.801,0.59,0],[36.5,1.301,0.59,0],[37.0,1.301,0.608,0],[37.5,1.301,0.611,0],[38.0,0.801,0.6,0],[38.5,0.3,0.582,0],[39.0,0.0,0.564,0],[39.5,0.0,0.55,0],[39.8,0.2,0.546,0],[40.2,0.3,0.546,0],[40.6,0.4,0.553,0],[40.9,0.601,0.561,1],[41.4,0.601,0.581,0],[41.9,0.601,0.605,0],[42.3,0.701,0.627,0],[42.8,0.701,0.656,0],[43.3,0.701,0.685,0],[43.8,0.701,0.712,0],[44.2,0.801,0.733,0],[44.7,0.801,0.755,0],[45.2,0.801,0.773,0],[45.7,0.801,0.785,1],[46.1,0.901,0.791,0],[46.6,0.901,0.792,0],[47.1,0.801,0.785,0],[47.6,0.801,0.772,0],[48.1,0.801,0.752,0],[48.6,0.801,0.725,0],[49.1,0.801,0.693,0],[49.6,0.801,0.654,0],[50.1,0.801,0.611,1],[50.7,0.801,0.564,1],[51.2,0.801,0.515,1],[51.7,0.801,0.463,1],[52.2,0.801,0.41,0],[52.7,0.3,0.358,0],[53.2,0.1,0.309,0],[53.7,0.1,0.264,0],[54.2,0.1,0.225,0],[54.7,0.1,0.192,1],[55.2,0.1,0.166,1],[55.7,0.1,0.146,1],[56.2,0.1,0.131,1],[56.7,0.1,0.122,0],[57.2,0.1,0.118,1],[57.7,0.1,0.119,1],[58.2,0.1,0.125,1],[58.7,0.1,0.135,1],[59.2,0.1,0.149,1],[59.7,0.1,0.166,0],[60.2,0.1,0.187,1],[60.7,0.1,0.211,1],[61.2,0.1,0.236,1],[61.7,0.1,0.264,1],[62.1,0.2,0.286,0],[62.6,0.2,0.314,0],[63.0,0.3,0.336,0],[63.4,0.4,0.357,0],[63.8,0.5,0.374,0],[64.2,0.601,0.389,0],[64.7,0.601,0.402,0],[65.2,0.4,0.408,0],[65.7,0.4,0.41,0],[66.2,0.4,0.407,0],[66.7,0.4,0.402,1],[67.2,0.4,0.395,0],[67.7,0.4,0.387,0],[68.2,0.4,0.379,0],[68.7,0.1,0.372,0],[69.2,0.0,0.368,0],[69.7,0.0,0.367,1],[70.2,0.0,0.368,0],[70.4,0.3,0.369,0],[70.8,0.4,0.372,0],[71.2,0.501,0.374,0],[71.6,0.601,0.375,0],[72.1,0.601,0.372,0],[72.6,0.601,0.365,0],[73.1,0.601,0.354,0],[73.6,0.501,0.342,0],[74.1,0.1,0.331,0],[74.6,0.1,0.324,0],[75.1,0.1,0.324,0],[75.6,0.1,0.333,0],[76.1,0.1,0.352,0],[76.5,0.2,0.372,0],[76.8,0.4,0.389,0],[77.1,0.601,0.408,0],[77.6,0.601,0.438,0],[78.1,0.601,0.466,0],[78.6,0.601,0.489,0],[79.1,0.601,0.506,0],[79.6,0.601,0.516,0],[80.1,0.601,0.52,0],[80.6,0.501,0.519,0],[81.1,0.4,0.513,0],[81.6,0.4,0.505,0],[82.1,0.4,0.495,0],[82.5,0.5,0.486,0],[83.0,0.4,0.473,0],[83.5,0.4,0.461,0],[84.0,0.4,0.447,0],[84.5,0.4,0.431,0],[84.8,0.601,0.42,0],[85.3,0.601,0.401,0],[85.8,0.601,0.378,0],[86.3,0.2,0.354,0],[86.8,0.2,0.33,1],[87.3,0.2,0.309,0],[87.8,0.2,0.293,0],[88.3,0.1,0.283,0],[88.8,-0.2,0.281,0],[89.3,-0.2,0.288,0],[89.8,-0.2,0.3,0],[89.8,0.3,0.3,0],[89.79,0.3,0.3,0]],"off":{"a":[25.77,50.71,64.72,80.11,89.84],"b":[25.68,51.27,65.12,80.54,90.14],"va":[89.2,null,119.8,95.7,null],"vb":[90.5,null,118.8,99.0,null]},"gates":[["G1",22.0,521.1,40.6,56,"O",-29.48],["G2",56.5,508.9,57.7,45,"O",33.21],["G3",100.4,491.1,72.7,38,"O",-34.81],["G4",145.9,468.0,80.9,42,"O",53.33],["G5",172.9,457.0,81.3,44,"D",24.7],["G6",214.8,446.1,76.3,38,"O",-46.18],["G7",261.4,421.4,89.5,42,"O",31.46],["G8",312.2,402.7,92.9,40,"O",-23.64],["G9",358.1,380.9,102.2,40,"O",21.27],["G10",411.4,364.2,95.0,38,"O",-47.05],["G11",463.0,338.9,99.6,42,"O",31.73],["G12",517.3,322.4,91.3,41,"O",-46.3],["G13",570.2,297.4,96.3,46,"O",33.88],["G14",619.5,276.4,104.3,48,"O",-6.65],["G15",671.8,257.8,108.4,47,"O",21.36],["G16",726.2,241.6,98.4,49,"O",-46.46],["G17",775.9,222.0,98.4,55,"O",-21.58],["G18",827.0,202.5,99.9,62,"O",-24.51],["G19",856.2,194.1,98.3,64,"D",-12.24],["G20",903.2,185.0,90.9,63,"O",29.18],["G21",952.4,169.7,94.1,66,"O",8.7],["G22",1001.9,158.7,85.4,70,"O",44.3],["G23",1033.7,148.5,84.9,78,"D",16.21],["G24",1081.8,140.4,78.5,76,"O",-30.38],["G25",1133.0,123.8,86.4,87,"O",11.7],["G26",1182.0,109.2,94.2,93,"O",5.7],["G27",1226.6,102.1,90.1,93,"O",19.11],["G28",1274.8,93.2,87.8,94,"O",-8.1],["G29",1319.3,89.4,77.2,90,"O",30.6],["G30",1359.6,86.4,68.4,78,"O",-8.02],["G31",1393.9,82.0,68.7,63,"O",-5.56],["G32",1437.7,74.5,70.9,44,"O",-16.67],["G33",1487.3,54.1,86.1,39,"O",24.86],["G34",1533.9,32.8,94.4,39,"O",-32.11],["G35",1582.7,19.6,94.8,30,"O",-3.31],["G36",1620.7,13.6,95.2,18,"O",0.07],["G37",1664.5,2.4,98.4,3,"O",7.65],["Finish",1672.9,0.0,99.3,null,"F",null]],"secs":[["moderate","G1","G2",0.0,56.49,0.352],["steep","G3","G14",56.5,619.51,0.413],["moderate","G15","G26",619.5,1182.04,0.297],["flat","G27","G31",1182.0,1393.86,0.129],["moderate","G32","Finish",1393.9,1672.91,0.294]]};
+const NS = "http://www.w3.org/2000/svg";
+const $ = (s, r = document) => r.querySelector(s);
+const S = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const T = (parent, x, y, text, cls, anchor) => { const t = S("text", { x, y, class: cls, "text-anchor": anchor || "start" }, parent); t.textContent = text; return t; };
+const H = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const sgn = (v, d = 2) => { const a = Math.abs(v); if (a < 0.5 * Math.pow(10, -d)) return (0).toFixed(d); return (v > 0 ? "+" : "−") + a.toFixed(d); };
+function fillTip(tip, head, rows) {
+  tip.replaceChildren(H("div", "hd", head));
+  for (const r of rows) { const row = H("div", "r"); row.append(H("span", r.key || ""), H("span", "v", r.value), H("span", "n", r.label)); tip.append(row); }
+}
+function placeTip(tip, x, W, top) {
+  tip.hidden = false;
+  const tw = tip.offsetWidth; let left = x + 14;
+  if (left + tw > W) left = x - 14 - tw;
+  tip.style.left = Math.max(0, left) + "px"; tip.style.top = top + "px";
+}
+
+/* ---------- chart 1: time gap ---------- */
+const gapPlot = $("#gapChart .plot"), gapTip = $("#gapChart .tip"), rawBox = $("#showRaw");
+const A = D.off.a, B = D.off.b, FA = A[A.length - 1], FB = B[B.length - 1];
+const GAPS = A.map((a, i) => Math.round((B[i] - a) * 100) / 100);
+const baseAt = t => (FB - FA) * t / FA;
+let gapIdx = -1, gapGeo = null;
+function drawGap() {
+  const W = Math.max(300, gapPlot.clientWidth), narrow = W < 600;
+  const Ht = narrow ? 310 : 370, m = { l: 46, r: narrow ? 10 : 18, t: 58, b: 40 };
+  const svg = gapPlot.querySelector("svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`); svg.setAttribute("width", W); svg.setAttribute("height", Ht);
+  svg.replaceChildren();
+  const raw = rawBox.checked;
+  const vals = [0, ...GAPS, ...D.gap.map(g => g[2])].concat(raw ? D.gap.map(g => g[1]) : []);
+  const lo = Math.floor((Math.min(...vals) - 0.04) / 0.2), hi = Math.ceil((Math.max(...vals) + 0.04) / 0.2);
+  const X = t => m.l + t / 90 * (W - m.l - m.r);
+  const Y = v => m.t + (hi * 0.2 - v) / ((hi - lo) * 0.2) * (Ht - m.t - m.b);
+  for (let i = lo; i <= hi; i++) {
+    const y = Y(i * 0.2);
+    S("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, class: i === 0 ? "axis" : "grid" }, svg);
+    T(svg, m.l - 6, y + 4, i === 0 ? "0" : sgn(i * 0.2, 1), "tick", "end");
+  }
+  for (let t = 0; t <= 90; t += narrow ? 20 : 10) T(svg, X(t), Ht - m.b + 18, String(t), "tick", "middle");
+  T(svg, W - m.r, Ht - 4, "Odermatt 的比赛用时（秒）", "ttl", "end");
+  let pt = 0, pg = 0;
+  A.forEach((a, k) => {
+    const sec = GAPS[k] - pg, x0 = X(pt), x1 = X(a);
+    S("rect", { x: x0 + 1, y: 36, width: Math.max(0, x1 - x0 - 2), height: 6, rx: 3, class: sec > 0 ? "f-loss" : "f-gain" }, svg);
+    const txt = narrow ? `S${k + 1} ${sgn(sec)}` : `区段${k + 1} ${sec > 0 ? "慢" : "快"} ${Math.abs(sec).toFixed(2)}`;
+    T(svg, (x0 + x1) / 2, k % 2 ? 28 : 13, txt, "lab", "middle");
+    S("line", { x1, x2: x1, y1: 44, y2: Ht - m.b, class: "split" }, svg);
+    pt = a; pg = GAPS[k];
+  });
+  S("line", { x1: X(0), y1: Y(0), x2: X(FA), y2: Y(FB - FA), class: "l-base" }, svg);
+  if (raw) S("polyline", { points: D.gap.map(g => `${X(g[0]).toFixed(1)},${Y(g[1]).toFixed(1)}`).join(" "), class: "l-raw" }, svg);
+  let run = [D.gap[0]], weak = D.gap[0][3];
+  const flush = () => { if (run.length > 1) S("polyline", { points: run.map(g => `${X(g[0]).toFixed(1)},${Y(g[2]).toFixed(1)}`).join(" "), class: weak ? "l-est weak" : "l-est" }, svg); };
+  for (let i = 1; i < D.gap.length; i++) { run.push(D.gap[i]); if (D.gap[i][3] !== weak) { flush(); run = [D.gap[i]]; weak = D.gap[i][3]; } }
+  flush();
+  S("circle", { cx: X(0), cy: Y(0), r: 5, class: "d-anchor" }, svg);
+  A.forEach((a, k) => {
+    const last = k === A.length - 1, x = X(a), y = Y(GAPS[k]);
+    S("circle", { cx: x, cy: y, r: last ? 5 : 5.5, class: last ? "d-anchor" : "d-off" }, svg);
+    T(svg, last ? x - 8 : x + 9, last ? y + 20 : y - 10, sgn(GAPS[k]), "val", last ? "end" : "start");
+  });
+  const hit = S("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: Ht - m.t - m.b, class: "hit" }, svg);
+  const cross = S("line", { y1: m.t, y2: Ht - m.b, class: "cross", visibility: "hidden" }, svg);
+  const dot = S("circle", { r: 4.5, class: "d-est", visibility: "hidden" }, svg);
+  gapGeo = { X, Y, W, m, cross, dot, raw };
+  const move = e => { const r = svg.getBoundingClientRect(); const t = (e.clientX - r.left - m.l) / (W - m.l - m.r) * 90; showGap(nearestT(t)); };
+  hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
+  hit.addEventListener("pointerleave", hideGap);
+  if (gapIdx >= 0) showGap(gapIdx);
+}
+function nearestT(t) { let bi = 0, bd = Infinity; D.gap.forEach((g, i) => { const d = Math.abs(g[0] - t); if (d < bd) { bd = d; bi = i; } }); return bi; }
+function showGap(i) {
+  if (!gapGeo) return;
+  gapIdx = i;
+  const g = D.gap[i], { X, Y, W, m, cross, dot, raw } = gapGeo, x = X(g[0]);
+  cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible");
+  dot.setAttribute("cx", x); dot.setAttribute("cy", Y(g[2])); dot.setAttribute("visibility", "visible");
+  const rows = [
+    { key: "k-est", value: sgn(g[2]) + " 秒", label: "视频对齐估计" + (g[3] ? "（匹配弱）" : "") },
+    { key: "k-base", value: sgn(baseAt(g[0])) + " 秒", label: "简单方法" }
+  ];
+  if (raw) rows.push({ key: "k-raw", value: sgn(g[1]) + " 秒", label: "原始匹配" });
+  A.forEach((a, k) => { if (Math.abs(a - g[0]) <= 0.6) rows.push({ key: "k-off", value: sgn(GAPS[k]) + " 秒", label: k === A.length - 1 ? "官方（终点）" : `官方（分段 ${k + 1}）` }); });
+  fillTip(gapTip, `Odermatt 用时 ${g[0].toFixed(1)} 秒`, rows);
+  placeTip(gapTip, x, W, m.t + 4);
+}
+function hideGap() { gapIdx = -1; if (!gapGeo) return; gapGeo.cross.setAttribute("visibility", "hidden"); gapGeo.dot.setAttribute("visibility", "hidden"); gapTip.hidden = true; }
+gapPlot.addEventListener("keydown", e => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  const step = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 10 : 1);
+  const cur = gapIdx < 0 ? Math.floor(D.gap.length / 2) : gapIdx;
+  showGap(Math.min(D.gap.length - 1, Math.max(0, cur + step)));
+});
+gapPlot.addEventListener("focus", () => showGap(gapIdx < 0 ? Math.floor(D.gap.length / 2) : gapIdx));
+gapPlot.addEventListener("blur", hideGap);
+rawBox.addEventListener("change", drawGap);
+
+/* ---------- chart 2: SG course ---------- */
+const crsPlot = $("#courseChart .plot"), crsTip = $("#courseChart .tip");
+const G = D.gates, GT = G.filter(g => g[4] != null);
+const SECNAME = ["起点段", "上段陡坡", "中段", "平缓段", "终段"];
+const gnum = l => (l === "Finish" ? 99 : +l.slice(1));
+const secIdx = l => D.secs.findIndex(s => gnum(l) >= gnum(s[1]) && gnum(l) <= gnum(s[2]));
+let crsIdx = -1, crsGeo = null;
+function bar(x, y, y0, w) {
+  const r = Math.min(4, w / 2, (y0 - y) / 2), a = x - w / 2, b = x + w / 2;
+  return `M${a},${y0} V${y + r} Q${a},${y} ${a + r},${y} H${b - r} Q${b},${y} ${b},${y + r} V${y0} Z`;
+}
+function drawCourse() {
+  const W = Math.max(300, crsPlot.clientWidth), narrow = W < 600;
+  const m = { l: 46, r: narrow ? 10 : 18 };
+  const top = { y0: 46, h: narrow ? 150 : 180 }, bot = { h: narrow ? 120 : 140 };
+  bot.y0 = top.y0 + top.h + 42;
+  const Ht = bot.y0 + bot.h + 42, L = 1672.91;
+  const svg = crsPlot.querySelector("svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`); svg.setAttribute("width", W); svg.setAttribute("height", Ht);
+  svg.replaceChildren();
+  const X = d => m.l + d / L * (W - m.l - m.r);
+  const Yt = e => top.y0 + (1 - e / 550) * top.h;
+  const Yb = c => bot.y0 + (1 - c / 100) * bot.h;
+  D.secs.forEach((s, k) => {
+    const x0 = X(s[3]), x1 = X(s[4]), w = x1 - x0, cls = k % 2 ? "band-b" : "band-a";
+    S("rect", { x: x0, y: top.y0, width: w, height: top.h, class: cls }, svg);
+    S("rect", { x: x0, y: bot.y0, width: w, height: bot.h, class: cls }, svg);
+    if (w > 40) T(svg, (x0 + x1) / 2, top.y0 - 22, SECNAME[k], "lab", "middle");
+    if (w > 64) T(svg, (x0 + x1) / 2, top.y0 - 7, `坡度 ${s[5].toFixed(2)}`, "labm", "middle");
+  });
+  for (let e = 0; e <= 500; e += 100) { const y = Yt(e); S("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, class: e ? "grid" : "axis" }, svg); T(svg, m.l - 6, y + 4, String(e), "tick", "end"); }
+  const pts = [[0, 528.8]].concat(G.map(g => [g[1], g[2]]));
+  const line = pts.map(p => `${X(p[0]).toFixed(1)},${Yt(p[1]).toFixed(1)}`).join(" ");
+  S("polygon", { points: `${X(0)},${Yt(0)} ${line} ${X(L)},${Yt(0)}`, class: "area" }, svg);
+  S("polyline", { points: line, class: "l-prof" }, svg);
+  G.forEach(g => {
+    if (g[5] === "F") return;
+    S("circle", { cx: X(g[1]), cy: Yt(g[2]), r: 4, class: g[5] === "D" ? "d-gate del" : "d-gate" }, svg);
+    if (g[5] === "D") T(svg, X(g[1]) + 6, Yt(g[2]) - 9, `慢门 ${g[0]}`, "labm", "start");
+  });
+  T(svg, X(L), Yt(0) - 8, "终点", "lab", "end");
+  T(svg, m.l, bot.y0 - 12, "在这个门之后少 1 km/h，终点多花（毫秒）", "ttl", "start");
+  for (let c = 0; c <= 100; c += 25) { const y = Yb(c); S("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, class: c ? "grid" : "axis" }, svg); T(svg, m.l - 6, y + 4, String(c), "tick", "end"); }
+  const bw = Math.max(4, Math.min(12, (W - m.l - m.r) / 38 * 0.55));
+  GT.forEach(g => S("path", { d: bar(X(g[1]), Yb(g[4]), Yb(0), bw), class: g[4] >= 90 ? "bar2" : "bar1" }, svg));
+  const pick = names => GT.filter(g => names.includes(g[0]));
+  const hot = pick(["G26", "G27", "G28", "G29"]), steep = pick(["G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "G13"]);
+  const mid = arr => arr.reduce((s, g) => s + X(g[1]), 0) / arr.length;
+  T(svg, mid(hot), Yb(94) - 8, narrow ? "约 0.09 秒" : "G26–G29：约 0.09 秒", "val", "middle");
+  T(svg, mid(steep), Yb(46) - 8, narrow ? "约 0.04 秒" : "G3–G13：约 0.04 秒", "val", "middle");
+  for (let d = 0; d <= 1600; d += narrow ? 400 : 200) T(svg, X(d), Ht - 24, d.toLocaleString("en-US"), "tick", "middle");
+  T(svg, W - m.r, Ht - 4, "距出发的距离（米）", "ttl", "end");
+  const hit = S("rect", { x: m.l, y: top.y0, width: W - m.l - m.r, height: bot.y0 + bot.h - top.y0, class: "hit" }, svg);
+  const cross = S("line", { y1: top.y0, y2: bot.y0 + bot.h, class: "cross", visibility: "hidden" }, svg);
+  const dot = S("circle", { r: 5, class: "d-est", visibility: "hidden" }, svg);
+  crsGeo = { X, Yt, W, top, cross, dot };
+  const move = e => { const r = svg.getBoundingClientRect(); const d = (e.clientX - r.left - m.l) / (W - m.l - m.r) * L; showGate(nearestGate(d)); };
+  hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
+  hit.addEventListener("pointerleave", hideGate);
+  if (crsIdx >= 0) showGate(crsIdx);
+}
+function nearestGate(d) { let bi = 0, bd = Infinity; GT.forEach((g, i) => { const x = Math.abs(g[1] - d); if (x < bd) { bd = x; bi = i; } }); return bi; }
+function showGate(i) {
+  if (!crsGeo) return;
+  crsIdx = i;
+  const g = GT[i], { X, Yt, W, top, cross, dot } = crsGeo, x = X(g[1]);
+  cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible");
+  dot.setAttribute("cx", x); dot.setAttribute("cy", Yt(g[2])); dot.setAttribute("visibility", "visible");
+  const rows = [
+    { key: g[4] >= 90 ? "k-bar2" : "k-bar", value: g[4] + " 毫秒", label: "每少 1 km/h 的终点代价" },
+    { key: "k-prof", value: Math.round(g[3]) + " km/h", label: "模型速度（估计）" },
+    { value: Math.round(g[2]) + " 米", label: "相对终点高度" },
+    { value: Math.abs(g[6]).toFixed(0) + "°", label: "门的角度（表格原值的大小）" }
+  ];
+  fillTip(crsTip, `${g[0]}${g[5] === "D" ? "（慢门）" : ""} · ${Math.round(g[1]).toLocaleString("en-US")} 米 · ${SECNAME[secIdx(g[0])]}`, rows);
+  placeTip(crsTip, x, W, top.y0 + 4);
+}
+function hideGate() { crsIdx = -1; if (!crsGeo) return; crsGeo.cross.setAttribute("visibility", "hidden"); crsGeo.dot.setAttribute("visibility", "hidden"); crsTip.hidden = true; }
+crsPlot.addEventListener("keydown", e => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  const cur = crsIdx < 0 ? 0 : crsIdx + (e.key === "ArrowLeft" ? -1 : 1);
+  showGate(Math.min(GT.length - 1, Math.max(0, cur)));
+});
+crsPlot.addEventListener("focus", () => showGate(crsIdx < 0 ? 0 : crsIdx));
+crsPlot.addEventListener("blur", hideGate);
+
+/* gate table (the chart's table view) */
+const rowsEl = $("#gateRows");
+G.forEach(g => {
+  const tr = document.createElement("tr");
+  const cells = [g[0] === "Finish" ? "终点" : g[0], Math.round(g[1]).toLocaleString("en-US"), Math.round(g[2]), Math.round(g[3]), g[4] == null ? "—" : g[4],
+    g[5] === "D" ? "慢门" : g[5] === "F" ? "终点" : "普通门", g[6] == null ? "—" : Math.abs(g[6]).toFixed(0) + "°", SECNAME[secIdx(g[0])]];
+  cells.forEach((c, j) => tr.append(H("td", [1, 2, 3, 4, 6].includes(j) ? "num" : "", String(c))));
+  rowsEl.append(tr);
+});
+
+/* ---------- roadmap ---------- */
+const DAYS = Array.from({ length: 16 }, (_, i) => 15 + i);
+const WD = ["日", "一", "二", "三", "四", "五", "六"];
+const wd = d => WD[(d - 15) % 7];
+const TAGS = { all: ["A", "B", "C"], b: ["B", "C"], c: ["C"] };
+const ROWS = [
+  ["准备：版本管理 ✓、中文报告 ✓、你选方案", "all", 15, 15],
+  ["DH 全部选手 OCR 索引（姓名、出发、分段、终点、速度）", "all", 16, 17],
+  ["SG 滑行索引（出发 / 终点检测，排除回放）", "all", 17, 18],
+  ["裁剪每次滑行的视频片段（720p）", "all", 18, 18],
+  ["Cloudflare 骨架：Workers + R2 + D1", "all", 18, 20],
+  ["播放器 + 叠加层 + 图表（DH 对比页面）", "all", 19, 21],
+  ["画面对齐 + 物理平滑（正式版）", "b", 21, 23],
+  ["DH 10 对以上验证，误差显示在网页上", "b", 23, 24],
+  ["SG 连续时间差 + 可信度", "b", 24, 25],
+  ["C 的低成本部分：区段标签、速度代价提示", "c", 26, 26],
+  ["教练总结、来源标签、手机适配、打磨", "all", 26, 27],
+  ["英文方法说明、演示步骤、README", "all", 28, 28],
+  ["功能冻结、最终部署、提交", "all", 29, 30]
+];
+const MS = [[21, "M1"], [25, "M2"], [29, "M3"], [30, "截止"]];
+const gantt = $("#gantt");
+const cell = (cls, row, col, text) => { const e = H("div", cls, text); e.style.gridRow = row; e.style.gridColumn = col; gantt.append(e); return e; };
+cell("lab0", 1, 1, "任务").setAttribute("role", "columnheader");
+DAYS.forEach((d, i) => {
+  const c = cell("h" + (["六", "日"].includes(wd(d)) ? " we" : "") + (d === 15 ? " today" : "") + (d === 30 ? " due" : ""), 1, i + 2);
+  c.setAttribute("role", "columnheader");
+  c.append(String(d), document.createElement("br"), d === 15 ? "今天" : d === 30 ? "截止" : wd(d));
+});
+const addRow = (r, labelNode) => {
+  const lab = cell("lab", r, 1); lab.setAttribute("role", "rowheader"); lab.append(labelNode);
+  DAYS.forEach((d, i) => cell("bgc" + (["六", "日"].includes(wd(d)) ? " we" : "") + (d === 15 ? " today" : ""), r, i + 2));
+  return lab;
+};
+ROWS.forEach(([text, tag, s, e], k) => {
+  const r = k + 2, lab = addRow(r, H("span", "", text));
+  const oc = H("span", "oc"); ["A", "B", "C"].forEach(o => oc.append(H("b", TAGS[tag].includes(o) ? "on" : "", o))); lab.append(oc);
+  const b = cell("bar " + tag, r, `${s - 15 + 2} / ${e - 15 + 3}`);
+  b.title = `11/${s}${e > s ? "–11/" + e : ""}`;
+});
+const msRow = ROWS.length + 2;
+addRow(msRow, H("span", "", "里程碑"));
+MS.forEach(([d, t]) => { const c = cell("ms" + (t === "截止" ? " due" : ""), msRow, d - 15 + 2); c.append(H("i"), t); });
+
+/* ---------- decision form ---------- */
+const form = $("#inputs"), out = $("#answerOut"), copyBtn = $("#copyBtn"), status = $("#copyStatus");
+const KEY = "alpine-report-zh-v1";
+const QS = [["q1", "方案"], ["q2", "Cloudflare 账号"], ["q3", "GitHub"], ["q4", "写代码的分工"], ["q5", "每天能投入的时间"], ["q6", "演示用的选手"], ["q7", "网页语言"], ["q8", "自动保存（git 提交）"]];
+function compose() {
+  const lines = ["【我的选择 · 来自中文报告 report_zh.html（2026-11-15）】"];
+  QS.forEach(([n, label], i) => {
+    const c = form.querySelector(`input[name="${n}"]:checked`);
+    let v = c ? c.value : "（未回答）";
+    if (n === "q3") { const u = $("#ghUser").value.trim(); if (u) v += "；GitHub 用户名：" + u; }
+    lines.push(`${i + 1}. ${label}：${v}`);
+  });
+  lines.push(`9. 其它：${$("#q9").value.trim() || "（无）"}`);
+  return lines.join("\n");
+}
+function save() {
+  try {
+    const o = { gh: $("#ghUser").value, note: $("#q9").value };
+    QS.forEach(([n]) => { const c = form.querySelector(`input[name="${n}"]:checked`); if (c) o[n] = c.id; });
+    localStorage.setItem(KEY, JSON.stringify(o));
+  } catch (e) { /* storage unavailable: the form still works */ }
+}
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!o) return;
+    QS.forEach(([n]) => { if (o[n]) { const el = document.getElementById(o[n]); if (el) el.checked = true; } });
+    if (o.gh) $("#ghUser").value = o.gh;
+    if (o.note) $("#q9").value = o.note;
+  } catch (e) { /* ignore */ }
+}
+form.addEventListener("input", save); form.addEventListener("change", save);
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  out.value = compose(); out.hidden = false; copyBtn.hidden = false;
+  status.textContent = "已生成。点“复制”，然后粘贴到 Claude Code 里发给我。";
+});
+copyBtn.addEventListener("click", () => {
+  const ok = () => { status.textContent = "已复制。现在切换到 Claude Code，粘贴并发送。"; };
+  const manual = () => { out.focus(); out.select(); status.textContent = "浏览器不允许自动复制：文字已经选中，请按 ⌘C（Windows 按 Ctrl+C）。"; };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(ok, manual); else manual(); } catch (e) { manual(); }
+});
+
+/* ---------- section highlight + responsive redraw ---------- */
+const links = [...document.querySelectorAll("nav.toc a")];
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll("main section[id]").forEach(s => io.observe(s));
+}
+let lastW = [0, 0], raf = 0;
+const redraw = () => {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const w = [gapPlot.clientWidth, crsPlot.clientWidth];
+    if (w[0] !== lastW[0]) drawGap();
+    if (w[1] !== lastW[1]) drawCourse();
+    lastW = w;
+  });
+};
+if ("ResizeObserver" in window) { const ro = new ResizeObserver(redraw); ro.observe(gapPlot); ro.observe(crsPlot); }
+else window.addEventListener("resize", redraw);
+drawGap(); drawCourse(); lastW = [gapPlot.clientWidth, crsPlot.clientWidth];
+load();
+})();
+</script>
+</body>
+</html>
