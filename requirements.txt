@@ -1,0 +1,4 @@
+# Python packages for analysis/prototypes (tested with Python 3.13.2, numpy 2.2.4, OpenCV 4.11.0)
+# Also needed on the PATH: ffmpeg (tested 7.1.1) and tesseract (tested 5.5.0)
+numpy>=2.2
+opencv-python>=4.11

@@ -1,0 +1,156 @@
+{
+ "start_video_s": 1837.934,
+ "start_bound": [
+  1837.9329999999939,
+  1837.9349999999938
+ ],
+ "official_times": [
+  {
+   "time_shown": "25.77",
+   "value_s": 25.77,
+   "first_seen_video_s": 1863.732,
+   "shown_for_s": 3.0,
+   "frames": 76,
+   "lag_after_event_s": 0.03,
+   "speed_kmh_at_point": 89.2
+  },
+  {
+   "time_shown": "50.71",
+   "value_s": 50.71,
+   "first_seen_video_s": 1888.69,
+   "shown_for_s": 3.0,
+   "frames": 66,
+   "lag_after_event_s": 0.05,
+   "speed_kmh_at_point": null
+  },
+  {
+   "time_shown": "1:04.72",
+   "value_s": 64.72,
+   "first_seen_video_s": 1902.671,
+   "shown_for_s": 3.0,
+   "frames": 81,
+   "lag_after_event_s": 0.02,
+   "speed_kmh_at_point": 119.8
+  },
+  {
+   "time_shown": "1:20.11",
+   "value_s": 80.11,
+   "first_seen_video_s": 1918.086,
+   "shown_for_s": 2.0,
+   "frames": 34,
+   "lag_after_event_s": 0.04,
+   "speed_kmh_at_point": 95.7
+  },
+  {
+   "time_shown": "1:29.84",
+   "value_s": 89.84,
+   "first_seen_video_s": 1927.796,
+   "shown_for_s": 0.4,
+   "frames": 11,
+   "lag_after_event_s": 0.02,
+   "speed_kmh_at_point": null
+  }
+ ],
+ "live_speed_1hz": [
+  [
+   21.03,
+   88.0
+  ],
+  [
+   22.09,
+   88.0
+  ],
+  [
+   23.13,
+   89.0
+  ],
+  [
+   24.2,
+   90.0
+  ],
+  [
+   25.2,
+   90.0
+  ],
+  [
+   53.99,
+   109.0
+  ],
+  [
+   54.99,
+   112.0
+  ],
+  [
+   56.2,
+   112.0
+  ],
+  [
+   57.2,
+   111.0
+  ],
+  [
+   58.2,
+   114.0
+  ],
+  [
+   59.2,
+   116.0
+  ],
+  [
+   60.2,
+   116.0
+  ],
+  [
+   61.2,
+   119.0
+  ],
+  [
+   62.33,
+   121.0
+  ],
+  [
+   64.5,
+   120.0
+  ],
+  [
+   69.98,
+   117.0
+  ],
+  [
+   71.34,
+   110.0
+  ],
+  [
+   72.34,
+   115.0
+  ],
+  [
+   73.35,
+   119.0
+  ],
+  [
+   74.45,
+   112.0
+  ],
+  [
+   75.58,
+   111.0
+  ],
+  [
+   76.58,
+   110.0
+  ],
+  [
+   77.58,
+   107.0
+  ],
+  [
+   78.58,
+   104.0
+  ],
+  [
+   79.59,
+   98.0
+  ]
+ ]
+}

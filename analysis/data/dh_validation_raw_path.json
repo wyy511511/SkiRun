@@ -1,0 +1,50 @@
+{
+ "points": [
+  {
+   "point": "split 1",
+   "run_a_s": 25.77,
+   "run_b_s": 25.68,
+   "official_delta_s": -0.09,
+   "predicted_delta_s": -0.301,
+   "error_s": -0.211,
+   "similarity": 0.89,
+   "baseline_delta_s": 0.086,
+   "baseline_error_s": 0.176
+  },
+  {
+   "point": "split 2",
+   "run_a_s": 50.71,
+   "run_b_s": 51.27,
+   "official_delta_s": 0.56,
+   "predicted_delta_s": 0.801,
+   "error_s": 0.241,
+   "similarity": 0.15,
+   "baseline_delta_s": 0.169,
+   "baseline_error_s": -0.391
+  },
+  {
+   "point": "split 3",
+   "run_a_s": 64.72,
+   "run_b_s": 65.12,
+   "official_delta_s": 0.4,
+   "predicted_delta_s": 0.6,
+   "error_s": 0.2,
+   "similarity": 0.647,
+   "baseline_delta_s": 0.216,
+   "baseline_error_s": -0.184
+  },
+  {
+   "point": "split 4",
+   "run_a_s": 80.11,
+   "run_b_s": 80.54,
+   "official_delta_s": 0.43,
+   "predicted_delta_s": 0.601,
+   "error_s": 0.171,
+   "similarity": 0.94,
+   "baseline_delta_s": 0.268,
+   "baseline_error_s": -0.162
+  }
+ ],
+ "mean_abs_error_s": 0.20553749999999482,
+ "baseline_mean_abs_error_s": 0.22827304096171475
+}

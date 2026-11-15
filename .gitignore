@@ -1,0 +1,54 @@
+# ---------------------------------------------------------------
+# What git does NOT save in this project, and why
+# git 不保存的内容（以及原因）
+# ---------------------------------------------------------------
+
+# 1. Broadcast videos: 17-19 GB each; GitHub rejects any file over 100 MB.
+#    They stay in this folder on your disk. git just ignores them.
+#    转播视频：每个 17-19 GB，GitHub 单个文件上限 100 MB。视频留在本地，git 不管它们。
+*.mp4
+*.MP4
+*.m4v
+*.mov
+*.MOV
+*.mxf
+*.MXF
+*.mkv
+*.avi
+*.m2ts
+*.webm
+
+# 2. Files provided by the organizers: kept on disk, not committed, until we
+#    know they may be redistributed (the repo will be shared with the judges).
+#    主办方提供的文件：只留在本地；确认可以公开后再放进仓库。
+/START HERE - Challenge Guide.docx
+/START HERE - Challenge Guide (1).docx
+/Alpine Telemetry Starter Pack.docx
+/Alpine Telemetry Starter Pack copy.docx
+/2025-12-05_Beaver-Creek_WC_Men_SG_1Run.xlsx
+~$*
+
+# 3. Large intermediate files: regenerate them with the scripts instead.
+#    大的中间文件：需要时用脚本重新生成。
+*.npy
+*.npz
+clips/
+frames/
+thumbs/
+cache/
+tmp/
+
+# 4. Tooling (Python, Node, Cloudflare Wrangler, secrets)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+
+# 5. System files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,286 @@
+# Alpine Race Telemetry: findings, solution design, prototypes
+
+Cloudflare x U.S. Ski & Snowboard Challenge, Alpine Race Telemetry track. Submissions due **2026-11-30**.
+Analysis done 2026-11-14 on both Beaver Creek men's videos (Downhill 4 Dec, Super-G 5 Dec 2025) and the Super-G course-set spreadsheet.
+
+---
+
+## TL;DR
+
+1. **The two videos are opposite cases, and the solution should use that.**
+   - **Super-G** is a *clean feed* with no clock on screen. Timing must come from video events: start push-off, gate passages, finish. The course spreadsheet is available.
+   - **Downhill** is a *dirty feed* carrying the official running clock, 4 split times plus the finish, a **LIVE SPEED** gauge, speeds at the timing points, sector gaps and racer names. The OCR prototype reads them reliably. Example: the winner's run gives start ±1 ms, splits 25.77 / 50.71 / 1:04.72 / 1:20.11, finish **1:29.84**, the same as the official result graphic.
+2. **Validate on the Downhill, apply to the Super-G.**
+   - The course-map-free method aligns two runs by matching camera views.
+   - I checked it against the official Downhill split gaps for Odermatt vs Cochran-Siegle (+0.30 s at the finish).
+   - After physically constrained smoothing, it predicted the 4 intermediate gaps with a **mean error of 0.04 s (max 0.09 s)**. A naive baseline managed 0.23 s (max 0.39 s).
+   - That is one pair and four checkpoints: promising, not yet proof.
+3. **The Super-G course sheet adds the metric layer:**
+   - a distance axis in metres and "Gate X/37";
+   - absolute speed as distance ÷ time;
+   - terrain sections;
+   - a physics speed model;
+   - a "what is 1 km/h worth at each gate" map;
+   - gate anchors that tighten the alignment.
+4. **Disk:** both videos are now present (36 GB in total), with ~12 GB free.
+
+---
+
+## 1. Folder inventory
+
+| File | What it is |
+|---|---|
+| `START HERE - Challenge Guide.docx` (+ identical `(1)` copy) | Challenge overview, dates, submission rules, links |
+| `Alpine Telemetry Starter Pack.docx` (+ identical `copy`) | The brief: required overlays, judging criteria, course-sheet column definitions |
+| `MEN SGWRLD CLN F 05-DEC-2025 10h42m59s29.mp4` | Super-G, **clean feed**, 2h22m, 16.9 GB |
+| `MEN DHWRLD DTY F 04-DEC-2025 10h27m59s29.mp4` | Downhill, **dirty feed (with graphics)**, 2h41m, 19.1 GB |
+| `2025-12-05_Beaver-Creek_WC_Men_SG_1Run.xlsx` | Optional Super-G course-set sheet (37 gates + finish) |
+| `analysis/` | This write-up, prototypes, figures, data |
+
+Both videos: 1920×1080 H.264 ~15.5 Mbps, **29.97 fps flagged interlaced (1080i, top field first)**, stereo AAC, keyframe every ~0.97 s. Software decode runs at ≈7.7× realtime; hardware (VideoToolbox) decode fails on these streams.
+
+---
+
+## 2. Super-G footage (clean feed): what it contains (verified by sampling)
+
+| Fact | Evidence | Why it matters |
+|---|---|---|
+| **No clock, split or speed graphics during runs** (only pre-race graphics and occasional "TEAM RADIO" captions) | `figures/01_*` | Timing must come from video events |
+| Pre-race 0:00–0:09; racing in blocks with long pauses (≈0:33–0:59, ≈1:20–1:31, ≈1:45–2:12); podium ≈2:19; racers ≈1:45 apart; at least one crash (bib 1) | `figures/01_*` | Splitting the feed into runs must skip pauses and flag runs that didn't finish |
+| **Each run follows the same pattern:** start-hut close-up (bib readable) → sometimes a start-wand close-up → wide start shot → 12–18 shots of 3–15 s from **fixed cameras, same order every run** → finish → reactions → replays | `figures/02_*` | The camera sequence is the backbone of the map-free alignment |
+| **Replays are bracketed by animated logo transitions** ("FIS" logo wipe, "FIS BEAVER CREEK" wipe) | `figures/02_*`, `04_*` | Detect them and exclude replays from timing |
+| **Start push-off is measurable when the wand camera is shown** (bib 3: boots behind the wand at 12:24.50, through it at 12:24.75) **but that camera isn't always shown** (racer at ≈10:37: wide shot only) | `figures/03_*` | Wand close-up ±2 fields; otherwise wide-shot exit ±0.1–0.2 s |
+| **The finish line is often out of frame** (bib 3 is already standing up at 13:36.4) | `figures/04_*` | Video-only finish ≈ ±0.2–0.3 s; rough bib 3 run time ≈ 71.3 ± 0.4 s |
+| **Audio is natural sound only**; start-clock countdown tones visible (~1.5 kHz once per second, then ~1 kHz) | `figures/05_*` | Locates a start (±1–2 s); not a timing trigger |
+| Flat light and snowfall (low contrast) | `figures/01_*` | Camera-view matching locks 53% of a run (vs 65% on the sunny Downhill) |
+
+---
+
+## 3. Downhill footage (dirty feed): what it contains (verified)
+
+**Structure.**
+- 0:00–0:09: pre-race show (course preview names sections such as "BRINK" and "GOLDEN EAGLE"; "1ST RACER STARTS IN 1:00" at 0:08).
+- ≈0:09–1:56: continuous racing (bibs 1 to ~55, about 2 min apart).
+- ≈1:56–2:18: **"RACE INTERRUPTED"** (~22 min).
+- 2:18–2:27: racing resumes (bib 59 onward).
+- 2:28: result list, **Marco Odermatt wins in 1:29.84**.
+- Then interviews, highlights, and the podium from 2:37. Sunny with hard tree shadows. `figures/08_*`
+
+**Broadcast graphics** (positions in 1920×1080; `figures/09_*`):
+
+| Graphic | Where | Content |
+|---|---|---|
+| Running race clock | bottom right (x≈1500–1920, y≈925–978) | 0.1 s while running; **official split/finish time to 0.01 s** at timing points (plus gap to leader, green/red) |
+| **LIVE SPEED gauge** | bottom centre-left (x≈845–1005, y≈950–1010) | integer km/h, live (changes several times per second), **only in some camera shots** (~17 of ~90 s per run) |
+| Speed at timing point | same gauge | one decimal + difference to leader, Longines-branded (e.g. "95.7 km/h, −3.3") |
+| Split gap stack | right side (x≈1760–1920, y≈555–620) | cumulative gaps to leader at passed timing points |
+| SECTORS panel | right side | per-sector rank + gap (5 sectors = 4 intermediates + finish) |
+| Name bar | bottom | bib, name, nation, finish time, rank/gap; leader's time as "time to beat" |
+| Sector mini-map | top right | course trace coloured by gain/loss, sector gap |
+| Others | | standings / result lists, "RACE INTERRUPTED", "NEXT RACER STARTS IN", jump-distance bar ("33.0 m"), "TEAM RADIO" |
+
+**OCR prototype results** (`prototypes/ocr_dh_graphics.py`). The method:
+- a fixed darkness threshold (Otsu thresholding fails on snow and hexagon backgrounds), then tesseract 5, single-line mode, digits only;
+- about 1× realtime at full frame rate with 8 threads;
+- the **start time** comes from intersecting every 0.1 s clock tick. Ticks aren't frame-aligned, so their phase drifts and the intersection shrinks to ~2 ms. The result includes a constant graphics latency that cancels between runs.
+
+| | Odermatt (bib 11), winner | Cochran-Siegle (bib 4) | Gap (Cochran-Siegle − Odermatt) |
+|---|---|---|---|
+| Start (video s) | 1837.934 ±0.001 | 898.264 ±0.0015 | |
+| Split 1 | 25.77 (89.2 km/h) | 25.68 (90.5 km/h) | **−0.09** |
+| Split 2 | 50.71 | 51.27 | +0.56 (**sector 2: +0.65**) |
+| Split 3 | 1:04.72 (119.8 km/h) | 1:05.12 (118.8 km/h) | +0.40 (sector 3: −0.16) |
+| Split 4 | 1:20.11 (95.7 km/h) | 1:20.54 (99.0 km/h) | +0.43 (sector 4: +0.03) |
+| Finish | **1:29.84** | **1:30.14** | **+0.30** (sector 5: −0.13) |
+
+**Self-consistency checks passed:**
+- the +0.30 finish gap equals the broadcast standings graphic;
+- Odermatt's on-screen "95.7, −3.3" at split 4 equals 95.7 − 99.0, Cochran-Siegle's speed there;
+- every official time appears 0.02–0.05 s after the running clock reaches it.
+
+**Coaching story from data alone:** *Cochran-Siegle was ahead at split 1, lost the race in sector 2 (−0.65 s), and won back 0.29 s over the remaining sectors.*
+
+---
+
+## 4. Solution design
+
+### 4.1 Core idea: the broadcast cameras are the measuring instrument
+Cameras are fixed and operators keep the skier in frame, so **what the camera is looking at encodes where the skier is on the course**. Match camera views between run A and run B with a monotonic dynamic-time-warping (DTW) path `t_B = f(t_A)`. That gives:
+- the **time gap** at the same course point, `f(t_A) − t_A`;
+- the **relative speed**, `v_B/v_A = 1/f′(t_A)`;
+- a **confidence** for every point, from how well the views match.
+
+**Crucial refinement, validated on the Downhill.** The raw match path is noisy: it swings faster than physics allows. So the gap curve is fitted by **penalized least squares**, weighted by match confidence and pinned at known anchors:
+- start and finish always;
+- the 4 official splits on the Downhill;
+- gate passages on the Super-G.
+
+The smoothing strength is set by physics (gap trends change over ~10 s), not tuned to results.
+
+### 4.2 Two modes, one product
+| | Downhill (dirty feed) | Super-G (clean feed) |
+|---|---|---|
+| Elapsed time | **OCR of the official clock** (start ±1 ms) | Frame count from the detected start (wand camera / wide-shot exit / manual) |
+| Anchors | 4 official splits + finish | Finish (video), **gate passages** via the course sheet |
+| Gap between anchors | Smoothed camera-view alignment | Smoothed camera-view alignment |
+| Speed | **LIVE SPEED gauge** (measured, ~19% coverage) + speeds at timing points; filled in by the alignment slope | `Δs/Δt` between gates (course sheet) + physics prior + alignment slope |
+| Labels | mostly MEASURED | mostly ESTIMATED / COURSE DATA |
+
+On the Downhill the feed already has graphics, so **our overlay must not cover them**: put it top-left or in a side panel, or offer a toggle that blurs the broadcast graphics.
+
+### 4.3 Honest uncertainty: every number carries a source tag
+`MEASURED` (OCR / frame count), `INTERPOLATED` (alignment between anchors), `MODEL` (physics prior), `COURSE DATA` (sheet), `MANUAL` (annotated). Bands come from the validation errors (§6); weak-match stretches are drawn dashed.
+
+### 4.4 Cloudflare architecture
+- **Offline pipeline** (Python, ffmpeg and OpenCV, all on the Mac). It splits runs, drops replays, runs OCR, detects start and finish, aligns runs and estimates speed. Output: per-run deinterlaced MP4 clips plus telemetry JSON.
+- **R2**: clips and JSON (≈60 + 30 runs at 720p60 ≈ 5–6 GB, inside the 10 GB free tier).
+- **Workers (static assets + API)**: the web app.
+- **D1**: runs, racers, anchors, manual corrections.
+- *Optional:* Workers AI to word the coaching summary (constrained to computed numbers); Durable Objects for a shared coach session.
+- **Front end**: `<video>` plus a canvas overlay synced with `requestVideoFrameCallback`. Below the video, gap and speed charts and section gain/loss bars (sector bars like `figures/11_*`), plus a correction mode.
+
+### 4.5 Stretch: ghost overlay
+Inside matched shots, estimate a background homography between frame A(τ) and frame B(τ), warp B's skier into A's frame, and blend.
+
+---
+
+## 5. What the course spreadsheet adds (Super-G only, optional)
+
+### 5.1 What is in it
+- **37 gates + finish**, 1,672.9 m of straight-line gate-to-gate distance, **528.8 m drop**, mean pitch 0.316. Gate spacing is 22–54 m (median 47 m).
+- **Delayed gates:** 5, 19, 23.
+- **Steepest segments:** G7 (0.53), G4, G11, G9, G13. **Flattest:** G30 (0.075), G29, G31.
+- **Biggest turns:** G4 53°; G10, G16, G12, G6 about 46°; G22 44°.
+- **Consistency:** Pitch and Bearing equal Drop/Distance and Offset/Distance exactly.
+- **Caveats:**
+  - the totals row's SUM formulas have no saved values (`course_model.py` recomputes them);
+  - the **Angle column's definition is undocumented**, so it's used only as `|angle|`;
+  - there are **no GPS coordinates**.
+
+### 5.2 Methods it enables
+| # | Method | What it adds | Status |
+|---|---|---|---|
+| 1 | **Course-distance axis** (0–1,673 m) | Compare by metres; overlay "Gate 17/37 · 812 m" | built (`data/course_sg.*`) |
+| 2 | **Gate-to-gate speed** `v = Δs/Δt` | Best absolute speed for Super-G: ±1–3% timing error per ~47 m segment, plus a **1–3% low bias** (the skier's arc is longer than the straight line, ≈2.7% for a 46° turn) | method; needs gate-passage times |
+| 3 | **Physics prior** (§5.3) | Interpolates speed between gates, covers hidden or far shots, predicts the nearest gate from elapsed time | built |
+| 4 | **Energy ceiling** `v_next ≤ √(v² + 2gΔh)` | Rejects impossible speed estimates | built (`max_speed_bound`) |
+| 5 | **Terrain sections** | "upper steep G3–G14", "flats G27–G31" | built |
+| 6 | **Speed-carry sensitivity** | Speed deficit → seconds at the finish | built |
+| 7 | **Turn severity and rhythm** (`|angle|`, delayed gates, turn radius 39–86 m at the big gates) | Flags where line choice matters | built (data) |
+| 8 | **Gate anchors for the alignment** | Gates are known course positions, which pin the alignment as the splits do on the Downhill (§6 shows anchors + smoothing work) | method |
+| 9 | **Semi-automatic gate labelling** | The model suggests "≈ G17", the annotator confirms with one key; a camera coverage map is learned once | method |
+
+### 5.3 Prototype results (`prototypes/course_model.py` → `figures/07_sg_course_profile_and_speed_prior.png`)
+**Sections:**
+
+| Section | Gates | Metres | Pitch |
+|---|---|---|---|
+| Start | G1–G2 | 0–56 | 0.35 |
+| **Upper steep** | G3–G14 | 56–620 | **0.41** |
+| Middle | G15–G26 | 620–1182 | 0.30 |
+| **Flats** | G27–G31 | 1182–1394 | **0.13** |
+| Final | G32–Finish | 1394–1673 | 0.29 |
+
+**Physics prior.** Air drag (0.30 m², air density 0.90, 100 kg), glide friction 0.04, and a **turn-drag term proportional to cornering force**, with turn curvature taken from each gate's angle. Calibrated to the rough 71.3 s run, the turn-drag coefficient is **0.30** (0.25–0.35 across drag variants).
+- **Energy budget:** 54% of the potential energy is lost to turning, 27% to air, 12% to glide friction, and 7% remains as finish speed (a loss-free run would take 45.6 s).
+- **Speeds:** ~73–104 km/h in the steep upper section, a peak of ~108 km/h, ~68 km/h minimum in the flats.
+- **Uncertainty:** expected gate times within ±0.45 s from the parameters alone.
+- **Status:** a *prior*, never shown as a measurement.
+
+Two earlier model variants failed sanity checks and are documented:
+- drag-only needed an implausible 0.90 m² drag area;
+- a per-gate loss implied −23% speed per sharp gate.
+
+**Speed-carry sensitivity** (finish-time cost of losing 1 km/h right after a gate):
+
+`G3–G13 38–46 ms | G17–G22 55–70 | G23–G25 76–87 | G26–G29 90–94 ms (max) | G31 63 | G35 30 | G37 3`
+
+Speed carried into the flats is worth about 2.3× more than speed in the steep upper section.
+
+---
+
+## 6. Validation: map-free alignment vs official Downhill splits
+
+Odermatt vs Cochran-Siegle:
+- the start and finish are pinned (known in both modes);
+- the 4 intermediate gaps are **predicted from video only** and compared with the OCR'd official gaps;
+- broadcast graphics are masked out of the image matching;
+- 65% of the path is locked and 16% weak.
+
+| Point | Official gap | Raw path | **Smoothed (product method)** | Naive baseline (final gap spread evenly) |
+|---|---|---|---|---|
+| Split 1 | −0.09 | −0.30 | **−0.16** | +0.09 |
+| Split 2 | +0.56 | +0.80 | **+0.56** | +0.17 |
+| Split 3 | +0.40 | +0.60 | **+0.40** | +0.22 |
+| Split 4 | +0.43 | +0.60 | **+0.52** | +0.27 |
+| **Mean / max error** | | 0.21 / 0.24 s | **0.04 / 0.09 s** | 0.23 / 0.39 s |
+
+Figure: `figures/11_dh_gap_validation_and_live_speed.png`. Data: `data/dh_validation_*.json`, `data/dh_alignment_*.csv`.
+
+**Reading this honestly:**
+- It is **one pair of runs and 4 checkpoints**. The exact 0.00 matches are partly luck.
+- The smoothing strength was fixed from physics before evaluation, and no split information was used (only the start and finish).
+- The raw path alone is barely better than the baseline. The physically constrained smoothing is what makes it work.
+- The Super-G is harder (flat light: 53% locked vs 65%), so expect larger errors there unless gate anchors are added.
+
+**Next validation steps:**
+- run 10+ Downhill pairs (all runs are OCR-able), leaving one split out at a time;
+- report the error distribution in the app;
+- try skier-in-frame correction (operators frame faster and slower skiers differently).
+
+---
+
+## 7. Prototypes
+
+All use Python 3 + numpy + OpenCV + ffmpeg (+ tesseract for OCR), already installed. Run with `python3 -I` and absolute paths.
+
+| Script | Purpose | Example |
+|---|---|---|
+| `sample_frames.py` | One thumbnail every N s | `sample_frames.py VIDEO /tmp/thumbs --every 60` |
+| `contact_sheet.py` | Labelled contact sheets | `contact_sheet.py /tmp/thumbs /tmp/sheet 5 6` |
+| `shot_detect.py` | Camera cuts + per-frame 96×54 grey fingerprints | `shot_detect.py VIDEO 1832 103 /tmp/wA` (~14 s per 100 s of video) |
+| `audio_spectrogram.py` | Spectrograms around starts | `audio_spectrogram.py VIDEO spec.jpg 728:20` |
+| `align_runs_dtw.py` | **Map-free alignment** + physically smoothed gap; options `--mask-graphics --anchor-end --step N`; `PREFIX_A,PREFIX_B` for separate windows | `align_runs_dtw.py /tmp/wA,/tmp/wB 1837.934 1927.774 898.264 988.404 dtw.png align.csv --mask-graphics --anchor-end` |
+| `ocr_dh_graphics.py` | **Downhill OCR**: clock + LIVE SPEED per frame; `--analyse` → start (tick intersection), official splits/finish, speed at timing points, live-speed trace | `ocr_dh_graphics.py VIDEO 1832 1935 run.csv --fps 29.97` then `--analyse run.csv run.json` |
+| `validate_alignment.py` | Predicted vs official split gaps (+ naive baseline); `--smoothed` | `validate_alignment.py align.csv A.json B.json out.json --smoothed` |
+| `plot_dh_comparison.py` | Gap + live-speed comparison figure | `plot_dh_comparison.py align.csv A.json B.json out.png "Name A" "Name B"` |
+| `read_xlsx.py` | Dump any .xlsx (standard library only) | `read_xlsx.py COURSE.xlsx` |
+| `course_model.py` | Course model, sections, physics prior, speed-carry costs, chart | `course_model.py COURSE.xlsx OUT_DIR --target-time 71.3` |
+
+**Figures:**
+- `01_*` Super-G overview
+- `02_*` run structure
+- `03_*` start detection
+- `04_*` finish + replay
+- `05_*` audio
+- `06_*` Super-G alignment
+- `07_*` course profile + speed prior
+- `08_*` Downhill overview
+- `09_*` Downhill graphics layout
+- `10_*` Downhill alignment matrix
+- `11_*` **Downhill gap validation + live speed**
+
+**Data:**
+- course table;
+- Super-G cut list and alignment;
+- Downhill per-frame OCR (both runs), run JSONs (start, official times, live speed), alignment, validation.
+
+---
+
+## 8. Risks and open questions
+- **Disk:** ~12 GB free with both videos present. Keep intermediates small. A full-video fingerprint dump is ~0.8 GB per video at 96×54.
+- **OCR coverage:**
+  - the finish time sits in the clock box for only ~0.4 s (it's caught, but a second crop on the name bar would be more robust);
+  - the live-speed gauge covers ~19% of a run;
+  - occasional misreads get through (one stray 94 km/h reading); filter by physics (speed change limits).
+- **Alignment validation is n = 1 pair.** Scale it up before quoting accuracy in the product.
+- **Super-G finish precision** when the finish line is out of frame. Calibrate the "stand-up" offset on Downhill runs, where the official finish is known.
+- **The Angle column's meaning** in the sheet is unknown, and the **71.3 s** calibration time is rough (replace it with the official bib 3 time).
+- The Downhill graphics could be used in a way that judges see as "just copying the TV". Make the added value obvious: continuous gap between splits, section insights, cross-race comparisons, and validated estimates on the clean Super-G.
+
+## 9. Plan to Nov 30
+- **Days 1–2:** Downhill full run index by OCR (every racer: bib/name, start, splits, finish, speeds); Super-G run index by shot detection + start/finish detection.
+- **Days 3–5:** Cloudflare skeleton (R2 clips + Workers app + D1); Downhill comparison view with official anchors.
+- **Days 6–9:** production alignment (anchored + physically smoothed); validation on 10+ Downhill pairs; Super-G gate passages (semi-automatic) → `Δs/Δt` speeds and the gate overlay.
+- **Days 10–12:** overlays, charts, coaching summaries, uncertainty labels.
+- **Days 13–16:** polish, demo script, approach write-up, submission.
