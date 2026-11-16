@@ -1,11 +1,11 @@
 {
- "note": "Which camera shows each racer's push-off. Classified by eye (Claude, 2026-11-15) from frames at start -2.0, -1.0, -0.4, 0.0 and +0.4 s. wand = close-up of the start wand / lower legs; side = side view of the start ramp; behind = from behind inside the start house; wide = only the wide start shot; none = the broadcast showed something else (previous racer, replay).",
+ "note": "Which camera shows each racer's push-off. Classified by eye (Claude, 2026-11-15) from frames at start -2.0, -1.0, -0.4, 0.0 and +0.4 s. wand = close-up of the start wand / lower legs; side = side view of the start ramp; behind = from behind inside the start house; wide = only the wide start shot; replay = the real start was not broadcast live (the feed was still on the previous racer); the start was shown 14-21 s later as a delayed replay, followed by a white-burst transition back to live. replay_shown = video time of the replayed push-off, as marked by the user in the app on 2026-11-16. It is NOT the real start time.",
  "types": {
   "wand": "起点杆 / 小腿特写",
   "side": "出发台侧面",
   "behind": "出发房后方",
   "wide": "只有远景",
-  "none": "没拍到出发"
+  "replay": "出发是延迟重播"
  },
  "views": {
   "1": "wide",
@@ -26,18 +26,23 @@
   "16": "wide",
   "17": "wide",
   "18": "wide",
-  "19": "none",
-  "20": "none",
+  "19": "replay",
+  "20": "replay",
   "21": "wide",
   "22": "behind",
   "23": "wand",
   "24": "wide",
   "25": "wide",
-  "26": "none",
+  "26": "replay",
   "27": "wide",
   "28": "behind",
   "29": "wide",
   "30": "wide",
   "31": "wide"
+ },
+ "replay_shown": {
+  "19": 3968.51,
+  "20": 4043.371,
+  "26": 5683.827
  }
 }

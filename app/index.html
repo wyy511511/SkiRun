@@ -79,6 +79,8 @@ video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
 .read{font-size:12px;color:var(--ink-2)}
 .startRow{background:var(--surface-2);border-radius:7px;padding:4px 6px}
 .startRow .txt{font-size:12px;color:var(--ink-2);min-width:0}
+.warnTxt{color:var(--bad);font-weight:600} .softTxt{color:var(--warn);font-weight:600}
+.scrub .rep{stroke:var(--bad);stroke-width:1.5;stroke-dasharray:2 3} .scrub .lab.r{fill:var(--bad)}
 .pick{display:flex;gap:5px;align-items:center}
 .pick input{border:1px solid var(--line);border-radius:7px;padding:4px 7px;background:var(--surface);width:170px;font-size:13px}
 .pick[hidden]{display:none}
@@ -173,7 +175,7 @@ details.help summary{cursor:pointer;font-weight:600} details.help li{margin:3px 
     <div class="tlTop" style="padding-top:0">
       <div class="lg">
         <span><i class="d"></i>找到（可靠）</span><span><i class="h"></i>找到（不确定）</span><span><i class="m"></i>手选时刻</span>
-        <span><i class="s1"></i>出发有特写</span><span><i class="s2"></i>出发只有远景</span><span><i class="s3"></i>没拍到出发</span>
+        <span><i class="s1"></i>出发有特写</span><span><i class="s2"></i>出发只有远景</span><span><i class="s3"></i>出发没直播</span>
         <span>■ 官方完赛</span><span><span class="chip ok">看帧</span> Claude 逐帧看过</span><span><span class="chip auto">自动</span> 程序推算</span><span><span class="chip warn">推算</span> 由标志点推算，请检查</span>
       </div>
       <div class="muted" style="font-size:12px" id="tlNote"></div>
@@ -241,8 +243,11 @@ const KIND = {corrected: ["已校正", "ok"], ok: ["已确认", "ok"], manual: [
               lm: ["推算", "warn"], weak: ["不确定", "bad"], unseen: ["看不到", "warn"]};
 const KIND_LONG = {corrected: "你校正过", ok: "你确认过", manual: "Claude 逐帧看出来的", auto: "程序自动推算（误差约 0.06 秒）",
                    lm: "由标志点推算", weak: "程序不确定", unseen: "你标了看不到起点杆"};
-const needsCheck = r => { const k = startInfo(r).kind; return k === "lm" || k === "weak" || k === "unseen" || startOff(r) > 0.6; };
-const startOff = r => { const s = sug(r); return s && r.rel !== "weak" && !ann[r.bib] ? Math.abs(s.t - r.push) : 0; };
+const lmDiff = r => { const s = sug(r); return s ? startOf(r) - s.t : 0; };          // start minus what the landmarks imply
+const conflict = r => { const s = sug(r); return !!s && Math.abs(lmDiff(r)) > Math.max(3, 4 * s.pm); };
+const softOff = r => { const s = sug(r); return !!s && !conflict(r) && Math.abs(lmDiff(r)) > Math.max(0.4, 2 * s.pm); };
+const needsCheck = r => { const k = startInfo(r).kind; return k === "lm" || k === "weak" || k === "unseen" || conflict(r) || softOff(r); };
+const replayAt = r => (SVD.replay_shown || {})[r.bib];
 const viewOf = r => SVD.views[r.bib] || "wide";
 const good = h => h && (h.cls === "ok" || h.cls === "src");
 
@@ -357,11 +362,19 @@ function makePlayer(key, label) {
     stxt.appendChild(document.createTextNode("出发 "));
     stxt.appendChild(H("b", "num", fmtV(si.t))); stxt.appendChild(document.createTextNode(" "));
     stxt.appendChild(H("span", "chip " + cls, lab)); stxt.appendChild(document.createTextNode(" "));
-    const vt = {wand: "起点杆特写，可精确标", side: "侧面镜头，可精确标", behind: "后方镜头，可精确标", wide: "只有远景", none: "没拍到出发"}[view];
+    const vt = {wand: "起点杆特写，可精确标", side: "侧面镜头，可精确标", behind: "后方镜头，可精确标", wide: "只有远景", none: "没拍到出发",
+                replay: "真实出发没有直播，画面里的出发是延迟重播"}[view];
     let extra = vt;
-    if (si.kind === "lm") extra += " · 误差约 ±" + sug(r).pm.toFixed(1) + " 秒";
-    else if (startOff(r) > 0.6) extra += " · ⚠ 和标志点差 " + startOff(r).toFixed(1) + " 秒";
+    if (si.kind === "lm") extra += " · 真实出发靠标志点推算，误差约 ±" + sug(r).pm.toFixed(1) + " 秒";
     stxt.appendChild(H("span", "", extra)); stxt.title = "出发时刻来源：" + KIND_LONG[si.kind];
+    const dlm = lmDiff(r);
+    if (conflict(r)) {
+      let msg = " ⚠ 冲突：比标志点推算" + (dlm > 0 ? "晚 " : "早 ") + Math.abs(dlm).toFixed(1) + " 秒";
+      const last = LM.landmarks.slice().reverse().find(l => good(l.hits[r.bib])), hc = last && last.hits[REFBIB];
+      if (last) msg += "。按这个出发时刻，到「" + last.name + "」只用了 " + (last.hits[r.bib].t - si.t).toFixed(1) + " 秒" + (hc ? "（冠军 " + (hc.t - startOf(BY[REFBIB])).toFixed(1) + " 秒）" : "");
+      msg += "。这里看到的很可能是延迟重播的出发，建议点「恢复」。";
+      stxt.appendChild(H("span", "warnTxt", msg));
+    } else if (softOff(r)) stxt.appendChild(H("span", "softTxt", " ⚠ 比标志点推算" + (dlm > 0 ? "晚 " : "早 ") + Math.abs(dlm).toFixed(1) + " 秒"));
     bZoom.className = "btn" + (P.zoom ? " on" : ""); bMute.textContent = v.muted ? "🔇 静音" : "🔊 有声"; bMute.className = "btn" + (v.muted ? "" : " on");
     P.drawScrub();
   };
@@ -379,6 +392,8 @@ function makePlayer(key, label) {
       else S(svg, "line", {x1: x(h.t), x2: x(h.t), y1: 12, y2: 28, class: "lm" + (k.id === selId ? " sel" : ""), "stroke-dasharray": good(h) ? "" : "2 2"}); });
     const d = defStart(r);
     if (d >= a && d <= b) { S(svg, "line", {x1: x(d), x2: x(d), y1: 6, y2: 30, class: "pred"}); if (P.zoom) T(svg, x(d), 8, "程序", "lab p", "middle"); }
+    const rp = replayAt(r);
+    if (rp && rp >= a && rp <= b && Math.abs(rp - st) > 0.05) { S(svg, "line", {x1: x(rp), x2: x(rp), y1: 8, y2: 30, class: "rep"}); T(svg, x(rp) + 3, 9, "重播的出发", "lab r"); }
     if (startInfo(r).kind === "corrected" && st >= a && st <= b) { S(svg, "line", {x1: x(st), x2: x(st), y1: 8, y2: 30, class: "mine"}); if (P.zoom) T(svg, x(st) + 3, 9, "你的", "lab m"); }
     const head = S(svg, "line", {x1: x(a), x2: x(a), y1: 8, y2: 30, class: "head"}), knob = S(svg, "circle", {cx: x(a), cy: 30, r: 4, class: "knob"});
     P.sc = {a, b, x, head, knob};
@@ -463,8 +478,8 @@ function renderHeads() {
   const box = $("#heads"); box.textContent = "";
   rowsNow().forEach(r => {
     const b = H("button", "rh" + (players.A && players.A.run === r ? " A" : "") + (players.B && players.B.run === r ? " B" : "")); b.type = "button";
-    const si = startInfo(r), [lab, cls] = KIND[si.kind];
-    b.title = who(r) + " · 出发时刻：" + KIND_LONG[si.kind] + " · 点一下放到播放器 A";
+    const si = startInfo(r), [lab, cls] = conflict(r) ? ["冲突", "bad"] : softOff(r) ? [KIND[si.kind][0] + " ⚠", "warn"] : KIND[si.kind];
+    b.title = who(r) + " · 出发时刻：" + KIND_LONG[si.kind] + (conflict(r) || softOff(r) ? "；和标志点推算差 " + sgn(lmDiff(r), 1) + " 秒" : "") + " · 点一下放到播放器 A";
     b.appendChild(H("span", "bib", String(r.bib)));
     b.appendChild(H("span", "nm", r.name ? r.name.split(" ").slice(-1)[0] + (r.official ? " " + (r.bib === REFBIB ? "冠军" : sgn(r.official - TREF)) : "") : (r.score_full < 0.5 ? "可能未完赛" : "")));
     b.appendChild(H("span", "st", fmtV(si.t).slice(0, -1)));
@@ -509,7 +524,7 @@ function drawTracks() {
     let end = r.official || 0; ks.forEach(k => { const h = k.hits[r.bib]; if (h) end = Math.max(end, h.t - st); });
     S(svg, "line", {x1: x(0), x2: x(clamp(end, 0.5, X1 - 1)), y1: y, y2: y, class: "base"});
     const view = viewOf(r);
-    if (view === "none") S(svg, "circle", {cx: x(0), cy: y, r: 4, class: "st3"}); else S(svg, "line", {x1: x(0), x2: x(0), y1: y - 7, y2: y + 7, class: view === "wide" ? "st2" : "st1"});
+    if (view === "none" || view === "replay") S(svg, "circle", {cx: x(0), cy: y, r: 4, class: "st3"}); else S(svg, "line", {x1: x(0), x2: x(0), y1: y - 7, y2: y + 7, class: view === "wide" ? "st2" : "st1"});
     if (r.official) S(svg, "rect", {x: x(r.official) - 3.5, y: y - 3.5, width: 7, height: 7, class: "fin"});
     ks.forEach(k => {
       const h = k.hits[r.bib]; if (!h) return; const e = h.t - st; if (e < X0 || e > X1) return; const xx = x(e), sel = k.id === selId;
@@ -551,12 +566,14 @@ function renderDetail() {
     c.addEventListener("click", onClick); return c; };
   if (selId === "S") {
     const head = H("div", "dHead"), info = H("div"); info.appendChild(H("h3", "", "出发镜头：转播给每位选手的出发用了哪个机位"));
-    info.appendChild(H("p", "", "这一项是 Claude 逐个看图分类的（出发前 2 秒到出发后 0.4 秒）。有特写的选手，出发时刻可以精确到 1–2 帧；只有远景的约 ±0.1–0.2 秒；没拍到的只能用后面的标志点推算。"));
+    info.appendChild(H("p", "", "这一项是 Claude 逐个看图分类的（出发前 2 秒到出发后 0.4 秒）。有特写的选手，出发时刻可以精确到 1–2 帧；只有远景的约 ±0.1–0.2 秒。"));
+    info.appendChild(H("p", "", "注意最后一组：这 3 位真实出发时，转播还在放上一位选手。过了 14–21 秒，转播才补放他们的出发（延迟重播），然后用一个白色闪光转场跳回现场。所以画面里看到的出发不是真实出发时刻，真实出发只能用后面的标志点推算（误差约 ±0.6 秒）。"));
     head.appendChild(info); box.appendChild(head);
-    [["wand", "起点杆 / 小腿特写"], ["side", "出发台侧面"], ["behind", "出发房后方"], ["wide", "只有远景"], ["none", "没拍到出发（转播在放别的画面）"]].forEach(([t, name]) => {
+    [["wand", "起点杆 / 小腿特写"], ["side", "出发台侧面"], ["behind", "出发房后方"], ["wide", "只有远景"], ["replay", "出发没直播，画面里是延迟重播"], ["none", "没拍到出发"]].forEach(([t, name]) => {
       const rs = RUNS.filter(r => viewOf(r) === t); if (!rs.length) return;
       box.appendChild(H("div", "grp", name + "：" + rs.length + "/" + NR));
-      const g = H("div", "cards"); rs.forEach(r => g.appendChild(card(r, startOf(r) - 0.15, KIND[startInfo(r).kind][0], "", "", false, () => { setActive(players.A); players.A.load(r); }))); box.appendChild(g); });
+      const g = H("div", "cards"); rs.forEach(r => { const rp = t === "replay" && replayAt(r), s2 = sug(r);
+        g.appendChild(card(r, rp ? rp - 0.15 : startOf(r) - 0.15, rp && s2 ? "重播比真实出发晚约 " + (rp - s2.t).toFixed(0) + " 秒" : KIND[startInfo(r).kind][0], "", "", false, () => { setActive(players.A); players.A.load(r, rp ? rp - 2 : null); })); }); box.appendChild(g); });
     return;
   }
   const k = markById(selId); if (!k) { selId = null; box.hidden = true; return; }

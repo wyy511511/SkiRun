@@ -329,3 +329,16 @@ The user asked for a "space-time timeline": recognisable reference frames along 
 **Hand-picked moments** (`locate_moment`): the moment's course position is read from the source run's landmark map, the expected time in every other run from that run's map, and the search is limited to about ±1.2 s around it. Example: "through the STIFEL arch" (winner, 59.5 s) was found in 14 runs, with 4 more uncertain.
 
 **App v2** (`../app/index.html`, `../app/serve.py`): two independent players (own timeline, frame stepping, mute, start check), optional linking by course position (piecewise linear between shared landmarks) or by elapsed time, the landmark timeline with 31 tracks, a detail panel with every racer's frame at the selected landmark, and moment picking. Tested with headless Chrome over the DevTools protocol: stepping, mute, linking, scrubbing, moment save/delete, start save/reset.
+
+### 11.1 Delayed start replays and the start criterion (2026-11-16)
+
+The user corrected four starts in the app (bibs 18, 19, 20, 26). Checking them against the landmarks showed two things.
+
+**Delayed start replays (bibs 19, 20, 26).** For these runs the real start was not broadcast live, because the feed was still on the previous racer. The director then showed the start as a **delayed replay, 14–21 s after the real start**, and returned to live with a white-burst transition that skips about 15–20 s of the run (`figures/15_*`: start house exit, first turn, then suddenly the place normally reached after ~20–25 s).
+- The user marked the replayed push-off (3968.51 / 4043.37 / 5683.83 s). These are stored as `replay_shown` in `data/sg_start_views.json`; they are not start times.
+- Evidence against using them as starts: the finish-area landmark would be reached 46.3 / 53.8 / 51.8 s after the mark (the winner needs 67.2 s), and the start intervals would be 101 / 75 / 64 s instead of the regular ~80 s of that group.
+- The landmark estimates (3947.8 / 4029.2 / 5668.0 s, ±0.5–0.7 s) give intervals of 80.1 / 81.4 / 78.6 s.
+- For all other runs the predicted start and the landmark estimate agree within 0.2 s, so no other run has this problem.
+- `sg_landmarks.py` now records a hand-set start that is more than 3 s away from the landmark estimate in `start_conflicts` and keeps it out of the medians. The app shows a conflict warning on such a run.
+
+**Start criterion (bib 18).** Program and hand-read starts use the moment the lower leg goes through the start wand, which is when the official clock starts. The user's mark for bib 18 is 0.6 s earlier than the program's. Next to a hand-read reference (`figures/16_*`, bib 6) the program's time reproduces the reference sequence (in the door at +0.2 s, just outside at +0.5 s), while the user's mark corresponds to the racer beginning to move. A different criterion for one racer shifts that racer's whole gap curve, so one criterion has to be used for everyone. The app flags it as a soft warning (more than 0.4 s from the landmark estimate).

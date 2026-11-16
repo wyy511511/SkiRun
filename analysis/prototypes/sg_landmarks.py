@@ -117,7 +117,7 @@ def load_runs(runs_js, annotations=None):
     for r in d["runs"]:
         a = ann.get(str(r["bib"]), {})
         start = a["start"] if a.get("status") == "corrected" and "start" in a else r["push"]
-        runs.append({"bib": r["bib"], "start": float(start), "cand": float(r["cand"]), "rel": r["rel"],
+        runs.append({"bib": r["bib"], "start": float(start), "cand": float(r["cand"]), "rel": r["rel"], "annotated": a.get("status"),
                      "trusted_start": r["rel"] != "weak" or a.get("status") in ("ok", "corrected"),
                      "official": r.get("official"), "name": r.get("name")})
     return runs
@@ -426,6 +426,18 @@ def build(ix, runs, picked, RF, extra=()):
     return lms
 
 
+def set_tmed(lms, runs):
+    """t_med = median elapsed time at the landmark over runs with a trusted start; drops landmarks with < 3 such runs."""
+    start = {r["bib"]: r["start"] for r in runs}; trusted = {r["bib"]: r["trusted_start"] for r in runs}
+    out = []
+    for lm in lms:
+        el = [h["t"] - start[int(b)] for b, h in lm["hits"].items() if int(b) in start and trusted[int(b)] and h["cls"] in ("ok", "src")]
+        if len(el) >= 3:
+            lm["t_med"] = round(float(np.median(el)), 2); out.append(lm)
+    out.sort(key=lambda x: x["t_med"])
+    return out
+
+
 def timing_noise(lms, cand):
     """Rough timing error (s) of each landmark: how far a run's hit sits from the straight line between
     its neighbouring landmarks (robust spread, corrected for the neighbours' own noise)."""
@@ -450,7 +462,7 @@ def suggest_starts(lms, runs):
     out = {}
     for r in runs:
         b = str(r["bib"])
-        pts = [(lm["t_med"], lm["hits"][b]["t"], lm["id"]) for lm in lms if b in lm["hits"] and lm["hits"][b]["cls"] in ("ok", "src")]
+        pts = [(lm["t_med"], lm["hits"][b]["t"], lm.get("id", "")) for lm in lms if b in lm["hits"] and lm["hits"][b]["cls"] in ("ok", "src")]
         if not pts:
             continue
         first = pts[0][0]
@@ -480,6 +492,18 @@ def main():
         extra = [{"bib": 99, "start": t, "cand": t, "rel": "replay", "trusted_start": False, "official": None, "name": "replay"}]
     lms = build(ix, runs, picked, RF, extra)
     lms = [lm for lm in lms if lm["t_med"] <= float(opt("--t-max", 69.5))]
+    # A hand-set start that is seconds away from what the landmarks imply is not used for the medians.
+    # (Seen on 2026-11-16: for three runs the broadcast showed the start as a delayed replay, 14-21 s late.)
+    conflicts = {}
+    sug0 = suggest_starts(lms, runs)
+    for r in runs:
+        s0 = sug0.get(str(r["bib"]))
+        if r["annotated"] == "corrected" and s0 and abs(r["start"] - s0["t"]) > max(3.0, 4 * s0["pm"]):
+            conflicts[str(r["bib"])] = {"annotated": round(r["start"], 3), "landmarks": s0["t"], "diff": round(r["start"] - s0["t"], 2)}
+            r["trusted_start"] = False
+    if conflicts:
+        lms = set_tmed(lms, runs)
+        print("start annotations that contradict the landmarks (not used for medians):", conflicts)
     names = {}
     if os.path.exists(os.path.join(data_dir, "sg_landmark_names.json")):
         names = json.load(open(os.path.join(data_dir, "sg_landmark_names.json"), encoding="utf-8"))["names"]
@@ -496,7 +520,7 @@ def main():
         lm["noise"] = noise[lm["id"]]
     res = {"generated": time.strftime("%Y-%m-%d"), "noise_all": noise_all,
            "params": {"h_fine": H_FINE, "band_s": BAND_S, "excl_s": EXCL_S, "sep_s": SEP_S, "s_ok": S_OK, "p_ok": P_OK, "s_maybe": S_MAYBE},
-           "picked": picked, "landmarks": lms, "starts": suggest_starts(lms, runs)}
+           "picked": picked, "landmarks": lms, "starts": suggest_starts(lms, runs), "start_conflicts": conflicts}
     if rep:
         res["replay_check"] = {"n": len(rep), "std_s": round(float(np.std(rep)), 3)}
         print(f"replay check: {len(rep)} landmarks, std {np.std(rep):.3f} s")
