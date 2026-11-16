@@ -305,3 +305,27 @@ Visual progress page (Chinese): `../sg_progress_zh.html`. Data: `data/sg_runs_an
    - per-run clips cut with `prototypes/make_clips.py`;
    - `app/serve.py`: Range-capable static server, annotation API, re-alignment API.
    Clip timing: the first frame of each clip has pts = 1 field. `clip_start` in runs.js already includes this offset, and it was verified against the source on bibs 3, 6 and 10 (correlation 0.9999). Alignments flagged as bad in the UI (min gap < −0.6 s, <12 % trusted, or last reliable match < 60 s): bibs 4, 13, 14, 19, 20, 22, 26, 27, 29, 31. These are mostly wrong starts or possible DNFs.
+
+## 11. Super-G landmarks and the annotation player v2 (2026-11-15)
+
+The user asked for a "space-time timeline": recognisable reference frames along the course, one track per racer, a coverage count per reference, and hand-picked moments. `prototypes/sg_landmarks.py` and `../app/` implement it. The dense alignment of §10.4 is no longer used by the app.
+
+**Method** (`sg_landmarks.py`):
+1. A landmark is half a second of footage (17 frames at 29.97 fps). Two half seconds are compared by the mean fingerprint similarity along the diagonal.
+2. Every 0.1 s of every run is a candidate. All 31×30 run pairs are matched (79 s). A hit needs score ≥ 0.62, a margin ≥ 0.05 over any peak more than 0.7 s away, a cycle check (the match also works backwards), and no camera cut inside the window.
+3. Greedy selection: take the candidate found in the most runs, reserve ±2.5 s around its hits, repeat while a candidate still covers ≥ 8 runs.
+4. Consistency per run (`resolve`): similar-looking places a few seconds apart caused confident but wrong hits (offsets of −3 s or +8.5 s). For each run, up to 8 peaks per landmark are kept and a dynamic programme picks the chain whose offset to the other racers changes slowly along the course.
+
+**Results** (`data/sg_landmarks.json`):
+- 22 landmarks between 1.7 s and 68.7 s. Coverage ranges from 8 to 28 of 31 runs; the mid-course is the weakest because the director's camera choice varies most there.
+- **Replay check:** the winner's live run against his full replay gives a spread of 0.014 s over 15 landmarks. The matching itself is precise on identical footage.
+- **Timing noise between racers: about ±0.27 s per hit** (robust spread of each hit around the line through its neighbours; 0.1–0.5 s depending on the landmark). The likely cause is that the camera operator frames each racer a little differently. Tracking the racer inside the frame is the next step to reduce it.
+- **Against official finish gaps:** at the last landmark (finish area, about 0.3 s after the line) the gaps to the winner are +0.38 / +0.82 / +1.75 for bibs 10 / 9 / 28, against official +0.56 / +1.03 / +1.62. The errors are −0.18, −0.21 and +0.13 s.
+- **Start estimates from landmarks** (`starts` in the JSON) for the runs whose start was not broadcast: bib 19 → 3947.85 s (the earlier prediction was 12 s late), bib 20 → 4029.23, bib 26 → 5667.98, each ±0.5–0.7 s. For bibs 4, 12, 18 and 24 the landmark estimate agrees with the earlier prediction within 0.1 s.
+- Runs 14, 22, 27, 29 and 31 stop producing hits part-way down, which fits the possible DNFs.
+
+**Start camera views** (`data/sg_start_views.json`, classified by eye): start-wand / lower-leg close-up 4/31 (bibs 3, 11, 13, 23), side view 1 (bib 6), from behind 3 (bibs 5, 22, 28), wide shot only 20, start not broadcast 3 (bibs 19, 20, 26). Automatic matching of the wand close-up failed (it found only the source run), because the legs fill the frame and the close-up appears at different moments relative to the push-off.
+
+**Hand-picked moments** (`locate_moment`): the moment's course position is read from the source run's landmark map, the expected time in every other run from that run's map, and the search is limited to about ±1.2 s around it. Example: "through the STIFEL arch" (winner, 59.5 s) was found in 14 runs, with 4 more uncertain.
+
+**App v2** (`../app/index.html`, `../app/serve.py`): two independent players (own timeline, frame stepping, mute, start check), optional linking by course position (piecewise linear between shared landmarks) or by elapsed time, the landmark timeline with 31 tracks, a detail panel with every racer's frame at the selected landmark, and moment picking. Tested with headless Chrome over the DevTools protocol: stepping, mute, linking, scrubbing, moment save/delete, start save/reset.
