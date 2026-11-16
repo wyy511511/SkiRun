@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Alpine Race Telemetry 研究报告：多模态视频理解、共享三维赛道、运动员轨迹、尺度恢复与可证伪实验设计。">
+  <title>Astra Ultra Findings · 高山滑雪视频空间分析研究</title>
+  <style>
+    :root{--paper:#f1f3ef;--white:#fff;--ink:#172c33;--muted:#596c70;--line:#dce4df;--teal:#006c61;--mint:#b8f4dc;--blue:#315bb5;--orange:#c05227;--sand:#f8efe3;--sidebar:224px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:32px}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}a{color:var(--teal);text-underline-offset:4px}a:hover{color:#07493f}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #5c96df;outline-offset:4px}p{margin:0 0 17px}strong{font-weight:650}h1,h2,h3,h4{line-height:1.35;margin:0;letter-spacing:-.035em}h2{font-size:clamp(25px,3vw,35px);margin-bottom:20px}h3{font-size:20px;margin-bottom:12px}h4{font-size:16px;margin-bottom:9px}ul,ol{padding-left:22px;margin:12px 0 20px}li{padding-left:3px;margin:6px 0}small{font-size:12px}.mono,.eyebrow,.section-no,.stat-value,.source-no{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:#edf2ef;padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.lead{font-size:18px;line-height:1.9;max-width:830px}.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--teal);font-weight:700}.ref{font-size:11px;vertical-align:super;font-weight:700;text-decoration:none;white-space:nowrap}.skip{position:absolute;left:12px;top:-90px;z-index:20;background:white;padding:12px}.skip:focus{top:10px}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);border-right:1px solid var(--line);padding:34px 24px;background:#eaf0ea;display:flex;flex-direction:column;z-index:10;overflow-y:auto}.brand{font-size:17px;font-weight:800;line-height:1.15;letter-spacing:-.04em}.brand-mark{width:33px;height:33px;margin-bottom:15px}.brand-sub{font-size:10px;letter-spacing:.18em;color:var(--muted);margin-top:10px}.nav{margin-top:42px;display:grid;gap:3px}.nav a{display:flex;align-items:center;gap:12px;padding:9px 10px;text-decoration:none;color:#52666a;border-radius:5px;font-size:12px;line-height:1.6}.nav a span{font-size:10px;color:#72847f}.nav a:hover,.nav a.active{background:#dce9e1;color:#084f46}.nav a.active{font-weight:700}.nav a.active span{color:var(--teal)}.sidebar-bottom{margin-top:auto;padding-top:32px}.sidebar-bottom p{font-size:10px;letter-spacing:.07em;line-height:1.8;color:var(--muted);margin-bottom:14px}.progress-track{height:3px;background:#d2dfd5;overflow:hidden}.progress-fill{height:100%;width:0;background:var(--teal)}
+    main{margin-left:var(--sidebar);padding:36px 48px 24px;max-width:1500px}.topline{display:flex;justify-content:space-between;align-items:center;gap:15px;font-size:11px;color:var(--muted);margin-bottom:23px}.topline .meta{letter-spacing:.06em}.toolbar{display:flex;gap:8px}.btn{border:1px solid #cfdad3;border-radius:5px;background:transparent;padding:6px 12px;color:var(--ink);font-size:11px;line-height:1.6}.btn:hover{background:#dfeae3}.hero{position:relative;background:#122d33;color:#f5f9f5;padding:45px 40px 32px;border-radius:10px;overflow:hidden}.hero-grid{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:10px}.hero .eyebrow{color:var(--mint)}.hero h1{font-size:clamp(49px,6.3vw,87px);font-weight:760;letter-spacing:-.07em;line-height:1.0;margin:24px 0 22px}.hero h1 span{display:block}.hero h1 .outline{color:var(--mint)}.hero-sub{font-size:20px;letter-spacing:-.03em;margin-bottom:10px}.hero-desc{font-size:13px;line-height:1.9;color:#b6cbc9;max-width:460px}.hero-art{width:100%;min-width:0;align-self:center}.hero-art svg{width:100%;height:auto;display:block}.hero-foot{border-top:1px solid #365056;margin-top:26px;padding-top:18px;display:flex;flex-wrap:wrap;gap:16px 32px;color:#aec6c2;font-size:10px;letter-spacing:.08em}.hero-foot b{color:#edf9f1;font-weight:500}.hero-caption{fill:#a8c6c1;font-size:10px;letter-spacing:.05em}.hero-plot-label{fill:#dff8ee;font-size:11px}
+    .summary{margin:32px 0 0;padding:30px 0 32px;border-bottom:1px solid #cbd7ce}.summary-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.summary p.lead{margin-bottom:24px}.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:4px;font-size:10px;line-height:1.6;vertical-align:middle;white-space:nowrap;font-weight:600}.tag.confirmed{background:#e0eee5;color:#20604b}.tag.proposed{background:#e5ecfb;color:#3b5d9a}.tag.pending{background:#f7e9d8;color:#925524}.tag.record{background:#e9e9e6;color:#5e6869}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.stat{border-left:2px solid #c8d8cc;padding-left:17px}.stat-value{font-size:31px;line-height:1.2;color:var(--teal);letter-spacing:-.06em}.stat-label{font-size:12px;color:var(--muted);margin-top:6px}.stat-note{font-size:10px;color:#6d7d79;margin-top:3px}
+    .section{padding:45px 0 12px;scroll-margin-top:28px}.section-top{display:flex;align-items:center;gap:13px;margin-bottom:13px}.section-no{font-size:12px;color:var(--teal);min-width:26px}.section-top .eyebrow{color:#73817b;font-size:10px}.section-intro{max-width:850px;color:var(--muted);margin-bottom:25px}.divider{border:0;border-top:1px solid var(--line);margin:28px 0 0}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px}.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:7px;padding:24px}.panel p:last-child{margin-bottom:0}.panel ul:last-child{margin-bottom:0}.panel .eyebrow{margin-bottom:14px}.panel.featured{border-top:3px solid var(--teal)}.panel .tag{margin-bottom:12px}.statement{font-size:24px;line-height:1.65;letter-spacing:-.025em;padding:25px 0;margin:12px 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.statement em{font-style:normal;color:var(--teal)}.note{padding:17px 20px;background:#e4ede6;border-left:3px solid #52876b;margin:21px 0;font-size:13px;line-height:1.85}.note.warm{background:var(--sand);border-color:#b77540}.note p:last-child{margin-bottom:0}.finding{display:grid;grid-template-columns:48px 1fr;gap:12px;border-top:1px solid var(--line);padding:23px 0}.finding-index{font-family:Georgia,serif;font-size:30px;color:#8ba599;line-height:1.3}.finding h3{font-size:19px}.finding p{font-size:14px;margin-bottom:9px}.finding .detail{color:var(--muted);font-size:13px}.finding:last-child{border-bottom:1px solid var(--line)}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:7px;background:white;margin:20px 0}table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.8}th{text-align:left;background:#e5ece5;color:#29463f;font-size:11px;letter-spacing:.03em;font-weight:700;padding:13px 16px}td{padding:15px 16px;vertical-align:top;border-top:1px solid var(--line)}tbody tr:nth-child(even){background:#f8faf7}td p{margin:0 0 6px}td p:last-child{margin:0}.table-wide{min-width:690px}.table-models td:first-child{width:17%;font-weight:650}.table-models td:nth-child(2){width:27%}.table-models td:nth-child(3){width:29%}.table-models td:last-child{width:27%}.num{text-align:right;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.loss{color:#af542c}.gain{color:#006c61}.row-focus{background:#f8ecdb!important}.caption{font-size:11px;color:var(--muted);line-height:1.85;margin:9px 0 20px}.formula{padding:17px 22px;background:#e6ede6;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:16px;line-height:1.9;margin:17px 0;overflow-x:auto;white-space:normal}.formula small{font-family:inherit;font-size:12px;color:#506761}
+    .pipeline{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.pipeline-step{padding:22px;background:#fff;border:1px solid var(--line);border-radius:6px;position:relative}.pipeline-step .step{font-family:ui-monospace,monospace;color:#779b88;font-size:11px;margin-bottom:12px}.pipeline-step h3{font-size:16px}.pipeline-step p{font-size:12px;line-height:1.85;color:var(--muted);margin-bottom:0}.pipeline-step .output{display:block;margin-top:14px;padding-top:10px;border-top:1px solid #e6ece5;color:var(--teal);font-size:10px}.tabs{border:1px solid #cddcd1;border-radius:7px;overflow:hidden;margin:26px 0;background:#fff}.tablist{display:flex;border-bottom:1px solid var(--line);background:#e7eee7}.tab{flex:1;padding:15px 9px;border:0;background:transparent;color:#60746a;font-size:12px;line-height:1.5;border-bottom:3px solid transparent}.tab[aria-selected="true"]{color:var(--teal);background:white;border-bottom-color:var(--teal);font-weight:700}.tabpanel{padding:25px 28px}.tabpanel h3{font-size:21px}.tabpanel p{font-size:13px}.tabpanel[hidden]{display:none}.tab-foot{font-size:11px;color:var(--muted);padding:0 28px 23px}.nojs .tablist{display:none}.nojs .tabpanel[hidden]{display:block}.nojs .tabpanel{border-bottom:1px solid var(--line)}
+    details{border-top:1px solid var(--line);padding:0}details:last-child{border-bottom:1px solid var(--line)}summary{padding:18px 5px;cursor:pointer;font-weight:650;font-size:14px}summary::marker{color:var(--teal)}.detail-body{padding:0 5px 20px 23px;font-size:13px;color:var(--muted)}.detail-body p:last-child{margin-bottom:0}.experiment{margin:20px 0 0;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}.experiment-head{padding:19px 23px;display:flex;align-items:center;gap:15px;background:#e6ede5}.experiment-head .label{font-family:ui-monospace,monospace;font-size:13px;color:var(--teal)}.experiment-head h3{font-size:17px;margin:0}.experiment-body{padding:20px 23px;display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:13px}.experiment-body h4{font-size:12px;color:var(--muted);letter-spacing:.06em}.experiment-body p{margin-bottom:10px}.criteria{counter-reset:criteria;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:7px;overflow:hidden;margin:22px 0}.criterion{background:#fff;padding:21px;counter-increment:criteria}.criterion::before{content:"0" counter(criteria);display:block;font-family:ui-monospace,monospace;color:var(--teal);font-size:11px;margin-bottom:10px}.criterion h3{font-size:15px}.criterion p{font-size:12px;color:var(--muted);margin:0}.roadmap{list-style:none;padding:0;margin:20px 0}.roadmap li{padding:20px 0;display:grid;grid-template-columns:88px 1fr;gap:20px;border-top:1px solid var(--line);margin:0}.roadmap .phase{font-size:11px;font-family:ui-monospace,monospace;color:var(--teal)}.roadmap h3{font-size:17px;margin-bottom:8px}.roadmap p{font-size:13px;color:var(--muted);margin-bottom:0}.sources{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 25px}.sources li{padding:17px 0;border-top:1px solid var(--line);margin:0;display:grid;grid-template-columns:27px 1fr;gap:8px;scroll-margin-top:30px}.source-no{color:#759282;font-size:11px}.sources a{font-size:12px;font-weight:600;text-decoration:none;overflow-wrap:anywhere}.sources p{font-size:11px;color:var(--muted);margin:5px 0 0;line-height:1.75}.local-links{font-size:12px;line-height:2.1;overflow-wrap:anywhere}.closing{background:#16352f;color:#eef8f0;border-radius:7px;padding:30px;margin-top:30px}.closing .eyebrow{color:#aee8cf}.closing h3{font-size:24px;margin:14px 0}.closing p{color:#c0d3c5;font-size:14px;margin:0}.footer{margin-top:42px;padding:20px 0;border-top:1px solid #cbd8ce;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:20px}.backtop{white-space:nowrap}
+    @media(min-width:1750px){main{margin-left:calc(var(--sidebar) + (100vw - 1750px)/2)}}
+    @media(max-width:1190px){:root{--sidebar:188px}.sidebar{padding:28px 16px}main{padding:28px 28px}.hero{padding:33px 28px}.hero h1{font-size:65px}.hero-grid{grid-template-columns:1.08fr 1fr}.three-col{grid-template-columns:1fr}.three-col .panel{display:block}.hero-sub{font-size:18px}.hero-desc{font-size:12px}}
+    @media(max-width:900px){:root{--sidebar:0px}.sidebar{display:none}main{margin:0;padding:23px}.hero h1{font-size:70px}.hero-grid{grid-template-columns:1.15fr 1fr}.two-col{gap:16px}.pipeline{grid-template-columns:1fr 1fr}.sources{gap:0 18px}}
+    @media(max-width:620px){body{font-size:14px}main{padding:16px}.topline{align-items:flex-start}.topline .meta{font-size:9px;max-width:185px}.toolbar{gap:5px}.btn{font-size:10px;padding:5px 8px}.hero{padding:28px 23px 22px}.hero-grid{grid-template-columns:1fr}.hero h1{font-size:67px;margin-top:20px}.hero-sub{font-size:18px}.hero-art{max-width:370px;margin:6px auto -13px}.hero-desc{font-size:13px}.hero-foot{gap:8px 20px;font-size:9px;margin-top:18px}.summary{padding:25px 0}.lead{font-size:16px}.stats{gap:12px}.stat{padding-left:11px}.stat-value{font-size:25px}.stat-label{font-size:11px}.stat-note{font-size:9px}.section{padding-top:35px}.two-col,.criteria,.sources,.experiment-body{grid-template-columns:1fr}.panel{padding:21px}.statement{font-size:21px}.finding{grid-template-columns:32px 1fr;gap:8px}.finding-index{font-size:25px}.pipeline{grid-template-columns:1fr}.pipeline-step{padding:19px}.tab{font-size:10px;padding:13px 6px}.tabpanel{padding:22px}.tab-foot{padding:0 22px 20px}.roadmap li{grid-template-columns:63px 1fr;gap:9px}.closing{padding:24px}.closing h3{font-size:21px}.footer{font-size:9px}.sources li{padding:15px 0}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @page{size:A4;margin:17mm 15mm}
+    @media print{body{background:white;font-size:10pt;color:#172c33;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sidebar,.toolbar,.progress-track,.backtop,.skip,.tablist{display:none!important}main{margin:0;padding:0;max-width:none}.topline{font-size:8pt}.hero{padding:27px;border-radius:0}.hero h1{font-size:52pt}.hero-grid{grid-template-columns:1.2fr 1fr}.hero-desc{font-size:9pt}.hero-art{max-width:260px}.hero-sub{font-size:14pt}.section{padding-top:26px}.section h2{font-size:21pt}.section-top{margin-bottom:6px}.lead{font-size:12pt}.summary{margin-top:20px;padding-top:0}.panel,.finding,.pipeline-step,.criterion,.roadmap li,.sources li,.experiment-head{break-inside:avoid}.two-col{gap:14px}.three-col{grid-template-columns:1fr 1fr 1fr}.panel{padding:15px}.panel h3{font-size:13pt}.panel p,.panel li{font-size:9pt}.pipeline{grid-template-columns:1fr 1fr 1fr}.pipeline-step{padding:14px}.pipeline-step p{font-size:8pt}.table-wrap{overflow:visible}.table-wide{min-width:0}table{font-size:8pt}th,td{padding:8px}thead{display:table-header-group}tr{break-inside:avoid}.caption,.tiny{font-size:8pt}.tabpanel[hidden]{display:block!important}.tabpanel{border-top:1px solid var(--line);padding:17px}.tabs{break-inside:auto}.detail-body{display:block!important}details{break-inside:avoid}.experiment-body{font-size:9pt}.sources{grid-template-columns:1fr 1fr}.sources a{font-size:8pt}.sources p{font-size:7.5pt}.footer{font-size:8pt}.note{font-size:9pt}.closing{break-inside:avoid}.hero,.summary,.stats{break-inside:avoid}a{color:inherit}.ref{color:var(--teal)}}
+  </style>
+</head>
+<body class="nojs">
+<a class="skip" href="#main">跳到报告正文</a>
+<aside class="sidebar" aria-label="报告目录">
+  <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 33 18 6l8 14 5-8 8 21H3Z" fill="none" stroke="#006c61" stroke-width="2.4"/><path d="m12 17 6 9 7-7M22 33l7-12" fill="none" stroke="#006c61" stroke-width="1.4"/></svg>
+  <div class="brand">ASTRA ULTRA<br>FINDINGS</div>
+  <div class="brand-sub">ALPINE RESEARCH / 2026</div>
+  <nav class="nav">
+    <a href="#overview" class="active"><span>00</span> 研究判断</a>
+    <a href="#evidence"><span>01</span> 证据与当前状态</a>
+    <a href="#findings"><span>02</span> 六项核心发现</a>
+    <a href="#models"><span>03</span> 模型与能力边界</a>
+    <a href="#architecture"><span>04</span> 共享三维方案</a>
+    <a href="#solutions"><span>05</span> 三条产品路线</a>
+    <a href="#experiments"><span>06</span> 最小验证实验</a>
+    <a href="#validation"><span>07</span> 怎样证明有效</a>
+    <a href="#case"><span>08</span> 真实比赛案例</a>
+    <a href="#risks"><span>09</span> 关键技术边界</a>
+    <a href="#decision"><span>10</span> 决策与下一步</a>
+    <a href="#sources"><span>11</span> 来源与延伸阅读</a>
+  </nav>
+  <div class="sidebar-bottom"><p>研究资料核查 2026.11.14<br>报告整理 2026.11.15<br>中文 · 单文件 · 可离线阅读</p><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="reading-progress"></div></div></div>
+</aside>
+<main id="main">
+  <div class="topline"><div class="meta">CLOUDFLARE × U.S. SKI &amp; SNOWBOARD<br>ALPINE RACE TELEMETRY / RESEARCH MEMO 01</div><div class="toolbar"><button class="btn" id="expand-button" type="button" aria-expanded="false">展开补充说明</button><button class="btn" id="print-button" type="button">打印 / 存为 PDF</button></div></div>
+  <header class="hero">
+    <div class="hero-grid">
+      <div><div class="eyebrow">Spatial intelligence for race analysis</div><h1><span>ASTRA ULTRA</span><span class="outline">FINDINGS</span></h1><p class="hero-sub">从比赛转播，到共同的三维赛道</p><p class="hero-desc">关于多模态逐帧理解、几何基础模型与运动轨迹恢复的研究发现。探索技术上限，也为每一层结果建立可检验的依据。</p></div>
+      <div class="hero-art">
+        <svg viewBox="0 0 440 360" role="img" aria-labelledby="hero-art-title hero-art-desc">
+          <title id="hero-art-title">共享赛道与两条选手轨迹的概念示意</title><desc id="hero-art-desc">多个相机观察同一片雪坡，两条不同颜色的路线进入共同坐标系。图形用于解释方案，不是实际重建结果。</desc>
+          <defs><linearGradient id="terrain-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2b5b5b"/><stop offset="1" stop-color="#173b40"/></linearGradient></defs>
+          <g stroke="#25454b" stroke-width=".8"><path d="M20 70h400M20 120h400M20 170h400M20 220h400M20 270h400M60 30v285M120 30v285M180 30v285M240 30v285M300 30v285M360 30v285"/></g>
+          <path d="M55 230 143 114 245 59 385 153 304 290 181 311Z" fill="url(#terrain-fill)" stroke="#6b9991" stroke-width="1"/>
+          <g stroke="#4d7c76" fill="none" stroke-width=".9"><path d="m71 211 92-82 88-51 118 90M86 191l95-57 80-39 95 91M104 170l95-30 73-26 72 91M122 148l96 2 65-17 49 93M55 230l114 11 96-23 103-39M76 243l111 14 96-16 72-39M101 260l107 13 93-12 41-35M128 278l99 13 77-3"/><path d="m143 114 26 127 12 70M177 96l22 139 19 70M210 78l21 149 25 69M245 59l20 159 39 72M281 83l16 125 23 54M315 106l12 91 11 36M349 129l10 56"/></g>
+          <path d="M229 86c-36 30-55 46-24 66s55 34 18 56-49 39-17 74" fill="none" stroke="#b8f4dc" stroke-width="3.5"/>
+          <path d="M238 89c-23 29-59 45-24 66s38 36 13 57-35 40-13 74" fill="none" stroke="#f3bb7d" stroke-width="2.6" stroke-dasharray="7 4"/>
+          <g fill="#122d33" stroke="#b8f4dc" stroke-width="1.7"><circle cx="205" cy="152" r="5"/><circle cx="223" cy="208" r="5"/></g>
+          <g stroke="#a6ccc0" stroke-width="1.3"><path d="m182 157 3-20m0 0 15 6-15 5M236 215l3-20m0 0 15 6-15 5" fill="none"/></g>
+          <g stroke="#83a9a5" fill="none" stroke-width="1"><path d="m39 135 9 34 128-24Z" stroke-dasharray="3 4"/><path d="m389 244-15-23-137-8Z" stroke-dasharray="3 4"/></g>
+          <g fill="#183b40" stroke="#b9d6cd" stroke-width="1.2"><path d="m30 126 19 7-4 17-19-7Z"/><path d="m46 137 8-2-3 12-7-4Z"/><path d="m382 234 19 7-4 17-19-7Z"/><path d="m397 245 8-2-3 12-7-4Z"/></g>
+          <text x="22" y="113" class="hero-caption">VIEW 01</text><text x="345" y="275" class="hero-caption">VIEW 02</text><text x="260" y="48" class="hero-caption">SHARED COURSE</text>
+          <path d="M40 333h22" stroke="#b8f4dc" stroke-width="3"/><text x="70" y="337" class="hero-plot-label">RUN A</text><path d="M146 333h22" stroke="#f3bb7d" stroke-width="2.5" stroke-dasharray="5 3"/><text x="176" y="337" class="hero-plot-label">RUN B</text><text x="288" y="337" class="hero-caption">概念示意 · 非实测</text>
+        </svg>
+      </div>
+    </div>
+    <div class="hero-foot"><span><b>研究对象</b>　Beaver Creek · SG + DH</span><span><b>核心问题</b>　同位置比较与运动恢复</span><span><b>状态</b>　三维路线待实测</span></div>
+  </header>
+
+  <section class="summary" id="overview" aria-labelledby="overview-title">
+    <div class="summary-head"><span class="eyebrow">The research position</span><span class="tag proposed">方案判断</span></div>
+    <h2 id="overview-title">先验证空间分析的上限，再确定产品主线。</h2>
+    <p class="lead">现代几何基础模型已经让<strong>“从转播建立局部三维赛道，把不同选手放进同一坐标系”</strong>成为值得尝试的工程路线。优先验证自动位置对齐与时间差；米制速度、自由视角回放和动作解释分别验收。</p>
+    <div class="stats"><div class="stat"><div class="stat-value">01</div><div class="stat-label">共享的局部赛道</div><div class="stat-note">先研究一个弯或一组门</div></div><div class="stat"><div class="stat-value">02–03</div><div class="stat-label">同赛段选手片段</div><div class="stat-note">尽量留出一名选手验证</div></div><div class="stat"><div class="stat-value">15–30 s</div><div class="stat-label">建议的首轮分析窗口</div><div class="stat-note">实验规模建议，非运行结果</div></div></div>
+    <p class="caption" style="margin-bottom:0;margin-top:22px">范围说明：本报告整理此前的研究发现，并只读检查工作区现有分析记录。此次未调用付费模型、未运行三维重建，也未重新执行现有原型。模型能力、项目已有记录和拟议实验在文中分别标识。</p>
+  </section>
+
+  <section class="section" id="evidence" aria-labelledby="evidence-title">
+    <div class="section-top"><span class="section-no">01</span><span class="eyebrow">Evidence before claims</span></div><h2 id="evidence-title">哪些已经知道，哪些还需要实验。</h2>
+    <div class="three-col"><article class="panel"><span class="tag confirmed">官方资料已核查</span><h3>模型能力有依据</h3><p>已有模型能够预测相机、深度、三维结构与米制尺度；已有研究利用人体先验恢复世界坐标中的运动。它们为先进路线提供了起点，不代表已在本题素材取得同等效果。</p></article><article class="panel"><span class="tag record">工作区已有记录</span><h3>已有可比较的基线</h3><p>现有材料记录了视频索引、OCR、画面对齐及局部验证。DH 带转播图形；SG 为 clean feed。新实验可以直接研究现有对齐的取景依赖，而不必从整场检索重新开始。</p></article><article class="panel"><span class="tag pending">本题尚待验证</span><h3>空间与速度可靠性</h3><p>雪地、长焦、变焦、遮挡和跨镜头是否导致几何漂移？不同选手是否能进入共同场景？米制预测是否足以支持测速？这些问题需要真实片段回答。</p></article></div>
+    <div class="note"><strong>上下文更新：</strong>前次讨论时尚未读取赛事视频；当前工作区已经有后续素材分析与原型。本报告采用最新可见记录，但明确保留其样本量与未验证部分，避免把旧假设或单例结果写成普遍事实。</div>
+    <div class="table-wrap"><table><thead><tr><th>现有记录</th><th>可用于新实验的价值</th><th>应保留的边界</th></tr></thead><tbody><tr><td>DH：OCR、split 与局部 LIVE SPEED</td><td>帮助选段、建立独立广播参考</td><td>需核对显示延迟与测量含义；不默认是无误差真值</td></tr><tr><td>DH：一对选手、四个检查点，记录 MAE 约 0.04 s</td><td>作为已有画面对齐的对照结果</td><td>仅核对了现有数据文件；本轮未复跑，也不足以证明泛化</td></tr><tr><td>SG：不同取景下曾出现错配；自由终点有偏差</td><td>检验三维路线是否更不受摄影师取景影响</td><td>钉住终点会吸收部分误差，内部赛段仍需独立验证</td></tr><tr><td>FIS：已取得两场官方分析报告</td><td>提供绝对分段时间与测速记录</td><td>SG 已有可用外部 split 资料；“画面没时钟”不等于“没有验证资料”</td></tr></tbody></table></div>
+    <p class="caption">项目记录：<a href="analysis/README.md">analysis/README.md</a>、<a href="analysis/data/dh_validation_smoothed.json">DH 验证数据</a>、<a href="sg_progress_zh.html">SG 进度页</a>。资料链接仅用于追溯，报告正文可独立阅读。FIS 报告见 <a class="ref" href="#source-11">[11]</a><a class="ref" href="#source-12">[12]</a>。</p>
+  </section>
+
+  <section class="section" id="findings" aria-labelledby="findings-title">
+    <div class="section-top"><span class="section-no">02</span><span class="eyebrow">Six findings that change the approach</span></div><h2 id="findings-title">三维技术的价值，首先体现在比较依据上。</h2>
+    <article class="finding"><div class="finding-index">1</div><div><h3>尺度不能唯一解出，不等于模型无法预测尺度。</h3><p>纯单目几何存在尺度歧义，但学习模型可以利用物体、人体和场景先验预测米制结构。MapAnything 明确输出 metric geometry；DA3 的米制及 Nested 模型也提供相关能力。<a class="ref" href="#source-02">[2]</a><a class="ref" href="#source-03">[3]</a></p><p class="detail">对本题的推论：允许把无人工标定的米制估计作为实验分支；再用未参与拟合的距离或测速参考检查它。输出“米”本身不是精度证明。</p></div></article>
+    <article class="finding"><div class="finding-index">2</div><div><h3>同一赛道的多次滑行，可以共同支持场景重建。</h3><p>选手不同，静态门基部、地形、护栏和广告牌大体共享。可汇集不同 run 的清晰观测建立一套局部场景，再分别恢复每名运动员的轨迹。</p><p class="detail">这是针对题目结构的设计推断。重复使用同一个物理机位能改善覆盖与遮挡，却不会凭空增加相机平移基线；优先寻找相邻机位或回放中的重叠视角。<a class="ref" href="#source-09">[9]</a></p></div></article>
+    <article class="finding"><div class="finding-index">3</div><div><h3>共同坐标系的价值，早于准确 km/h。</h3><p>只要相同赛道进度位置，例如同一门线或赛道断面，能在多个 run 之间稳定对应，就能按统一判据比较通过时间。两人的路线不必经过完全相同的三维点。一个统一的全局尺度因子不改变这种时间差。</p><p class="detail">局部形状失真和错配仍会造成错误。因此第一项里程碑是“同位置比较成立”，第二项才是“米制轨迹与速度通过验证”。</p></div></article>
+    <article class="finding"><div class="finding-index">4</div><div><h3>逐帧理解，应同时利用前后帧和主动选帧。</h3><p>先粗扫完整 run，再对过门、转弯、腾空、镜头交接提高采样率与分辨率。多模态模型提出事件和候选对应，密集追踪与几何估计维持连续关系。视频接口的默认采样可能低于原视频帧率。<a class="ref" href="#source-04">[4]</a><a class="ref" href="#source-05">[5]</a></p><p class="detail">也应保留“多模态模型直接报事件、时间和速度”的基线，用结果判断能力边界。离线复盘可使用未来帧纠正遮挡，没有必要人为限制为逐帧因果推理。</p></div></article>
+    <article class="finding"><div class="finding-index">5</div><div><h3>人体与雪板可以提供先验，但滑雪需要专门的运动约束。</h3><p>人体重建可以提供姿态与尺度线索。已有方法用人体几何校准场景尺度，并联合恢复人体和相机运动。<a class="ref" href="#source-06">[6]</a><a class="ref" href="#source-07">[7]</a></p><p class="detail">“接地的脚不移动”不适用于滑雪。应允许雪板沿坡面滑动，区分接触与腾空；人体倾斜角也不等于雪板刃角。已知身高或装备尺寸可作约束，猜测尺寸只能作软先验。</p></div></article>
+    <article class="finding"><div class="finding-index">6</div><div><h3>三维画面、几何测量与动作解释，需要分开验收。</h3><p>Gaussian splatting 的核心用途是新视角合成与渲染。它可以成为很好的展示层，但逼真的画面不能单独证明距离、路径和速度正确。<a class="ref" href="#source-10">[10]</a></p><p class="detail">应先检查相机、静态地标和选手定位，再开放自由视角。生成式补全的遮挡区域不能当成新观测；“这里丢时”也不自动证明“这个动作导致丢时”。</p></div></article>
+  </section>
+
+  <section class="section" id="models" aria-labelledby="models-title">
+    <div class="section-top"><span class="section-no">03</span><span class="eyebrow">Model shortlist, not a model shopping list</span></div><h2 id="models-title">用少量互补模型，检验真正的技术增益。</h2><p class="section-intro">首轮建议采用一条 VGGT-Ω 几何路线，加一条 MapAnything 或 DA3 Nested 尺度对照。语义模型、分割与追踪按实际错误补入，避免把模型数量当作技术深度。</p>
+    <div class="table-wrap"><table class="table-wide table-models"><thead><tr><th>候选</th><th>官方能力</th><th>本题用途</th><th>尚不能保证</th></tr></thead><tbody>
+      <tr><td>VGGT-Ω <a class="ref" href="#source-01">[1]</a></td><td>相机与深度估计，提升静态、动态场景重建能力</td><td>局部赛道、各帧相机与视角变化</td><td>长焦雪坡、连续变焦与复杂切镜已经可靠</td></tr>
+      <tr><td>MapAnything <a class="ref" href="#source-02">[2]</a></td><td>米制三维几何；可接收可选相机、深度等先验</td><td>直接尺度预测与弱校准的对照</td><td>预测米制值就是可用的测速精度</td></tr>
+      <tr><td>Depth Anything 3 <a class="ref" href="#source-03">[3]</a></td><td>多视图一致几何、逐图相机参数；米制与 Nested 模型</td><td>深度、尺度和几何稳定性的另一条路线</td><td>逐帧输出内参即意味着长焦变焦问题已解决</td></tr>
+      <tr><td>视频多模态模型 <a class="ref" href="#source-04">[4]</a></td><td>视频问答、时段裁剪、可配置采样等</td><td>选段、镜头分类、事件识别、跨 run 候选对应</td><td>上传视频会逐帧读取，或时间戳天然具有毫秒精度</td></tr>
+      <tr><td>CoTracker3 <a class="ref" href="#source-05">[5]</a></td><td>视频点追踪</td><td>静态背景、门基部、雪板附近点的连续轨迹</td><td>二维追踪直接等于世界坐标位置与速度</td></tr>
+      <tr><td>人体重建与运动方法 <a class="ref" href="#source-06">[6]</a><a class="ref" href="#source-07">[7]</a></td><td>人体姿态、形状与世界坐标运动的相关研究</td><td>人体尺度、动作、相机与运动联合约束</td><td>通用走跑先验可原样用于滑雪接触与腾空</td></tr>
+      <tr><td>SkiTraVis <a class="ref" href="#source-08">[8]</a></td><td>分离摄像机与滑雪者运动，显示单目视频轨迹</td><td>滑雪专用参考与局部轨迹基线</td><td>轨迹留痕已经恢复真实米制速度</td></tr>
+    </tbody></table></div>
+    <details><summary>模型选型还需要检查什么</summary><div class="detail-body"><p>实施时核对所用权重版本、实际输入分辨率、帧数、推理资源与许可。本报告没有锁定某个 checkpoint，也没有把论文中的显存或速度测量当作本机性能承诺。对大量连续帧，应先选择有信息量的关键帧；跨镜头有无重叠，比堆入更多重复帧更重要。</p></div></details>
+  </section>
+
+  <section class="section" id="architecture" aria-labelledby="architecture-title">
+    <div class="section-top"><span class="section-no">04</span><span class="eyebrow">A shared world, separate motion</span></div><h2 id="architecture-title">共享赛道模型，独立运动员轨迹。</h2><p class="lead">把静态环境在不同 run 中积累的信息结合起来。每位选手保留自己的时间轴与路线，比较时进入同一个物理场景。</p>
+    <div class="pipeline">
+      <article class="pipeline-step"><div class="step">01 / OBSERVE</div><h3>视频语义整理</h3><p>识别选手、直播与回放、镜头边界、地标和疑似共同事件。粗扫后对困难窗口细看。</p><span class="output">输出：片段目录与候选对应</span></article>
+      <article class="pipeline-step"><div class="step">02 / RECONSTRUCT</div><h3>静态赛道与相机</h3><p>分离选手、飞雪、摆动旗布等动态区域，用可复认背景估计局部场景与相机。</p><span class="output">输出：雪面、地标、逐帧相机</span></article>
+      <article class="pipeline-step"><div class="step">03 / TRACK</div><h3>每位选手的运动</h3><p>追踪身体和雪板，将二维观测结合相机与雪面定位；腾空阶段单独处理。</p><span class="output">输出：候选轨迹 Xᵢ(t)</span></article>
+      <article class="pipeline-step"><div class="step">04 / CONSTRAIN</div><h3>联合修正与尺度</h3><p>使用跨帧重投影、固定地标、接触与连续性约束；按条件加入已知距离或尺度先验。</p><span class="output">输出：轨迹、尺度与不确定区间</span></article>
+      <article class="pipeline-step"><div class="step">05 / COMPARE</div><h3>同位置计算差距</h3><p>以共同赛道位置比较到达时间；保留各自路线长度，不用个人进度百分比替代共同位置。</p><span class="output">输出：累计差距与分段得失</span></article>
+      <article class="pipeline-step"><div class="step">06 / INSPECT</div><h3>三维复盘与证据</h3><p>路线叠加、侧视或俯视比较。点击发现返回原始帧与来源，允许纠正关键点。</p><span class="output">输出：可核查的教练分析</span></article>
+    </div>
+    <div class="formula">Δ(q) = T<sub>A</sub>(q) − T<sub>B</sub>(q)<br><small>q：共享赛道进度位置，例如同一门线或赛道断面。Tᵢ(q)：选手按统一判据通过该位置的比赛用时。正数表示 A 累计落后。</small></div>
+    <div class="two-col"><div><h3>时间差与速度分开计算</h3><p>同位置对应可靠时，可以先计算时间差。只有当轨迹形状、尺度和时间映射一起通过检查后，才计算 <code>vᵢ(t) = ‖dXᵢ(t)/dt‖</code> 并换算为 km/h。数值微分会放大定位噪声，因此平滑方法和参数也需要验证。</p></div><div><h3>完整三维前，可先做局部雪面</h3><p>第一轮不需要完整重建整座山。对连续接触雪面的赛段，局部表面与相机估计可能已足以支持路线定位；身体三维和腾空轨迹作为后续增强。这个适用范围需要逐段标识。</p></div></div>
+    <div class="tabs" id="outcome-tabs"><div class="tablist" role="tablist" aria-label="比较三维方案的成果层次"><button class="tab" type="button" role="tab" id="tab-time" aria-controls="panel-time" aria-selected="true">01 · 同位置与时间</button><button class="tab" type="button" role="tab" id="tab-route" aria-controls="panel-route" aria-selected="false" tabindex="-1">02 · 共同空间与路线</button><button class="tab" type="button" role="tab" id="tab-metric" aria-controls="panel-metric" aria-selected="false" tabindex="-1">03 · 米制运动分析</button></div>
+      <div class="tabpanel" id="panel-time" role="tabpanel" aria-labelledby="tab-time" tabindex="0"><span class="tag proposed">最早值得争取的成果</span><h3>几何尺度尚不准确，也能回答哪里丢时。</h3><p>前提是不同选手对应到相同赛道进度位置，并按同一门线或赛道断面的通过判据计时。可以生成更细的事件锚点与分段比较，减少手工配对。该层不输出未经验证的米或 km/h。</p></div>
+      <div class="tabpanel" id="panel-route" role="tabpanel" aria-labelledby="tab-route" tabindex="0" hidden><span class="tag proposed">更强的空间证据</span><h3>相同弯道，相同视角，分别观察两条路线。</h3><p>检验共同雪面、门和运动员轨迹的跨视角一致性。通过后可以显示相对线路和局部幽灵比较。相对长度与曲率依赖形状正确，不能仅凭全局尺度一致就认定可靠。</p></div>
+      <div class="tabpanel" id="panel-metric" role="tabpanel" aria-labelledby="tab-metric" tabindex="0" hidden><span class="tag pending">需要额外独立验证</span><h3>尺度、位置与时间共同过关后，再报告速度。</h3><p>利用未参与校准的距离或测速参考，检验米制轨迹与局部速度。显示有效区间、误差和来源；一个测速点校准出的全局比例不能自动修复错误的局部形状。</p></div>
+      <div class="tab-foot">点击切换成果层次。三层对应不同验证要求，不代表模型已经取得这些结果。</div>
+    </div>
+  </section>
+
+  <section class="section" id="solutions" aria-labelledby="solutions-title">
+    <div class="section-top"><span class="section-no">05</span><span class="eyebrow">Three solutions with increasing ambition</span></div><h2 id="solutions-title">把先进能力转成具体的教练体验。</h2>
+    <div class="three-col"><article class="panel"><div class="eyebrow">Solution A</div><h3>多模态精细对齐</h3><p>模型找同门、同地形与同事件，追踪细化通过时刻。让特写与远景之间的对应少依赖画面整体相似度。</p><ul><li>成果：更密的可靠事件锚点</li><li>价值：减少手工，改善取景差异</li><li>关键检查：事件是不是同一个位置</li></ul><span class="tag proposed">较早形成实用增益</span></article><article class="panel featured"><div class="eyebrow">Solution B · recommended experiment</div><h3>共享三维赛道复盘</h3><p>跨选手建立共同局部场景，将各自路线和通过时间放到同一视角观察；尺度通过验证后加入速度。</p><ul><li>成果：共同空间中的路线与时差</li><li>价值：接近教练想看的线路比较</li><li>关键检查：留出视角和选手是否稳定</li></ul><span class="tag proposed">建议优先验证的主线</span></article><article class="panel"><div class="eyebrow">Solution C</div><h3>人体与雪板运动复盘</h3><p>将身体姿态、雪板方向、接触和滑行轨迹结合，观察转弯前后的动作时序与路线关系。</p><ul><li>成果：局部三维动作对比</li><li>价值：更丰富的教练观察线索</li><li>关键检查：滑雪先验与尺度敏感性</li></ul><span class="tag pending">几何基础稳定后扩展</span></article></div>
+    <p class="statement">理想演示：暂停在同一个弯，<em>把两名选手放进同一片雪坡</em>，查看路线和时间差，再返回原视频核验。</p>
+    <p>三种方案可以衔接，但不必一次全部完成。局部三维不足以支持测速时，自动事件对齐仍然有价值；空间和尺度通过验证后，才逐步扩大可量化的输出范围。</p>
+  </section>
+
+  <section class="section" id="experiments" aria-labelledby="experiments-title">
+    <div class="section-top"><span class="section-no">06</span><span class="eyebrow">A falsifiable research spike</span></div><h2 id="experiments-title">先做一组能够推翻错误假设的实验。</h2><p class="section-intro">首轮建议优先选取 DH 的共同赛段，利用已有索引及广播参考；再把通过的路线迁移到 SG 的困难片段。使用同一数据划分与同等人工信息，记录模型版本与处理参数。</p>
+    <div class="table-wrap"><table><thead><tr><th>最少输入</th><th>建议准备</th><th>用途</th></tr></thead><tbody><tr><td>共同赛段</td><td>2 名选手，各约 15–30 秒；条件允许时再留出第 3 名</td><td>共享场景、独立运动与复用验证</td></tr><tr><td>时间与镜头信息</td><td>原始 PTS、片段边界、直播/回放标记；统一去隔行</td><td>保持真实时间，不把播放规整当比赛时间</td></tr><tr><td>场景观测</td><td>几十张有信息的关键帧；优先包含相互重叠的不同机位</td><td>恢复静态地标、局部雪面和相机</td></tr><tr><td>独立事件标签</td><td>若干未用于拟合的过门或地标通过时刻</td><td>检查共同位置及计时</td></tr><tr><td>米制验证资料</td><td>已确认距离或位置对应明确的测速记录</td><td>单独检验尺度；缺失时仍可开始位置实验</td></tr></tbody></table></div>
+    <article class="experiment"><div class="experiment-head"><span class="label">E0</span><h3>冻结已有基线</h3></div><div class="experiment-body"><div><h4>方法</h4><p>在相同片段上使用现有画面对齐、遮蔽规则与预先固定的平滑策略。人工共同锚点作为独立参照。</p></div><div><h4>要回答的问题</h4><p>先进模块是否真正改善取景差异、定位或覆盖率？保存原始与平滑结果，避免仅比较最漂亮的曲线。</p></div></div></article>
+    <article class="experiment"><div class="experiment-head"><span class="label">E1</span><h3>多模态理解与事件定位</h3></div><div class="experiment-body"><div><h4>方法</h4><p>比较直接视频问答与粗到细窗口理解。让模型提出事件、共同位置和证据帧，必要时用点追踪细化。</p></div><div><h4>要回答的问题</h4><p>能否处理“同一位置、不同景别”？报告匹配正确率、时间误差、覆盖率与人工纠正次数。</p></div></div></article>
+    <article class="experiment"><div class="experiment-head"><span class="label">E2</span><h3>共享场景与独立轨迹</h3></div><div class="experiment-body"><div><h4>方法</h4><p>一条 VGGT-Ω 路线，加一条 MapAnything 或 DA3 对照。分离动态对象，恢复场景和相机，再定位各自选手。</p></div><div><h4>要回答的问题</h4><p>固定地标是否稳定？未参与建图的画面和选手能否定位？同位置计时是否优于 E0/E1？</p></div></div></article>
+    <article class="experiment"><div class="experiment-head"><span class="label">E3</span><h3>尺度、人体与滑雪约束</h3></div><div class="experiment-body"><div><h4>方法</h4><p>分别测试纯学习尺度、少量真实尺度约束、人体或装备先验。逐项加入，保留消融对照；允许接触时沿雪面滑动。</p></div><div><h4>要回答的问题</h4><p>哪个约束改善了留出距离或速度？合理改变先验后，结果是否稳定？是否出现漂浮、穿雪或相机替人体运动？</p></div></div></article>
+    <div class="note warm"><strong>防止答案泄漏：</strong>评估视频独立恢复能力时，遮蔽计时与速度字幕，模型提示中也不提供待测答案。用于校准的 split、测速点或人工位置不能再次作为独立测试点。</div>
+  </section>
+
+  <section class="section" id="validation" aria-labelledby="validation-title">
+    <div class="section-top"><span class="section-no">07</span><span class="eyebrow">Measure what the system actually knows</span></div><h2 id="validation-title">从“看起来像”走向“有证据可用”。</h2>
+    <div class="criteria"><article class="criterion"><h3>共同事件与计时</h3><p>对照独立标签，报告匹配正确率、时间误差分布、覆盖率与失败类型。误差与覆盖率一起报告。</p></article><article class="criterion"><h3>留出视角重投影</h3><p>检查门、标牌、雪板等在未参与建图画面上的位置。训练视角对得上不足以证明几何正确。</p></article><article class="criterion"><h3>跨窗口与尺度稳定性</h3><p>相邻窗口独立重建后，同一地标的形状与尺度是否相近？换关键帧或尺寸先验是否大幅改变速度？</p></article><article class="criterion"><h3>留出米制参考</h3><p>验证未参与校准的距离或测速点，处理广播延迟与单位。瞬时读数和赛段平均速度不直接混评。</p></article><article class="criterion"><h3>跨选手复用</h3><p>用 A/B 建立局部场景，再定位 C。分别记录几何效果、事件误差与人工修正成本，避免样例专门调参。</p></article><article class="criterion"><h3>失败时的行为</h3><p>低纹理、遮挡、腾空和无重叠镜头下，模型是否降低可信度、停止输出或请求一个针对性的人工点？</p></article></div>
+    <p>验收阈值应在查看留出标签前，按教练用途与人工标注误差确定。本报告不承诺未经测试的“几帧精度”“厘米级重建”或“速度误差低于 5%”。数字显示精细，不代表测量已经精确。</p>
+    <div class="table-wrap"><table><thead><tr><th>达到的层次</th><th>可以交付</th><th>尚不能宣称</th></tr></thead><tbody><tr><td>语义对应成立</td><td>自动找到共同事件，减少人工标注</td><td>连续三维轨迹或绝对速度</td></tr><tr><td>不同取景下对齐稳定</td><td>更可靠的赛段时间比较</td><td>完整米制几何</td></tr><tr><td>共同三维场景成立</td><td>路线留痕、统一视角与局部幽灵比较</td><td>已经验证的 km/h</td></tr><tr><td>尺度与轨迹通过留出验证</td><td>带有效范围和误差说明的米制运动</td><td>全程、所有机位均可靠</td></tr><tr><td>跨选手与镜头复用成立</td><td>有依据升级为产品主线</td><td>任意新赛事开箱即用</td></tr></tbody></table></div>
+  </section>
+
+  <section class="section" id="case" aria-labelledby="case-title">
+    <div class="section-top"><span class="section-no">08</span><span class="eyebrow">A real race, a meaningful question</span></div><h2 id="case-title">最终慢 0.30 秒，过程发生了什么。</h2><p class="section-intro">2025 年 12 月 4 日 Beaver Creek 男子 Downhill。以下绝对时间来自已核对的 FIS 官方报告，累计差与本段得失按两人时间重新计算；不是三维模型输出。<a class="ref" href="#source-11">[11]</a></p>
+    <div class="table-wrap"><table class="table-wide"><thead><tr><th>位置</th><th class="num">Cochran-Siegle / s</th><th class="num">Odermatt / s</th><th class="num">累计差 / s</th><th class="num">本段得失 / s</th></tr></thead><tbody><tr><td>Int1</td><td class="num">25.68</td><td class="num">25.77</td><td class="num gain">−0.09</td><td class="num gain">−0.09</td></tr><tr class="row-focus"><td><strong>Int2</strong></td><td class="num">51.27</td><td class="num">50.71</td><td class="num loss">+0.56</td><td class="num loss"><strong>+0.65</strong></td></tr><tr><td>Int3</td><td class="num">65.12</td><td class="num">64.72</td><td class="num loss">+0.40</td><td class="num gain">−0.16</td></tr><tr><td>Int4</td><td class="num">80.54</td><td class="num">80.11</td><td class="num loss">+0.43</td><td class="num loss">+0.03</td></tr><tr><td>Finish</td><td class="num">90.14</td><td class="num">89.84</td><td class="num loss">+0.30</td><td class="num gain">−0.13</td></tr></tbody></table></div>
+    <p class="caption">符号：Cochran-Siegle − Odermatt。累计差中，正数表示落后，负数表示领先；本段得失中，正数表示本段损失，负数表示获得或追回。最大单段损失为 Int1→Int2 的 0.65 s；其后净追回 0.26 s。</p>
+    <div class="two-col"><article><h3>已经能确认的事实</h3><p>主要的单段时间损失发生在第一至第二分段点之间。终点成绩掩盖了前段领先与后段追回的过程。</p></article><article><h3>三维实验应进一步回答</h3><p>这个区间里，两人的路线与通过位置能否稳定恢复？更细的共同位置能否缩小复看范围？如果有速度差，它是否有独立证据支持？</p></article></div>
+    <div class="note"><strong>资料中的两个口径：</strong>FIS 的 <code>Difference</code> 列不一定始终参照最终冠军，固定 A/B 比较应从绝对时间相减。<code>Sp1</code> 与 <code>Int1</code> 位于同一表格行，也不证明测点位置或通过时刻相同。</div>
+  </section>
+
+  <section class="section" id="risks" aria-labelledby="risks-title">
+    <div class="section-top"><span class="section-no">09</span><span class="eyebrow">Technical boundaries that matter</span></div><h2 id="risks-title">这些问题应进入实验，不应藏在免责声明里。</h2>
+    <details open><summary>PTZ、长焦与变焦：像素运动不等于相机平移</summary><div class="detail-body"><p>固定相机中心的旋转与变焦可能产生很大的画面变化，但不提供同等三角化基线。现代先验有机会补充几何信息，仍需检查模型是否把变焦误判为相机平移。DA3 可输出逐图内参，因此不能笼统说所有方法都假设固定焦距；输出能力与实际准确性需要分开。<a class="ref" href="#source-03">[3]</a><a class="ref" href="#source-09">[9]</a></p></div></details>
+    <details><summary>取景对齐得到的进度速度，不自动等于滑行速度</summary><div class="detail-body"><p>若 <code>tB = f(tA)</code> 表示同一共同进度坐标的到达时间映射，<code>1/f′</code> 对应的是该坐标下的进度速度比。两人走线不同，路径弧长不一定相同；仅凭镜头 DTW 不能直接声称得到真实滑行速度比。三维路线的重要增益，是分别恢复 X(t)，区分线路长度与赛道进度。</p></div></details>
+    <details><summary>时间规整与平滑，可能隐藏真正的时间差</summary><div class="detail-body"><p>可以估计位置对应关系，但必须保留每名选手的原始时间。动作相似不代表同一个门；不能任意拉伸时间，再用拉伸后的时间证明两人节奏相同。平滑策略应预先固定，同时展示原始与平滑结果。终点钉住后的曲线中段，仍然需要独立检查。</p></div></details>
+    <details><summary>逐帧、逐场与转播时钟，需要统一口径</summary><div class="detail-body"><p>现有记录将素材描述为 1080i、29.97 fps。开始实验前应确认场序与去隔行方式，保留源 PTS 到分析帧的映射。不能把 29.97 帧与 59.94 场混同，也不能把模型输出的小数位当作时间精度。OCR 对字幕时钟偏移的拟合精度，不等于真实出发事件的绝对误差；跨 run 图形延迟恒定需要验证。</p></div></details>
+    <details><summary>雪面接触、腾空与人体先验</summary><div class="detail-body"><p>接触雪面时允许切向滑动，避免普通走跑模型把真实滑行当作“脚滑”消除。腾空时不能强制把人体投到雪面。仅有身体骨架也不足以估计雪板刃角；需要雪板方向与局部雪面法向等信息。</p></div></details>
+    <details><summary>赛道表、测速点与物理模型的使用边界</summary><div class="detail-body"><p>SG 表格只用于正确匹配的 SG 赛道，先确认距离定义与实际门对应。DH 继续保留无地图流程。已定位测速点可用于校准或验证，但不能兼任两者。重力、摩擦、空气阻力与转弯模型可作弱先验；参数拟合后的速度或能量分解不能标成测量结果。</p></div></details>
+    <details><summary>三维补全与教练因果解释</summary><div class="detail-body"><p>未观察区域的生成式几何可以帮助显示或提供先验，不增加独立证据。可以说“某个区间丢了时间”，也可以提示观察入弯和出弯；要说“因为某个动作丢了多少秒”，还需要相应动作和机制证据。</p></div></details>
+  </section>
+
+  <section class="section" id="decision" aria-labelledby="decision-title">
+    <div class="section-top"><span class="section-no">10</span><span class="eyebrow">Decision sequence</span></div><h2 id="decision-title">按实测通过的层次，决定投入方向。</h2>
+    <ol class="roadmap"><li><div class="phase">STAGE 01</div><div><h3>确定共同片段与留出证据</h3><p>利用已有索引选两到三名选手，确认不同机位是否有重叠、计时和测速参考能否对应。预先划分建图、校准与验证资料。</p></div></li><li><div class="phase">STAGE 02</div><div><h3>验证语义对齐与共享几何</h3><p>运行冻结基线、VLM 分支与两条几何路线。优先看共同位置和留出重投影，不先优化好看的新视角。</p></div></li><li><div class="phase">STAGE 03</div><div><h3>检查尺度与运动</h3><p>在稳定几何上加入少量尺度和人体约束。通过留出数据比较误差、覆盖率与人工成本，判断能否报告 km/h。</p></div></li><li><div class="phase">STAGE 04</div><div><h3>扩展到困难片段与另一赛种</h3><p>用第三名选手、不同取景和 SG 困难片段检查复用。局部成功后再扩大空间与时间范围，保留失败区间。</p></div></li><li><div class="phase">STAGE 05</div><div><h3>把通过验证的层次做成产品</h3><p>GPU 分析可独立预处理，Cloudflare 承担应用与结果访问。浏览器显示视频、共同空间、曲线和证据；不把预计算包装成在线实时推理。</p></div></li></ol>
+    <div class="two-col"><article class="panel"><h3>继续扩大三维路线的依据</h3><p>留出画面和选手可以稳定定位；事件误差或人工成本优于基线；加入尺度后独立距离或测速结果改善；困难区间能被识别。</p></article><article class="panel"><h3>缩小范围也有可交付成果</h3><p>语义对齐有效时，可先交付更精细的时间比较。空间稳定而尺度不稳时，可交付相对路线。只有渲染好看时，保持展示定位，继续测量验证。</p></article></div>
+    <div class="closing"><div class="eyebrow">Recommended next experiment</div><h3>一段共享赛道，两名选手，一个留出样例。</h3><p>先回答“能否进入同一个稳定空间”，再回答“能否可靠地量出米与速度”。以这个实验决定先进方案能否成为主线，现有半自动原型保留为对照与校验工具。</p></div>
+  </section>
+
+  <section class="section" id="sources" aria-labelledby="sources-title">
+    <div class="section-top"><span class="section-no">11</span><span class="eyebrow">Primary sources and provenance</span></div><h2 id="sources-title">来源与可追溯资料。</h2><p class="section-intro">以下以作者项目、官方仓库、官方文档及赛事报告为主。论文说明可用能力，针对滑雪素材的组合方式和实验设计属于本报告建议。外部链接需联网；正文、样例数据与概念图均已包含在此文件中。</p>
+    <ol class="sources">
+      <li id="source-01"><span class="source-no">01</span><div><a href="https://vggt-omega.github.io/" target="_blank" rel="noopener noreferrer">VGGT-Ω · 官方项目</a><p>静态与动态重建、相机和深度预测。另见 <a href="https://github.com/facebookresearch/vggt-omega" target="_blank" rel="noopener noreferrer">官方实现</a>。未据其通用 benchmark 推断滑雪精度。</p></div></li>
+      <li id="source-02"><span class="source-no">02</span><div><a href="https://map-anything.github.io/" target="_blank" rel="noopener noreferrer">MapAnything · 3DV 2026</a><p>米制场景与相机估计，支持可选几何输入。用于尺度预测路线的能力依据。</p></div></li>
+      <li id="source-03"><span class="source-no">03</span><div><a href="https://github.com/ByteDance-Seed/Depth-Anything-3" target="_blank" rel="noopener noreferrer">Depth Anything 3 · 官方仓库</a><p>多视图一致几何、metric 与 Nested 模型；<a href="https://github.com/ByteDance-Seed/Depth-Anything-3/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">API 文档</a>说明逐图相机参数等输出。</p></div></li>
+      <li id="source-04"><span class="source-no">04</span><div><a href="https://ai.google.dev/gemini-api/docs/video-understanding" target="_blank" rel="noopener noreferrer">Google · 视频理解官方文档</a><p>视频采样、时间区间、时间戳与高频动作处理。输入采样和输出精度需要分别检查。</p></div></li>
+      <li id="source-05"><span class="source-no">05</span><div><a href="https://cotracker3.github.io/" target="_blank" rel="noopener noreferrer">CoTracker3 · 作者项目</a><p>连续点追踪能力；可作为事件细化与几何对应的组成部分。</p></div></li>
+      <li id="source-06"><span class="source-no">06</span><div><a href="https://openaccess.thecvf.com/content/ICCV2025/html/Yang_Humans_as_Checkerboards_Calibrating_Camera_Motion_Scale_for_World-Coordinate_Human_ICCV_2025_paper.html" target="_blank" rel="noopener noreferrer">Humans as Checkerboards · ICCV 2025</a><p>利用人体重建提供尺度参考。说明尺度可由学习先验估计，不等于滑雪场景已验证。</p></div></li>
+      <li id="source-07"><span class="source-no">07</span><div><a href="https://arxiv.org/abs/2302.12827" target="_blank" rel="noopener noreferrer">SLAHMR · 人体与相机运动解耦</a><p>相机、人体运动先验和场景尺度的联合估计。滑雪接触假设需要另行适配。</p></div></li>
+      <li id="source-08"><span class="source-no">08</span><div><a href="https://arxiv.org/abs/2304.02994" target="_blank" rel="noopener noreferrer">SkiTraVis · 滑雪轨迹可视化</a><p>单目滑雪视频中分离选手和摄像机运动，支持轨迹显示。</p></div></li>
+      <li id="source-09"><span class="source-no">09</span><div><a href="https://colmap.github.io/tutorial.html" target="_blank" rel="noopener noreferrer">COLMAP · 官方教程</a><p>视点、图像重叠、纹理、旋转与视频抽帧的几何条件。</p></div></li>
+      <li id="source-10"><span class="source-no">10</span><div><a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/" target="_blank" rel="noopener noreferrer">3D Gaussian Splatting · 原始项目</a><p>新视角合成与实时渲染。用于解释展示质量与测量准确性之间的区别。</p></div></li>
+      <li id="source-11"><span class="source-no">11</span><div><a href="https://www.fis-ski.com/DB/v2/download/competition-attachment/c34ae372-64da-11f1-b635-1866da7ef77e.pdf" target="_blank" rel="noopener noreferrer">FIS · 2025-12-04 Downhill 官方分析</a><p>已核对 PDF 第 10 页的绝对分段时间及测速记录；报告中的真实比较案例由这些时间计算。</p></div></li>
+      <li id="source-12"><span class="source-no">12</span><div><a href="https://www.fis-ski.com/DB/v2/download/competition-attachment/c34b3b7c-64da-11f1-b635-1866da7ef77e.pdf" target="_blank" rel="noopener noreferrer">FIS · 2025-12-05 Super-G 官方分析</a><p>已读取的报告包含 Int1–Int3 与测速记录，可为 clean feed 分析提供外部参考。测点与画面仍需对应。</p></div></li>
+      <li id="source-13"><span class="source-no">13</span><div><a href="https://www.fis-ski.com/DB/general/event-details.html?eventid=58002&amp;seasoncode=2026&amp;sectorcode=AL" target="_blank" rel="noopener noreferrer">FIS · Beaver Creek 赛事入口</a><p>两场赛事与分析附件的官方入口。附件直链变化时可从此重新查找。</p></div></li>
+      <li id="source-14"><span class="source-no">14</span><div><a href="https://luma.com/kjs4cyal" target="_blank" rel="noopener noreferrer">Cloudflare × U.S. Ski &amp; Snowboard Challenge</a><p>赛事挑战与部署要求。核心产品需支持 SG 与 DH，SG 地图为增强层的细则来自本地 Starter Pack。</p></div></li>
+    </ol>
+    <hr class="divider"><div class="local-links" style="margin-top:22px"><strong>工作区资料</strong><br><a href="Alpine%20Telemetry%20Starter%20Pack.docx">Alpine Telemetry Starter Pack</a> · <a href="START%20HERE%20-%20Challenge%20Guide.docx">Challenge Guide</a><br><a href="analysis/README.md">分析记录</a> · <a href="report_zh.html">已有中文报告</a> · <a href="sg_progress_zh.html">Super-G 进度</a> · <a href="analysis/data/dh_validation_smoothed.json">DH 原型验证数据</a><p class="tiny" style="margin-top:10px">工作区记录仅作既有结果引用；本轮没有重新执行其算法。模型与产品方案均为拟议研究路线。报告名称为 Astra Ultra Findings。</p></div>
+  </section>
+  <footer class="footer"><div>ASTRA ULTRA FINDINGS · ALPINE RACE TELEMETRY<br>2026.11.15 · 研究发现与实验建议 · 单文件 HTML</div><a class="backtop" href="#overview">返回研究判断 ↑</a></footer>
+</main>
+<script>
+  (() => {
+    'use strict';
+    document.body.classList.remove('nojs');
+    const navLinks = [...document.querySelectorAll('.nav a')];
+    const sections = navLinks.map(a => document.querySelector(a.getAttribute('href')));
+    const progress = document.getElementById('reading-progress');
+    let scheduled = false;
+    const updateReading = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = `${max > 0 ? Math.min(100, Math.max(0, window.scrollY / max * 100)) : 100}%`;
+      let active = sections[0];
+      for (const section of sections) if (section.getBoundingClientRect().top <= 160) active = section;
+      navLinks.forEach(a => { const isActive = a.getAttribute('href') === `#${active.id}`; a.classList.toggle('active', isActive); if (isActive) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current'); });
+      scheduled = false;
+    };
+    const requestUpdate = () => { if (!scheduled) { scheduled = true; requestAnimationFrame(updateReading); } };
+    window.addEventListener('scroll', requestUpdate, {passive:true});
+    window.addEventListener('resize', requestUpdate);
+    updateReading();
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const activate = tab => {
+      tabs.forEach(t => { const selected = t === tab; t.setAttribute('aria-selected',String(selected)); t.tabIndex = selected ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = !selected; });
+      requestUpdate();
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab));
+      tab.addEventListener('keydown', event => {
+        let next;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = tabs.length - 1;
+        if (next !== undefined) { event.preventDefault(); activate(tabs[next]); tabs[next].focus(); }
+      });
+    });
+    const allDetails = [...document.querySelectorAll('details')];
+    const expand = document.getElementById('expand-button');
+    const updateExpand = () => { const allOpen = allDetails.every(d => d.open); expand.setAttribute('aria-expanded',String(allOpen)); expand.textContent = allOpen ? '收起补充说明' : '展开补充说明'; requestUpdate(); };
+    expand.addEventListener('click', () => { const open = !allDetails.every(d => d.open); allDetails.forEach(d => d.open = open); updateExpand(); });
+    allDetails.forEach(d => d.addEventListener('toggle', updateExpand));
+    let printState = null;
+    window.addEventListener('beforeprint', () => { if (printState === null) printState = allDetails.map(d => d.open); allDetails.forEach(d => d.open = true); });
+    window.addEventListener('afterprint', () => { if (printState !== null) allDetails.forEach((d, i) => d.open = printState[i]); printState = null; updateExpand(); });
+    document.getElementById('print-button').addEventListener('click', () => window.print());
+    document.addEventListener('click', event => { const link = event.target.closest('a[href^="#"]'); if (!link) return; const target = document.getElementById(link.getAttribute('href').slice(1)); const detail = target && target.closest('details'); if (detail) detail.open = true; });
+  })();
+</script>
+</body>
+</html>
