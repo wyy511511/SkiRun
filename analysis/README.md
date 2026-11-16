@@ -246,6 +246,9 @@ All use Python 3 + numpy + OpenCV + ffmpeg (+ tesseract for OCR), already instal
 | `plot_dh_comparison.py` | Gap + live-speed comparison figure | `plot_dh_comparison.py align.csv A.json B.json out.png "Name A" "Name B"` |
 | `read_xlsx.py` | Dump any .xlsx (standard library only) | `read_xlsx.py COURSE.xlsx` |
 | `course_model.py` | Course model, sections, physics prior, speed-carry costs, chart | `course_model.py COURSE.xlsx OUT_DIR --target-time 71.3` |
+| `index_video.py` | One pass over a whole video: per-frame 27×48 grey thumbnail, shot-change score, mean colour (~330 MB for 2h22m). Run spans in parallel | `index_video.py VIDEO /tmp/idx/c0 --start 0 --dur 2860` (×3 in parallel ≈ 10 min) |
+| `find_runs.py` | Finds every live run by sliding one reference run over the index (speed ratio ±8%, ±1.5 s per frame); writes candidates + a 1 Hz "index map" | `find_runs.py /tmp/idx 744.6 815.6 runs.json --min-score 0.30` |
+| `sg_align.py` | Super-G: push-off transfer from hand-read start-gate runs (leave-one-out check), whole-run alignment v1 and v2 (`align_run2`: no constant-gap bias, ambiguity weighting, robust smoothing) | `sg_align.py /tmp/idx runs.json manual.json out.json` |
 
 **Figures:**
 - `01_*` Super-G overview
@@ -284,3 +287,16 @@ All use Python 3 + numpy + OpenCV + ffmpeg (+ tesseract for OCR), already instal
 - **Days 6–9:** production alignment (anchored + physically smoothed); validation on 10+ Downhill pairs; Super-G gate passages (semi-automatic) → `Δs/Δt` speeds and the gate overlay.
 - **Days 10–12:** overlays, charts, coaching summaries, uncertainty labels.
 - **Days 13–16:** polish, demo script, approach write-up, submission.
+
+## 10. Super-G pipeline status (2026-11-15)
+
+Visual progress page (Chinese): `../sg_progress_zh.html`. Data: `data/sg_runs_and_starts.json`, `data/sg_alignment_v2_bibs10-9-28_vs_bib6.json`. Figures `12_*`–`14_*`.
+
+1. **Index** (`index_video.py`): 256,361 frames in 10 min (3 parallel spans).
+2. **Runs** (`find_runs.py`, bib 3 as template): 32 diagonal streaks = **31 live runs** + the winner's full replay at the end of the show. The race was stopped after 31 starters (wind), so run k = bib k (start order). Checked on screen: bibs 3, 9, 25, 28 are readable; the leader box before the last group shows bibs 10, 6, 9. Three groups (1–14, 15–24, 25–31) separated by weather holds of ~28 and ~16 min. Runs 14, 27, 31 stop matching half-way (possible DNFs, unconfirmed).
+3. **Push-off**: read by eye on 4 runs with a start-gate camera (3: wand close-up 744.63 s; 6: ramp side view 1059.45; 11: 1584.90; 28: view from behind 5828.47). Others: the first 1–6 s after the start (wide start shot + first course camera) are aligned at 29.97 fps to each hand-read run and the push-off is carried over (median of 4). **Leave-one-out error: 0.056 s mean absolute** (max 0.075). Unreliable (start view not broadcast or references disagree >0.3 s): bibs 4, 12, 18, 19, 20, 24, 26.
+4. **Alignment** vs bib 6 (Kriechmayr, 1:06.77). Official gaps from published results: bib 10 Møller +0.56, bib 9 Haaser +1.03, bib 28 Radamus +1.62 (bibs 9/10 deduced from the leader box and the Norwegian flag on bib 10's helmet).
+   - v1 failed on tight close-ups against white snow (the director used close-ups for one racer and wide shots for the other) and gave physically impossible swings (e.g. bib 28 "3.7 s ahead" mid-course).
+   - v2 (`align_run2`): curves are plausible (max |d gap/dt| ≤ 0.08 s/s), but with a **free finish the final gap is under-estimated by 0.25–0.43 s** (+0.31/+0.60/+1.30 vs +0.56/+1.03/+1.62). Cause not yet found. Current rule: pin the finish to the official time.
+   - With the finish pinned, the section split of the gap is still **unvalidated** (no official SG intermediate times yet), and the rise in the last section is partly the pinning absorbing the free-end bias.
+5. **Next**: find the free-end bias (multi-reference alignment); validate on 10+ Downhill pairs (official splits on screen); hand-read the 7 unreliable starts; get the FIS start list to name all bibs (the FIS PDF server returned 502 on 2026-11-15).

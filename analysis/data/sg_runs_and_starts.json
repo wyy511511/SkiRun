@@ -1,0 +1,441 @@
+{
+ "note": "Super-G run index: run k = bib k (start order). push = push-off in video seconds. rel: manual = read by eye from a start-gate camera; auto = transferred from the manual runs via the start-shot alignment (leave-one-out error ~0.06 s); weak = start view missing or references disagree.",
+ "runs": [
+  {
+   "k": 1,
+   "bib": 1,
+   "t": 536.14,
+   "push": 535.1,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.097,
+   "full": 0.712,
+   "first": 0.799
+  },
+  {
+   "k": 2,
+   "bib": 2,
+   "t": 638.14,
+   "push": 636.88,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.189,
+   "full": 0.694,
+   "first": 0.753
+  },
+  {
+   "k": 3,
+   "bib": 3,
+   "t": 743.54,
+   "push": 744.63,
+   "src": "manual: wand close-up (front)",
+   "rel": "manual",
+   "spread": null,
+   "full": 1.0,
+   "first": 1.0
+  },
+  {
+   "k": 4,
+   "bib": 4,
+   "t": 847.85,
+   "push": 847.65,
+   "src": "video transfer",
+   "rel": "weak",
+   "spread": 0.762,
+   "full": 0.593,
+   "first": 0.765
+  },
+  {
+   "k": 5,
+   "bib": 5,
+   "t": 953.45,
+   "push": 952.7,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.163,
+   "full": 0.733,
+   "first": 0.821
+  },
+  {
+   "k": 6,
+   "bib": 6,
+   "t": 1058.76,
+   "push": 1059.45,
+   "src": "manual: start ramp side view",
+   "rel": "manual",
+   "spread": null,
+   "full": 0.712,
+   "first": 0.77,
+   "name": "Vincent Kriechmayr",
+   "nat": "AUT",
+   "rank": 1,
+   "gap": 0.0
+  },
+  {
+   "k": 7,
+   "bib": 7,
+   "t": 1163.26,
+   "push": 1162.42,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.122,
+   "full": 0.645,
+   "first": 0.8
+  },
+  {
+   "k": 8,
+   "bib": 8,
+   "t": 1269.17,
+   "push": 1268.48,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.097,
+   "full": 0.708,
+   "first": 0.782
+  },
+  {
+   "k": 9,
+   "bib": 9,
+   "t": 1372.77,
+   "push": 1372.03,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.142,
+   "full": 0.717,
+   "first": 0.787,
+   "name": "Raphael Haaser",
+   "nat": "AUT",
+   "rank": 3,
+   "gap": 1.03
+  },
+  {
+   "k": 10,
+   "bib": 10,
+   "t": 1475.77,
+   "push": 1476.14,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.272,
+   "full": 0.732,
+   "first": 0.782,
+   "name": "Fredrik Møller",
+   "nat": "NOR",
+   "rank": 2,
+   "gap": 0.56
+  },
+  {
+   "k": 11,
+   "bib": 11,
+   "t": 1584.78,
+   "push": 1584.9,
+   "src": "manual: head close-up, then wand view",
+   "rel": "manual",
+   "spread": null,
+   "full": 0.685,
+   "first": 0.763
+  },
+  {
+   "k": 12,
+   "bib": 12,
+   "t": 1690.19,
+   "push": 1688.74,
+   "src": "video transfer",
+   "rel": "weak",
+   "spread": 0.956,
+   "full": 0.645,
+   "first": 0.751
+  },
+  {
+   "k": 13,
+   "bib": 13,
+   "t": 1792.89,
+   "push": 1793.97,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.13,
+   "full": 0.688,
+   "first": 0.738
+  },
+  {
+   "k": 14,
+   "bib": 14,
+   "t": 1898.8,
+   "push": 1897.98,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.063,
+   "full": 0.477,
+   "first": 0.744
+  },
+  {
+   "k": 15,
+   "bib": 15,
+   "t": 3577.22,
+   "push": 3576.85,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.197,
+   "full": 0.712,
+   "first": 0.687
+  },
+  {
+   "k": 16,
+   "bib": 16,
+   "t": 3685.22,
+   "push": 3684.55,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.126,
+   "full": 0.686,
+   "first": 0.77
+  },
+  {
+   "k": 17,
+   "bib": 17,
+   "t": 3788.03,
+   "push": 3786.98,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.222,
+   "full": 0.671,
+   "first": 0.748
+  },
+  {
+   "k": 18,
+   "bib": 18,
+   "t": 3868.41,
+   "push": 3867.78,
+   "src": "video transfer",
+   "rel": "weak",
+   "spread": 2.005,
+   "full": 0.688,
+   "first": 0.723
+  },
+  {
+   "k": 19,
+   "bib": 19,
+   "t": 3951.89,
+   "push": 3960.11,
+   "src": "video transfer",
+   "rel": "weak",
+   "spread": 0.075,
+   "full": 0.531,
+   "first": 0.376
+  },
+  {
+   "k": 20,
+   "bib": 20,
+   "t": 4029.27,
+   "push": 4031.61,
+   "src": "video transfer",
+   "rel": "weak",
+   "spread": 9.218,
+   "full": 0.64,
+   "first": 0.419
+  },
+  {
+   "k": 21,
+   "bib": 21,
+   "t": 4108.95,
+   "push": 4107.86,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.097,
+   "full": 0.643,
+   "first": 0.683
+  },
+  {
+   "k": 22,
+   "bib": 22,
+   "t": 4432.07,
+   "push": 4432.51,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.075,
+   "full": 0.572,
+   "first": 0.758
+  },
+  {
+   "k": 23,
+   "bib": 23,
+   "t": 4513.75,
+   "push": 4512.56,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.125,
+   "full": 0.697,
+   "first": 0.725
+  },
+  {
+   "k": 24,
+   "bib": 24,
+   "t": 4594.13,
+   "push": 4593.64,
+   "src": "video transfer",
+   "rel": "weak",
+   "spread": 1.844,
+   "full": 0.663,
+   "first": 0.655
+  },
+  {
+   "k": 25,
+   "bib": 25,
+   "t": 5588.13,
+   "push": 5588.68,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.189,
+   "full": 0.726,
+   "first": 0.765
+  },
+  {
+   "k": 26,
+   "bib": 26,
+   "t": 5670.01,
+   "push": 5676.97,
+   "src": "video transfer",
+   "rel": "weak",
+   "spread": 1.446,
+   "full": 0.589,
+   "first": 0.399
+  },
+  {
+   "k": 27,
+   "bib": 27,
+   "t": 5748.63,
+   "push": 5747.77,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.164,
+   "full": 0.401,
+   "first": 0.693
+  },
+  {
+   "k": 28,
+   "bib": 28,
+   "t": 5828.21,
+   "push": 5828.47,
+   "src": "manual: start house, view from behind",
+   "rel": "manual",
+   "spread": null,
+   "full": 0.726,
+   "first": 0.764,
+   "name": "River Radamus",
+   "nat": "USA",
+   "rank": 12,
+   "gap": 1.62
+  },
+  {
+   "k": 29,
+   "bib": 29,
+   "t": 5924.3,
+   "push": 5925.21,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.226,
+   "full": 0.5,
+   "first": 0.548
+  },
+  {
+   "k": 30,
+   "bib": 30,
+   "t": 5987.47,
+   "push": 5988.8,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.13,
+   "full": 0.65,
+   "first": 0.676
+  },
+  {
+   "k": 31,
+   "bib": 31,
+   "t": 6085.97,
+   "push": 6087.46,
+   "src": "video transfer",
+   "rel": "auto",
+   "spread": 0.142,
+   "full": 0.41,
+   "first": 0.609
+  },
+  {
+   "k": 32,
+   "replay": true,
+   "t": 8099.88,
+   "full": 0.717
+  }
+ ],
+ "start_check_leave_one_out": [
+  {
+   "bib": 3,
+   "manual": 744.63,
+   "auto": 744.669,
+   "err": 0.039
+  },
+  {
+   "bib": 6,
+   "manual": 1059.45,
+   "auto": 1059.375,
+   "err": -0.075
+  },
+  {
+   "bib": 11,
+   "manual": 1584.9,
+   "auto": 1584.845,
+   "err": -0.055
+  },
+  {
+   "bib": 28,
+   "manual": 5828.47,
+   "auto": 5828.525,
+   "err": 0.055
+  }
+ ],
+ "sections_ref_time": [
+  {
+   "name": "出发段",
+   "gates": "G1–G2",
+   "m0": 0.0,
+   "m1": 56.49,
+   "t0": 0.0,
+   "t1": 5.14,
+   "pitch": 0.352
+  },
+  {
+   "name": "上段陡坡",
+   "gates": "G3–G14",
+   "m0": 56.5,
+   "m1": 619.51,
+   "t0": 5.14,
+   "t1": 26.73,
+   "pitch": 0.413
+  },
+  {
+   "name": "中段",
+   "gates": "G15–G26",
+   "m0": 619.5,
+   "m1": 1182.04,
+   "t0": 26.73,
+   "t1": 47.08,
+   "pitch": 0.297
+  },
+  {
+   "name": "平缓段",
+   "gates": "G27–G31",
+   "m0": 1182.0,
+   "m1": 1393.86,
+   "t0": 47.07,
+   "t1": 55.92,
+   "pitch": 0.129
+  },
+  {
+   "name": "终点段",
+   "gates": "G32–Finish",
+   "m0": 1393.9,
+   "m1": 1672.91,
+   "t0": 55.92,
+   "t1": 66.77,
+   "pitch": 0.294
+  }
+ ]
+}
