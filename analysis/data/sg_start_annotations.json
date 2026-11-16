@@ -1,0 +1,5 @@
+{
+ "note": "Manual start-time checks from app/index.html. status: ok = prediction confirmed, corrected = start set by hand (video seconds), unseen = start gate not visible.",
+ "starts": {},
+ "updated": "2026-11-15T20:21:08"
+}

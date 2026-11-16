@@ -300,3 +300,8 @@ Visual progress page (Chinese): `../sg_progress_zh.html`. Data: `data/sg_runs_an
    - v2 (`align_run2`): curves are plausible (max |d gap/dt| ≤ 0.08 s/s), but with a **free finish the final gap is under-estimated by 0.25–0.43 s** (+0.31/+0.60/+1.30 vs +0.56/+1.03/+1.62). Cause not yet found. Current rule: pin the finish to the official time.
    - With the finish pinned, the section split of the gap is still **unvalidated** (no official SG intermediate times yet), and the rise in the last section is partly the pinning absorbing the free-end bias.
 5. **Next**: find the free-end bias (multi-reference alignment); validate on 10+ Downhill pairs (official splits on screen); hand-read the 7 unreliable starts; get the FIS start list to name all bibs (the FIS PDF server returned 502 on 2026-11-15).
+6. **Start checker / comparison player** (`../app/`, see the root README). It is fed by:
+   - `app/data/runs.js`: runs, predicted starts and v2 alignments of all 30 runs against bib 6;
+   - per-run clips cut with `prototypes/make_clips.py`;
+   - `app/serve.py`: Range-capable static server, annotation API, re-alignment API.
+   Clip timing: the first frame of each clip has pts = 1 field. `clip_start` in runs.js already includes this offset, and it was verified against the source on bibs 3, 6 and 10 (correlation 0.9999). Alignments flagged as bad in the UI (min gap < −0.6 s, <12 % trusted, or last reliable match < 60 s): bibs 4, 13, 14, 19, 20, 22, 26, 27, 29, 31. These are mostly wrong starts or possible DNFs.

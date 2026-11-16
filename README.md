@@ -23,6 +23,17 @@ The goal is to turn the Beaver Creek World Cup race footage (men's Downhill, 4 D
 - **Files provided by the organizers**: the two `.docx` briefs and the Super-G course sheet `.xlsx`. They stay on disk until we confirm they may be redistributed in a shared repository. The derived course model is in `analysis/data/course_sg.json`.
 - **Large intermediates** such as `*.npy` frame fingerprints and video clips. Regenerate them with the scripts.
 
+## Super-G start checker and comparison player (`app/`)
+
+A local web app that lists all 31 Super-G runs with their predicted start (push-off) times. It plays any run next to the winner, either at the same course position or at the same elapsed time, with time and gap overlays. You can correct a start by stepping frames or dragging the start timeline.
+
+1. Make the per-run clips (not in git, ~1.4 GB): `python3 -I analysis/prototypes/make_clips.py VIDEO app/data/clip_jobs.json app/clips`
+2. Start the server: `python3 -I app/serve.py --index /path/to/sg_index`
+   - `--index` is optional. It needs the frame index from `analysis/prototypes/index_video.py` and is used to re-align a run after you change its start.
+3. Open http://127.0.0.1:8765/
+
+Start annotations are saved to `analysis/data/sg_start_annotations.json`.
+
 ## Running the prototypes
 
 - Python 3.13 with numpy and OpenCV: `pip install -r requirements.txt`.

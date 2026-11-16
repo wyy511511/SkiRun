@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super-G 出发检查</title>
+<style>
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --surface-2:#f5f7f9; --ink:#0f1a26; --ink-2:#44505c; --muted:#66727e; --line:#dce2e8;
+  --accent:#1c5fbf; --accent-soft:#e8f0fb; --ok:#0b7a35; --ok-soft:#e3f2e7; --warn:#9a5b00; --warn-soft:#fbf0dc;
+  --bad:#c22f2f; --bad-soft:#fbe8e8; --s1:#2a78d6; --base:#8b949c; --grid:#e9edf1; --band-a:#f3f6f9; --band-b:#e9eef3;
+  --pred:#2a78d6; --mine:#0b7a35; --head:#0f1a26; --shadow:rgba(15,26,38,.14);
+  --font-body:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-num:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1016; --surface:#131a22; --surface-2:#18212b; --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
+    --accent:#70a9f5; --accent-soft:#15253a; --ok:#45c675; --ok-soft:#12281b; --warn:#e0a640; --warn-soft:#2b2210;
+    --bad:#ff7373; --bad-soft:#33191b; --s1:#3987e5; --base:#7f8a95; --grid:#1f2933; --band-a:#151d26; --band-b:#1b2430;
+    --pred:#5b9cf0; --mine:#45c675; --head:#e6ebf0; --shadow:rgba(0,0,0,.5); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1016; --surface:#131a22; --surface-2:#18212b; --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
+  --accent:#70a9f5; --accent-soft:#15253a; --ok:#45c675; --ok-soft:#12281b; --warn:#e0a640; --warn-soft:#2b2210;
+  --bad:#ff7373; --bad-soft:#33191b; --s1:#3987e5; --base:#7f8a95; --grid:#1f2933; --band-a:#151d26; --band-b:#1b2430;
+  --pred:#5b9cf0; --mine:#45c675; --head:#e6ebf0; --shadow:rgba(0,0,0,.5); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font-body)}
+button{font:inherit}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+header.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.ttl b{font-size:17px} .ttl .sub{color:var(--muted);font-size:13px;margin-left:10px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px;background:var(--surface-2)}
+.seg button{border:0;background:transparent;color:var(--ink-2);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px var(--shadow);font-weight:600}
+.save{font-size:13px;color:var(--muted);max-width:420px}
+.save.ok{color:var(--ok)} .save.warn{color:var(--warn)}
+.ghost{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:8px;padding:5px 10px;cursor:pointer}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;padding:14px 16px 30px;max-width:1500px;margin:0 auto}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;max-height:calc(100vh - 90px);position:sticky;top:70px}
+.sideHead{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.sideHead label{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center;cursor:pointer}
+.runs{list-style:none;margin:0;padding:6px;overflow-y:auto;flex:1}
+.run{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 8px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:8px;padding:6px 8px;cursor:pointer}
+.run:hover{background:var(--surface-2)}
+.run.sel{background:var(--accent-soft);border-color:var(--accent)}
+.run .bib{grid-row:1/3;align-self:center;font:700 16px var(--font-num);text-align:center;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:3px 0}
+.run .l1{display:flex;justify-content:space-between;gap:6px;min-width:0}
+.run .nm{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run .st{font-size:13px}
+.run .chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:inline-block;font-size:11px;line-height:1;padding:4px 7px;border-radius:999px;font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.man{background:var(--ok-soft);color:var(--ok)}
+.chip.auto{background:var(--accent-soft);color:var(--accent)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.ref{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.sideFoot{padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.7}
+.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+details.help{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details.help summary{cursor:pointer;font-weight:600}
+details.help ol{margin:8px 0 4px;padding-left:1.3em} details.help li{margin:3px 0}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pl{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
+.pl[hidden]{display:none}
+.vwrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
+video{width:100%;height:100%;display:block;background:#000}
+.ov{position:absolute;left:10px;top:10px;background:rgba(5,10,16,.72);color:#fff;border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.45;pointer-events:none;min-width:150px}
+.ov .t{font:600 20px var(--font-num)}
+.ov .g{font:600 15px var(--font-num)} .ov .g.pos{color:#ff9a8a} .ov .g.neg{color:#7fe0a0}
+.ov .s{font-size:12px;opacity:.8}
+.pl figcaption{font-size:13px;color:var(--muted);padding:6px 4px 0}
+.vmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ddd;font-size:14px;text-align:center;padding:20px}
+.transport{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.transport button,.acts button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.transport button:hover,.acts button:hover{border-color:var(--accent)}
+.transport .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.transport select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;background:var(--surface);color:var(--ink)}
+.check,.chartBox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.checkHead,.chartHead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.info{font-size:14px;color:var(--ink-2);margin:6px 0}
+.warnBox{background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0;font-size:14px}
+.warnBox[hidden]{display:none}
+.tl{margin:6px 0;outline:none;touch-action:none;cursor:ew-resize;border-radius:8px}
+.tl:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.tl svg{display:block}
+.tl .bar{fill:var(--surface-2);stroke:var(--line)}
+.tl .tk{stroke:var(--line)} .tl .tkl{font:11px var(--font-num);fill:var(--muted)}
+.tl .pred{stroke:var(--pred);stroke-width:2;stroke-dasharray:4 3} .tl .predl{font-size:11px;fill:var(--pred);font-weight:600}
+.tl .mine{stroke:var(--mine);stroke-width:2.5} .tl .minel{font-size:11px;fill:var(--mine);font-weight:600}
+.tl .head{stroke:var(--head);stroke-width:2} .tl .knob{fill:var(--head)}
+.tlInfo{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--ink-2)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.acts .pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.acts .okb{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.chart svg{display:block;overflow:visible}
+.chart .tick{font:11px var(--font-num);fill:var(--muted)}
+.chart .lab{font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.chart .val{font:600 12px var(--font-num);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.chart .grid{stroke:var(--grid)} .chart .base{stroke:var(--base);stroke-width:1.5}
+.chart .band{fill:var(--band-a)} .chart .band2{fill:var(--band-b)}
+.chart .cur{stroke:var(--head);stroke-width:1.5;stroke-dasharray:3 3}
+.kbd{font:12px var(--font-num);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface-2)}
+@media (max-width:1100px){.players{grid-template-columns:1fr}}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.side{position:static;max-height:42vh}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="ttl"><b>Super-G 出发检查 · 和冠军对比</b><span class="sub">Beaver Creek 2025-12-05 · 31 位选手</span></div>
+  <div class="ctl">
+    <div class="seg" id="modeSeg" role="group" aria-label="对比方式">
+      <button type="button" data-m="pos" aria-pressed="true" title="右边的冠军和左边的选手停在赛道上的同一个位置">同一位置</button>
+      <button type="button" data-m="time" aria-pressed="false" title="两人从出发起用时相同">同一时间</button>
+    </div>
+    <span id="saveState" class="save">正在连接本地服务器…</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side" aria-label="选手列表">
+    <div class="sideHead">
+      <b>选手 · 程序预测的出发时刻</b>
+      <span class="muted" style="font-size:12px">时间是原视频里的时:分:秒</span>
+      <label><input type="checkbox" id="onlyCheck"> 只看需要检查的（不确定 / 对齐差）</label>
+    </div>
+    <ol class="runs" id="runList"></ol>
+    <div class="sideFoot">
+      <span class="chip man">手动</span> 我逐帧看过
+      <span class="chip auto">自动</span> 程序推算（误差约 0.06 秒）<br>
+      <span class="chip bad">不确定</span> 程序拿不准，请检查
+      <span class="chip ok">已确认</span> / <span class="chip ok">已校正</span> 你标过
+    </div>
+  </aside>
+
+  <main class="main">
+    <details class="help" id="help">
+      <summary>怎么用（1 分钟）</summary>
+      <ol>
+        <li>点左边一位选手。左边的视频会停在<b>程序预测的出发时刻前 2 秒</b>，右边是冠军（6 号 Kriechmayr）。</li>
+        <li>用 <span class="kbd">→</span> 一帧一帧往前（<span class="kbd">Shift</span>+<span class="kbd">→</span> 一次走 0.1 秒），或者直接拖动下面的<b>出发时间轴</b>。</li>
+        <li><b>出发时刻 = 小腿推开起点杆的那一帧</b>（计时从这里开始）。蓝色虚线是程序预测的位置。</li>
+        <li>预测对：点 <b>✓ 预测正确</b>。预测不对：停在正确的那一帧，点 <b>设为出发时刻</b>（或按 <span class="kbd">Enter</span>）。画面里根本看不到起点杆：点 <b>看不到起点杆</b>。</li>
+        <li>标注会自动保存到项目里的 <code>analysis/data/sg_start_annotations.json</code>。改了出发时刻，下面的时间差曲线会自动重新计算。</li>
+        <li>按 <span class="kbd">空格</span> 播放：右边的冠军会跟着走。"同一位置"表示两人在赛道上同一个地方；"同一时间"表示两人从出发起的用时相同。</li>
+      </ol>
+    </details>
+
+    <div class="players">
+      <figure class="pl">
+        <div class="vwrap"><video id="vX" playsinline preload="auto"></video><div class="ov" id="ovX"></div><div class="vmsg" id="msgX" hidden></div></div>
+        <figcaption id="capX"></figcaption>
+      </figure>
+      <figure class="pl" id="plC">
+        <div class="vwrap"><video id="vC" playsinline preload="auto" muted></video><div class="ov" id="ovC"></div><div class="vmsg" id="msgC" hidden></div></div>
+        <figcaption>冠军 6 号 Vincent Kriechmayr（AUT）· 1:06.77 · 参考选手</figcaption>
+      </figure>
+    </div>
+
+    <div class="transport" role="group" aria-label="播放控制">
+      <button type="button" id="bPre" title="跳到出发时刻前 2 秒">⏮ 出发前 2 秒</button>
+      <span class="sep"></span>
+      <button type="button" id="bB01" title="Shift+←">◀◀ 0.1 秒</button>
+      <button type="button" id="bB1" title="←">◀ 1 帧</button>
+      <button type="button" id="bPlay" title="空格">▶ 播放</button>
+      <button type="button" id="bF1" title="→">1 帧 ▶</button>
+      <button type="button" id="bF01" title="Shift+→">0.1 秒 ▶▶</button>
+      <span class="sep"></span>
+      <label class="muted" for="speed">速度</label>
+      <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      <button type="button" id="bMute">🔇 声音关</button>
+    </div>
+
+    <section class="check" aria-labelledby="checkTitle">
+      <div class="checkHead"><b id="checkTitle"></b><span id="checkChip" class="chip"></span></div>
+      <div class="info" id="checkInfo"></div>
+      <div class="warnBox" id="warn" hidden></div>
+      <div class="tl" id="tl" tabindex="0" aria-label="出发时间轴：拖动或点击来移动画面"></div>
+      <div class="tlInfo">
+        <span>当前帧：<b class="num" id="curT"></b></span>
+        <span>相对程序预测：<b class="num" id="curOff"></b></span>
+        <span>选手用时：<b class="num" id="curRun"></b></span>
+      </div>
+      <div class="acts">
+        <button type="button" class="okb" id="bOk">✓ 预测正确</button>
+        <button type="button" class="pri" id="bSet">设为出发时刻（当前帧）</button>
+        <button type="button" id="bUnseen">看不到起点杆</button>
+        <button type="button" id="bReset">恢复程序预测</button>
+      </div>
+    </section>
+
+    <section class="chartBox">
+      <div class="chartHead"><b id="chartTitle">和冠军的时间差（赛道上同一位置）</b><span class="muted" id="chartNote" style="font-size:13px"></span></div>
+      <div class="chart" id="gapChart" aria-label="时间差曲线，点击可跳到该位置"></div>
+      <div class="muted" style="font-size:12px">横轴：冠军的用时（秒）；纵轴：比冠军慢多少秒（正数 = 慢）。浅色宽带 = 画面匹配可靠的位置。点击曲线可以把视频跳到那个位置。</div>
+    </section>
+  </main>
+</div>
+
+<script src="data/runs.js"></script>
+<script>
+(function(){
+"use strict";
+const SG = window.SG;
+if (!SG) { document.body.textContent = "缺少 data/runs.js"; return; }
+const RUNS = SG.runs, REF = RUNS.find(r => r.bib === SG.ref.bib), FPS = SG.fps, FR = 1 / FPS, TREF = SG.ref.time;
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const S = (p, tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const T = (p, x, y, txt, cls, anchor) => { const e = S(p, "text", {x, y, class: cls || "", "text-anchor": anchor || "start"}); e.textContent = txt; return e; };
+const H = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmtV = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ":" + String(m).padStart(2, "0") + ":" + x.toFixed(2).padStart(5, "0"); };
+const fmtV3 = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ":" + String(m).padStart(2, "0") + ":" + x.toFixed(3).padStart(6, "0"); };
+const sgn = (v, d) => (v > 0.0049 ? "+" : v < -0.0049 ? "−" : "±") + Math.abs(v).toFixed(d == null ? 2 : d);
+const mmss = t => { const m = Math.floor(t / 60), s = t - m * 60; return m ? m + ":" + s.toFixed(2).padStart(5, "0") : s.toFixed(2); };
+const vX = $("#vX"), vC = $("#vC");
+const LS = "sg-start-checks-v1";
+let ann = {}, sel = null, mode = "pos", cOn = false;
+try { ann = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { ann = {}; }
+
+/* ---------- model ---------- */
+const startOf = r => { const a = ann[r.bib]; return a && a.status === "corrected" && isFinite(a.start) ? a.start : r.push; };
+const stateOf = r => { const a = ann[r.bib]; return a ? a.status : r.rel; };
+const LABEL = {ok: ["已确认", "ok"], corrected: ["已校正", "ok"], unseen: ["看不到出发", "warn"], manual: ["手动", "man"], auto: ["自动", "auto"], weak: ["不确定", "bad"]};
+function shiftOf(r) { const a = r.align; if (!a) return 0; const b = a.basis || {x: r.push, c: REF.push}; return (b.x - startOf(r)) - (b.c - startOf(REF)); }
+function alignBad(r) { const a = r.align; if (!a) return false; let mn = Infinity; for (const v of a.gap) mn = Math.min(mn, v); return mn + shiftOf(r) < -0.6 || a.trusted_pct < 12 || a.last_ok < 60; }
+function gapAt(r, tC) { const a = r.align; if (!a) return 0; const n = a.gap.length, i = clamp(tC / a.dt, 0, n - 1), i0 = Math.min(Math.floor(i), n - 2), f = i - i0; return a.gap[i0] * (1 - f) + a.gap[i0 + 1] * f + shiftOf(r); }
+const cmpMode = r => (mode === "pos" && r.align && !alignBad(r)) ? "pos" : "time";
+function tCfromX(r, tX) {
+  if (cmpMode(r) === "time") return tX;
+  const a = r.align, n = a.gap.length, s = shiftOf(r), g = k => k * a.dt + a.gap[k] + s;
+  if (tX <= g(0)) return tX - g(0);
+  if (tX >= g(n - 1)) return (n - 1) * a.dt + (tX - g(n - 1));
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (g(mid) <= tX) lo = mid; else hi = mid; }
+  const x0 = g(lo), x1 = g(hi); return (lo + (x1 > x0 ? (tX - x0) / (x1 - x0) : 0)) * a.dt;
+}
+const frameIdx = () => Math.floor(vX.currentTime * FPS + 1e-6);
+const curVideoT = () => sel.clip_start + frameIdx() / FPS;
+const tXnow = () => sel.clip_start + vX.currentTime - startOf(sel);
+
+/* ---------- saving ---------- */
+function setSave(txt, cls) { const e = $("#saveState"); e.textContent = txt; e.className = "save " + (cls || ""); }
+async function loadAnn() {
+  try {
+    const res = await fetch("api/annotations", {cache: "no-store"}); if (!res.ok) throw new Error(res.status);
+    const data = await res.json(); ann = {};
+    Object.entries(data.starts || {}).forEach(([b, v]) => { ann[+b] = v; });
+    try { localStorage.setItem(LS, JSON.stringify(ann)); } catch (e) {}
+    setSave("已连接本地服务器：标注会保存到项目文件", "ok");
+  } catch (e) { setSave("没连上本地服务器（用 python3 -I app/serve.py 打开）：标注只存在浏览器里", "warn"); }
+}
+async function saveAnn(r, status, extra) {
+  const rec = Object.assign({status, pred: r.push}, extra || {});
+  if (status === "reset") delete ann[r.bib]; else ann[r.bib] = Object.assign({}, rec, {saved: new Date().toISOString()});
+  try { localStorage.setItem(LS, JSON.stringify(ann)); } catch (e) {}
+  renderList(); renderCheck(); drawTL(); drawChart();
+  try {
+    const res = await fetch("api/annotations", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({bib: r.bib}, rec))});
+    if (!res.ok) throw new Error(res.status);
+    setSave(r.bib + " 号：" + (status === "reset" ? "已恢复程序预测" : "已保存") + "（analysis/data/sg_start_annotations.json）", "ok");
+  } catch (e) { setSave(r.bib + " 号：没连上本地服务器，标注暂存在浏览器里", "warn"); }
+  if (status === "corrected" || status === "reset") realign(r);
+}
+async function realign(r) {
+  if (r.bib === REF.bib) { setSave("冠军的出发时刻改了：其他选手的曲线已整体平移（要精确重算，请告诉 Claude）", "warn"); renderAll(); return; }
+  try {
+    const res = await fetch("api/realign", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({bib: r.bib, start: startOf(r), ref_start: startOf(REF), official: r.official || null})});
+    const a = await res.json(); if (!res.ok || !a.gap) throw new Error(a.error || res.status);
+    r.align = a; renderList(); drawChart(); setSave(r.bib + " 号：已保存，并按新的出发时刻重新对齐", "ok");
+  } catch (e) { setSave(r.bib + " 号：已保存；重新对齐没成功（" + e.message + "），曲线暂时整体平移", "warn"); }
+}
+
+/* ---------- list ---------- */
+function renderList() {
+  const ol = $("#runList"); ol.textContent = ""; const only = $("#onlyCheck").checked;
+  RUNS.forEach(r => {
+    const st = stateOf(r), bad = alignBad(r), dnf = r.score_full < 0.5;
+    if (only && !(st === "weak" || st === "unseen" || bad || dnf)) return;
+    const li = H("li"), b = H("button", "run" + (sel === r ? " sel" : "")); b.type = "button";
+    b.setAttribute("aria-current", sel === r ? "true" : "false");
+    b.appendChild(H("span", "bib", String(r.bib)));
+    const l1 = H("span", "l1"); l1.appendChild(H("span", "nm", r.name || (r.bib === REF.bib ? "" : "—"))); l1.appendChild(H("span", "st num", fmtV(startOf(r)))); b.appendChild(l1);
+    const ch = H("span", "chips"); const [lab, cls] = LABEL[st]; ch.appendChild(H("span", "chip " + cls, lab));
+    if (r.bib === REF.bib) ch.appendChild(H("span", "chip ref", "冠军 · 参考"));
+    if (r.official && r.bib !== REF.bib) ch.appendChild(H("span", "chip ref", "官方 " + sgn(r.official - TREF)));
+    if (bad) ch.appendChild(H("span", "chip bad", "对齐差"));
+    if (dnf) ch.appendChild(H("span", "chip warn", "可能未完赛"));
+    b.appendChild(ch);
+    b.addEventListener("click", () => select(r));
+    li.appendChild(b); ol.appendChild(li);
+  });
+}
+
+/* ---------- selection & players ---------- */
+function absURL(p) { return new URL(p, location.href).href; }
+function showMsg(id, txt) { const e = $(id); e.hidden = !txt; e.textContent = txt || ""; }
+function seekX(videoT) { vX.pause(); const t = clamp(videoT - sel.clip_start, 0, (vX.duration || 1e9) - 0.02); vX.currentTime = (Math.floor(t * FPS + 1e-6) + 0.5) / FPS; }
+function select(r, tRun) {
+  sel = r; history.replaceState(null, "", "#bib=" + r.bib);
+  renderList(); renderCheck();
+  showMsg("#msgX", "");
+  const go = () => seekX(startOf(r) + (tRun == null ? -2 : tRun));
+  if (vX.src !== absURL(r.clip)) { vX.src = r.clip; vX.addEventListener("loadedmetadata", go, {once: true}); } else go();
+  $("#capX").textContent = r.bib + " 号" + (r.name ? " " + r.name + "（" + r.nat + "）" : "") + " · 片段：出发前 20 秒到出发后 85 秒";
+  cOn = r.bib !== REF.bib; $("#plC").hidden = !cOn;
+  if (cOn && vC.src !== absURL(REF.clip)) vC.src = REF.clip;
+  drawTL(); drawChart();
+}
+function syncC(hard) {
+  if (!cOn || !sel || !vC.duration) return;
+  const tC = tCfromX(sel, tXnow()), tgt = clamp(startOf(REF) + tC - REF.clip_start, 0, vC.duration - 0.05), d = tgt - vC.currentTime;
+  if (hard || vX.paused || Math.abs(d) > 0.3) {
+    if (Math.abs(d) > FR / 2) vC.currentTime = tgt;
+    vC.playbackRate = vX.playbackRate;
+    if (!vX.paused && vC.paused) vC.play().catch(() => {});
+  } else vC.playbackRate = clamp(vX.playbackRate * (1 + d * 0.8), 0.25, 4);
+}
+vX.addEventListener("play", () => { $("#bPlay").textContent = "⏸ 暂停"; if (cOn) vC.play().catch(() => {}); });
+vX.addEventListener("pause", () => { $("#bPlay").textContent = "▶ 播放"; vC.pause(); syncC(true); });
+vX.addEventListener("seeked", () => syncC(true));
+vX.addEventListener("error", () => showMsg("#msgX", "这段视频还没准备好（clips/ 里没有这个文件）。等片段转码完成后刷新页面。"));
+vC.addEventListener("error", () => showMsg("#msgC", "冠军的视频片段还没准备好。"));
+
+/* ---------- overlay + cursors (every frame) ---------- */
+function paint() {
+  if (sel && vX.readyState >= 1) {
+    const tX = vX.paused ? curVideoT() - startOf(sel) : tXnow(), tC = tCfromX(sel, tX), ovX = $("#ovX"), ovC = $("#ovC");
+    ovX.textContent = "";
+    ovX.appendChild(H("div", "s", sel.bib + " 号" + (sel.name ? " " + sel.name : "")));
+    const fin = sel.official && tX > sel.official;
+    ovX.appendChild(H("div", "t", tX < 0 ? "出发前 " + (-tX).toFixed(2) : fin ? "完赛 " + mmss(sel.official) : "用时 " + mmss(tX)));
+    if (cOn && tC >= 0 && tC <= TREF && sel.align) {
+      const g = gapAt(sel, tC), bad = alignBad(sel);
+      const e = H("div", "g " + (g > 0.005 ? "pos" : g < -0.005 ? "neg" : ""), "比冠军 " + sgn(g) + " 秒" + (bad ? "（对齐差）" : sel.align.pinned ? "" : "（估计）"));
+      ovX.appendChild(e);
+      const sec = SG.sections.find(s => tC >= s.t0 && tC <= s.t1); if (sec) ovX.appendChild(H("div", "s", sec.name + " " + sec.gates));
+    }
+    if (cOn) {
+      ovC.textContent = "";
+      ovC.appendChild(H("div", "s", "6 号 Kriechmayr（冠军）"));
+      ovC.appendChild(H("div", "t", tC < 0 ? "出发前 " + (-tC).toFixed(2) : tC > TREF ? "完赛 1:06.77" : "用时 " + mmss(tC)));
+      ovC.appendChild(H("div", "s", cmpMode(sel) === "pos" ? "同一位置" : (mode === "pos" ? "同一时间（对齐差，自动改用）" : "同一时间")));
+    }
+    const vt = curVideoT();
+    $("#curT").textContent = fmtV3(vt);
+    $("#curOff").textContent = sgn(vt - sel.push, 3) + " 秒";
+    $("#curRun").textContent = (vt - startOf(sel) < 0 ? "出发前 " : "") + Math.abs(vt - startOf(sel)).toFixed(2) + " 秒";
+    if (tl.head) { const x = tl.x(clamp(vt, tl.a, tl.b)); tl.head.setAttribute("x1", x); tl.head.setAttribute("x2", x); tl.knob.setAttribute("cx", x); }
+    if (ch.cur) { const vis = cOn && tC >= 0 && tC <= TREF; ch.cur.setAttribute("visibility", vis ? "visible" : "hidden"); if (vis) { const x = ch.x(tC); ch.cur.setAttribute("x1", x); ch.cur.setAttribute("x2", x); } }
+  }
+  if (sel && !vX.paused) syncC(false);
+  requestAnimationFrame(paint);
+}
+
+/* ---------- start check panel ---------- */
+function renderCheck() {
+  if (!sel) return;
+  $("#checkTitle").textContent = "检查出发时刻：" + sel.bib + " 号" + (sel.name ? " " + sel.name : "");
+  const st = stateOf(sel), [lab, cls] = LABEL[st], chip = $("#checkChip"); chip.textContent = lab; chip.className = "chip " + cls;
+  const SRC = {"wand close-up (front)": "起点杆特写", "start ramp side view": "出发台侧面", "head close-up, then wand view": "头部特写 + 起点杆", "start house, view from behind": "出发房后视"};
+  const a = ann[sel.bib], how = sel.rel === "manual" ? "我逐帧看出来的（" + (SRC[sel.src.replace("manual: ", "")] || sel.src) + "）" : "程序推算：把出发后 1–6 秒的画面和 4 位手动选手对齐";
+  let info = "程序预测：" + fmtV(sel.push) + " · " + how;
+  if (a && a.status === "corrected") info += "　|　你的标注：" + fmtV(a.start) + "（比预测 " + sgn(a.start - sel.push, 2) + " 秒）";
+  $("#checkInfo").textContent = info;
+  const w = $("#warn"); const msgs = [];
+  if (sel.rel === "weak" && !(a && (a.status === "corrected" || a.status === "ok"))) {
+    msgs.push(sel.start_match != null && sel.start_match < 0.5
+      ? "⚠ 程序不确定：出发时导播可能在播别的画面（比如上一位选手的重播），程序只能根据后面的画面推算。"
+      : "⚠ 程序不确定：几位参考选手推算出的出发时刻相差 " + (sel.spread || 0).toFixed(1) + " 秒。");
+    msgs.push("请拖动下面的时间轴（范围已放宽），找到小腿推开起点杆的那一帧。");
+  }
+  if (sel.score_full < 0.5) msgs.push("这一段后半部分的画面和冠军对不上，可能没有完赛（待确认）。");
+  w.hidden = !msgs.length; w.textContent = msgs.join(" ");
+}
+const tl = {};
+function tlRange() { const p = sel.push; const half = sel.rel === "weak" ? clamp(6 + (sel.spread || 0) * 1.5, 8, 20) : 5; const m = startOf(sel); return [Math.min(p, m) - half, Math.max(p, m) + half]; }
+function drawTL() {
+  const box = $("#tl"); box.textContent = ""; tl.head = null; if (!sel) return;
+  const W = box.clientWidth, Hh = 74, [a, b] = tlRange(), x = t => 14 + (t - a) / (b - a) * (W - 28);
+  Object.assign(tl, {a, b, x, W});
+  const svg = S(box, "svg", {width: W, height: Hh, role: "img", "aria-label": "出发时间轴"});
+  S(svg, "rect", {x: 14, y: 26, width: W - 28, height: 24, rx: 6, class: "bar"});
+  const p = sel.push, span = b - a, lstep = span > 24 ? 4 : span > 12 ? 2 : 1;
+  for (let k = Math.ceil((a - p) / 0.5); k <= Math.floor((b - p) / 0.5); k++) {
+    const rel = k * 0.5, xx = x(p + rel), major = Math.abs(rel / lstep - Math.round(rel / lstep)) < 1e-6;
+    S(svg, "line", {x1: xx, x2: xx, y1: major ? 26 : 40, y2: 50, class: "tk"});
+    if (major) T(svg, xx, 66, (rel > 0 ? "+" : rel < 0 ? "−" : "") + Math.abs(rel) + " 秒", "tkl", "middle");
+  }
+  S(svg, "line", {x1: x(p), x2: x(p), y1: 16, y2: 54, class: "pred"}); T(svg, x(p), 12, "程序预测", "predl", "middle");
+  const an = ann[sel.bib];
+  if (an && an.status === "corrected") { const m = an.start; S(svg, "line", {x1: x(m), x2: x(m), y1: 22, y2: 54, class: "mine"}); T(svg, x(m) + (m >= p ? 4 : -4), 22, "你的标注", "minel", m >= p ? "start" : "end"); }
+  tl.head = S(svg, "line", {x1: x(a), x2: x(a), y1: 22, y2: 54, class: "head"});
+  tl.knob = S(svg, "circle", {cx: x(a), cy: 54, r: 5, class: "knob"});
+  const toT = ev => { const r = svg.getBoundingClientRect(); return clamp(a + (ev.clientX - r.left - 14) / (W - 28) * span, a, b); };
+  let drag = false;
+  svg.addEventListener("pointerdown", ev => { drag = true; svg.setPointerCapture(ev.pointerId); seekX(toT(ev)); });
+  svg.addEventListener("pointermove", ev => { if (drag) seekX(toT(ev)); });
+  svg.addEventListener("pointerup", () => { drag = false; });
+  svg.addEventListener("pointercancel", () => { drag = false; });
+}
+
+/* ---------- gap chart ---------- */
+const ch = {};
+function drawChart() {
+  const box = $("#gapChart"); box.textContent = ""; ch.cur = null; if (!sel) return;
+  const note = $("#chartNote");
+  if (sel.bib === REF.bib || !sel.align) { note.textContent = ""; box.appendChild(H("p", "muted", "这是冠军本人（参考选手），没有对比曲线。可以用上面的时间轴检查他的出发时刻。")); return; }
+  const a = sel.align, sh = shiftOf(sel), bad = alignBad(sel), gap = a.gap.map(v => v + sh), n = gap.length;
+  note.textContent = bad ? "⚠ 对齐不可靠（出发时刻或画面匹配有问题），曲线仅供参考；视频改用\"同一时间\"同步"
+    : a.pinned ? "终点已用官方成绩固定；中间的形状还没有官方分段时间检验"
+    : "终点没有官方成绩校准：程序预测的最终差距通常偏小约 0.3 秒";
+  const W = box.clientWidth, Hh = 230, m = {l: 50, r: W < 560 ? 16 : 120, t: 24, b: 26}, pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+  let lo = Math.min(0, ...gap), hi = Math.max(0.5, ...gap); if (bad) { lo = Math.max(lo, -2); hi = Math.min(hi, 4); }
+  lo = Math.floor((lo - 0.05) / 0.25) * 0.25; hi = Math.ceil((hi + 0.05) / 0.25) * 0.25;
+  const x = t => m.l + t / TREF * pw, y = v => m.t + (hi - clamp(v, lo, hi)) / (hi - lo) * ph;
+  Object.assign(ch, {x});
+  const svg = S(box, "svg", {width: W, height: Hh, role: "img", "aria-label": sel.bib + " 号相对冠军的时间差曲线"});
+  SG.sections.forEach((s, i) => { S(svg, "rect", {x: x(s.t0), y: m.t, width: Math.max(0, x(s.t1) - x(s.t0)), height: ph, class: i % 2 ? "band2" : "band"}); if (x(s.t1) - x(s.t0) > 44) T(svg, (x(s.t0) + x(s.t1)) / 2, m.t - 8, s.name, "lab", "middle"); });
+  const st = (hi - lo) > 2 ? 1 : (hi - lo) > 1 ? 0.5 : 0.25;
+  for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) { S(svg, "line", {x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v), class: "grid"}); T(svg, m.l - 6, y(v) + 4, (Math.abs(v) < 1e-9 ? "0" : sgn(v)) + " 秒", "tick", "end"); }
+  for (let t = 0; t <= 60; t += 10) T(svg, x(t), m.t + ph + 17, t + " 秒", "tick", "middle");
+  S(svg, "line", {x1: m.l, x2: m.l + pw, y1: y(0), y2: y(0), class: "base"});
+  const col = bad ? getComputedStyle(document.documentElement).getPropertyValue("--base").trim() : getComputedStyle(document.documentElement).getPropertyValue("--s1").trim();
+  let seg = []; const flush = () => { if (seg.length > 1) S(svg, "polyline", {points: seg.join(" "), fill: "none", stroke: col, "stroke-width": 9, "stroke-opacity": 0.22, "stroke-linecap": "round"}); seg = []; };
+  gap.forEach((v, i) => { if (a.w[i] > 0.2) seg.push(x(i * a.dt).toFixed(1) + "," + y(v).toFixed(1)); else flush(); }); flush();
+  S(svg, "polyline", {points: gap.map((v, i) => x(i * a.dt).toFixed(1) + "," + y(v).toFixed(1)).join(" "), fill: "none", stroke: col, "stroke-width": 2.25, "stroke-linejoin": "round"});
+  const ex = x((n - 1) * a.dt), ev = gap[n - 1];
+  S(svg, "circle", {cx: ex, cy: y(ev), r: 5, fill: a.pinned ? col : getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(), stroke: col, "stroke-width": 2});
+  if (W >= 560) T(svg, ex + 9, y(ev) + 4, (a.pinned ? "官方 " : "预测 ") + sgn(ev), "val");
+  ch.cur = S(svg, "line", {x1: m.l, x2: m.l, y1: m.t, y2: m.t + ph, class: "cur", visibility: "hidden"});
+  const hit = S(svg, "rect", {x: m.l, y: m.t, width: pw, height: ph, fill: "transparent", style: "cursor:pointer"});
+  hit.addEventListener("click", ev2 => { const r = svg.getBoundingClientRect(); const tC = clamp((ev2.clientX - r.left - m.l) / pw * TREF, 0, TREF);
+    const tX = cmpMode(sel) === "pos" ? tC + gapAt(sel, tC) : tC; seekX(startOf(sel) + tX); });
+}
+
+/* ---------- controls ---------- */
+const stepFrames = k => { vX.pause(); vX.currentTime = clamp((frameIdx() + k + 0.5) / FPS, 0, (vX.duration || 1e9) - 0.02); };
+$("#bPre").addEventListener("click", () => seekX(startOf(sel) - 2));
+$("#bB1").addEventListener("click", () => stepFrames(-1));
+$("#bF1").addEventListener("click", () => stepFrames(1));
+$("#bB01").addEventListener("click", () => stepFrames(-6));
+$("#bF01").addEventListener("click", () => stepFrames(6));
+$("#bPlay").addEventListener("click", () => { if (vX.paused) vX.play().catch(() => {}); else vX.pause(); });
+$("#speed").addEventListener("change", e => { vX.playbackRate = +e.target.value; syncC(true); });
+$("#bMute").addEventListener("click", () => { vX.muted = !vX.muted; $("#bMute").textContent = vX.muted ? "🔇 声音关" : "🔊 声音开"; });
+vX.muted = true;
+$("#bOk").addEventListener("click", () => saveAnn(sel, "ok"));
+$("#bSet").addEventListener("click", () => saveAnn(sel, "corrected", {start: +curVideoT().toFixed(3)}));
+$("#bUnseen").addEventListener("click", () => saveAnn(sel, "unseen"));
+$("#bReset").addEventListener("click", () => saveAnn(sel, "reset"));
+$("#onlyCheck").addEventListener("change", renderList);
+document.querySelectorAll("#modeSeg button").forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.m; document.querySelectorAll("#modeSeg button").forEach(o => o.setAttribute("aria-pressed", String(o === b))); syncC(true); }));
+document.addEventListener("keydown", e => {
+  if (!sel || e.target.closest("input,select,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); stepFrames((e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 6 : 1)); }
+  else if (e.key === " ") { if (e.target.closest("button")) return; e.preventDefault(); $("#bPlay").click(); }
+  else if (e.key === "Enter" && !e.target.closest("button")) { e.preventDefault(); $("#bSet").click(); }
+});
+document.querySelectorAll(".transport button, .acts button, #modeSeg button").forEach(b => b.addEventListener("pointerup", () => b.blur()));
+function renderAll() { renderList(); renderCheck(); drawTL(); drawChart(); }
+let lastW = {};
+new ResizeObserver(es => es.forEach(en => { const id = en.target.id, w = Math.round(en.contentRect.width); if (lastW[id] === w) return; lastW[id] = w; if (id === "tl") drawTL(); else drawChart(); }))
+  .observe($("#tl"));
+new ResizeObserver(es => es.forEach(en => { const w = Math.round(en.contentRect.width); if (lastW.c === w) return; lastW.c = w; drawChart(); })).observe($("#gapChart"));
+
+(async () => {
+  await loadAnn();
+  const hb = +((location.hash.match(/bib=(\d+)/) || [])[1] || 0), ht = (location.hash.match(/[&#]t=(-?[\d.]+)/) || [])[1];
+  select(RUNS.find(r => r.bib === hb) || RUNS.find(r => r.bib === 10) || RUNS[0], ht == null ? null : +ht);
+  requestAnimationFrame(paint);
+})();
+})();
+</script>
+</body>
+</html>
