@@ -1,27 +1,6 @@
 {
  "note": "Manual start-time checks from app/index.html. status: ok = prediction confirmed, corrected = start set by hand (video seconds), unseen = start gate not visible.",
  "starts": {
-  "26": {
-   "status": "corrected",
-   "pred": 5667.98,
-   "note": "",
-   "saved": "2026-11-16T12:21:21",
-   "start": 5683.827
-  },
-  "20": {
-   "status": "corrected",
-   "pred": 4029.23,
-   "note": "",
-   "saved": "2026-11-16T12:22:34",
-   "start": 4043.371
-  },
-  "19": {
-   "status": "corrected",
-   "pred": 3947.85,
-   "note": "",
-   "saved": "2026-11-16T12:23:16",
-   "start": 3968.51
-  },
   "18": {
    "status": "corrected",
    "pred": 3867.73,
@@ -30,5 +9,5 @@
    "start": 3867.128
   }
  },
- "updated": "2026-11-16T12:23:42"
+ "updated": "2026-11-23T23:18:40"
 }

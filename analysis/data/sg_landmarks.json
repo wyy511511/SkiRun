@@ -1,5 +1,5 @@
 {
-"generated": "2026-11-16",
+"generated": "2026-11-23",
 "noise_all": 0.27,
 "params": {
 "h_fine": 8,
@@ -3145,23 +3145,7 @@
 "from": "L01"
 }
 },
-"start_conflicts": {
-"19": {
-"annotated": 3968.51,
-"landmarks": 3947.88,
-"diff": 20.63
-},
-"20": {
-"annotated": 4043.371,
-"landmarks": 4029.3,
-"diff": 14.07
-},
-"26": {
-"annotated": 5683.827,
-"landmarks": 5668.05,
-"diff": 15.78
-}
-},
+"start_conflicts": {},
 "replay_check": {
 "n": 15,
 "std_s": 0.014
