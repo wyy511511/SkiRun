@@ -48,6 +48,14 @@ What is saved where:
 | `analysis/data/sg_landmarks.json` | Automatic landmarks: hits per racer, timing noise, start estimates |
 | `analysis/data/sg_start_views.json` | Which camera shows each racer's push-off (classified by eye) |
 
+## Cloudflare demo (`deploy/cloudflare/`)
+
+A read-only build of the annotation player runs on Cloudflare. Workers Static Assets serve the page, a small Worker serves the read-only API, and R2 holds the clips and the precomputed thumbnails.
+
+- Live demo: <https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev> (5 racers: bibs 6, 10, 9, 28, 19).
+- It plays, steps frame by frame and links the two players. Saving annotations and adding moments are switched off there, because they need the local Python server and ffmpeg.
+- Build, test and deploy steps are in [`deploy/cloudflare/README.md`](deploy/cloudflare/README.md). The deployment record is in `deploy/cloudflare/validation.md`.
+
 ## Running the prototypes
 
 - Python 3.13 with numpy and OpenCV: `pip install -r requirements.txt`.

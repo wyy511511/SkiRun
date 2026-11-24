@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "alpine-telemetry-demo",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./.generated/public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/clips/*", "/thumbs/*"]
+  },
+  "r2_buckets": [{"binding": "MEDIA", "bucket_name": "alpine-telemetry-demo-media"}]
+}

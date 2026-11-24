@@ -1,0 +1,15 @@
+{
+  "name": "alpine-telemetry-cloudflare-demo",
+  "private": true,
+  "scripts": {
+    "prepare:demo": "python3 prepare.py --thumbnails",
+    "test": "node --test test/worker.test.mjs",
+    "verify": "node verify-package.mjs",
+    "dry-run": "wrangler deploy --dry-run --outdir .generated/worker-build",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.163.0"
+  }
+}
