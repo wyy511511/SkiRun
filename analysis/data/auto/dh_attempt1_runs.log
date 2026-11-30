@@ -1,0 +1,6 @@
+01:54:21 runs: 96626 samples at 0.100 s, 9663 at 1 Hz, features in 4 s
+01:54:22 runs: the most repeated 30 s starts at 4472 s, 64 occurrences; typical one at 4472 s
+01:54:23 runs: pass 1 with the 30 s probe: 110 candidates, 64 score above 0.59 (gap 0.10)
+01:54:24 runs: common sequence reaches -180 .. +300 s around the probe; reference run 3932.3 .. 4413.3 s (481 s)
+01:54:46 runs: pass 2: 150 candidates, 0 replays dropped, 64 confirmed by pass 1, 86 weak (30 s)
+python3 -I analysis/pipeline/auto_pipeline.py runs analysis/cache/dh_auto  64.05s user 2.37s system 211% cpu 31.332 total

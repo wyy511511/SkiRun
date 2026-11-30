@@ -32,14 +32,15 @@ PARAMS = {
     "probe_thr": 0.55,          # mean similarity over the probe for "the same 30 s"
     "probe_sep_s": 60,          # two occurrences are at least this far apart
     "probe_excl_s": 90,         # ignore matches closer than this to the probe itself
-    # --- extent of a run around the probe: where do the occurrences still show the same views
-    "extent_thr": 0.50,         # a second "shows the same view" when its best similarity is at least this
-    "extent_ma_s": 15,          # moving average over this many seconds ...
-    "extent_level": 0.25,       # ... of the share of occurrences that show the same view must stay above this
-    "extent_edge": 0.50,        # the run ends where fewer than half of the runs show the same view
+    # --- extent of a run around the probe (rule 2, see BLIND_TEST.md: rule 1 failed on the Downhill video)
+    "extent_step_s": 5,         # a 30 s window is tested every 5 s before and after the probe
+    "extent_level": 0.25,       # the window belongs to the run when it matches, time-locked, in a quarter of the runs
+    "extent_bridge_s": 30,      # stretches up to this long where the director shows something different are bridged
+    "extent_shrink_s": 5,       # a 30 s window still matches with about 5 s of it outside the common sequence
+    "extent_despace_s": 15,     # only pairs of runs whose distance to the neighbouring run differs by more than this
+    "extent_back_s": 240, "extent_fwd_s": 240,
     "confirm_s": 20.0,          # a full-run candidate within this distance of a pass-1 run is that run
     "weak_min_hits": 4, "weak_min_frac": 0.15,   # a weak candidate is a run when this many landmarks are found in it
-    "extent_back_s": 180, "extent_fwd_s": 300,
     # --- every run: slide the reference run over the whole video (find_runs.py, unchanged)
     "run_min_score": 0.35,
     # --- replays: footage that is nearly identical to an earlier run
@@ -180,7 +181,8 @@ def stage_runs(work):
     for k in range(1, P["probe_dil_s"] + 1):
         np.maximum(Sd[:, k:], S1[:, :-k], out=Sd[:, k:]); np.maximum(Sd[:, :-k], S1[:, k:], out=Sd[:, :-k])
     Lp = P["probe_len_s"]
-    R = diag_mean(Sd, Lp); del Sd
+    R0 = diag_mean(Sd, Lp); del Sd                              # R0[x, y]: do the 30 s from x look like the 30 s from y
+    R = R0.copy()
     n = R.shape[0]; ii = np.arange(n)
     for a in range(0, n, 2000):                                 # blank out the probe's own neighbourhood
         b = min(n, a + 2000)
@@ -210,52 +212,60 @@ def stage_runs(work):
     conf = sorted([c for c in c1 if c["score_full"] >= thr1], key=lambda c: -c["score_full"])
     log(f"runs: pass 1 with the 30 s probe: {len(c1)} candidates, {len(conf)} score above {thr1:.2f} (gap {gap1:.2f})")
     # 3. how far does the common camera sequence reach before and after the probe?
-    #    For one run as base: at every second before/after, what share of the other runs shows the same view
-    #    (within a tolerance that grows with distance, because racers differ in pace)? One run has close-ups of
-    #    its own, so the median over up to 16 bases is used, and a 15 s moving average bridges stretches where
-    #    the director shows something different every time.
-    anchors = [int(np.searchsorted(T1, c["t_video"])) for c in conf]
-    taus = np.arange(-P["extent_back_s"], P["extent_fwd_s"] + 1)
-
-    def share(b0):
-        v = np.zeros(len(taus), np.float32)
-        for i, tau in enumerate(taus):
-            tb = b0 + int(tau)
-            if tb < 0 or tb >= n1:
-                continue
-            w = int(round(2 + 0.05 * abs(int(tau)))); hit = 0; tot = 0
-            for o in anchors:
-                c = o + int(tau)
-                if o == b0 or c - w < 0 or c + w >= n1:
+    #    Test 30 s windows before and after the probe with the same time-locked match as pass 1: does the window
+    #    that starts tau seconds from the probe in one run look like the window tau seconds from the probe in
+    #    another run? With a regular start interval the NEXT racer's run would line up as well, so only pairs of
+    #    runs with a different distance to their neighbour (in the direction of tau) are compared.
+    thr_ext = thr1 - gap1 / 2 + 0.01                         # just above the best-scoring look-alike of pass 1
+    order = np.argsort([c["t_video"] for c in conf]); at = np.array([conf[i]["t_video"] for i in order])
+    ai = np.searchsorted(T1, at); N = len(at)
+    gprev = np.diff(at, prepend=-1e9); gnext = np.diff(at, append=1e9)
+    rank = {int(i): r for r, i in enumerate(order)}          # conf is sorted by score: bases = the 16 best
+    bases = [rank[i] for i in range(min(16, N))]
+    taus = np.arange(-P["extent_back_s"], P["extent_fwd_s"] + 1, P["extent_step_s"])
+    prof = np.zeros(len(taus), np.float32); nR = R0.shape[0]
+    for i, tau in enumerate(taus):
+        tau = int(tau); d = int(round(2 + 0.05 * abs(tau))); vals = []
+        g = gnext if tau >= 0 else gprev
+        for b0 in bases:
+            hit = tot = 0
+            for o in range(N):
+                if o == b0 or abs(g[b0] - g[o]) <= P["extent_despace_s"]:
                     continue
-                tot += 1; hit += S1[tb, c - w: c + w + 1].max() >= P["extent_thr"]
-            v[i] = hit / tot if tot else 0.0
-        return v
-    prof = np.median(np.stack([share(b0) for b0 in anchors[:16]]), axis=0)
-    kma = P["extent_ma_s"]
-    ma = np.convolve(prof, np.ones(kma) / kma, "same")
-    okv = ma >= P["extent_level"]
-    lo = hi = int(np.searchsorted(taus, Lp // 2))
-    while lo > 0 and okv[lo - 1]:
-        lo -= 1
-    while hi < len(taus) - 1 and okv[hi + 1]:
-        hi += 1
-    # the moving average overshoots both ends by a few seconds: pull the ends in to where at least half of the
-    # runs show the same view
-    pm = np.array([np.median(prof[max(0, i - 2): i + 3]) for i in range(len(prof))])
-    while lo < hi and pm[lo] < P["extent_edge"]:
-        lo += 1
-    while hi > lo and pm[hi] < P["extent_edge"]:
-        hi -= 1
+                x, y = int(ai[b0]) + tau, int(ai[o]) + tau
+                if x < 0 or x >= nR or y - d < 0 or y + d >= nR:
+                    continue
+                tot += 1; hit += R0[x, y - d: y + d + 1].max() >= thr_ext
+            if tot >= 3:
+                vals.append(hit / tot)
+        prof[i] = np.median(vals) if vals else 0.0
+    okv = prof >= P["extent_level"]
+    i0 = int(np.searchsorted(taus, 0)); lo = hi = i0; gap = 0
+    for i in range(i0 - 1, -1, -1):
+        if okv[i]:
+            lo, gap = i, 0
+        else:
+            gap += P["extent_step_s"]
+            if gap > P["extent_bridge_s"]:
+                break
+    gap = 0
+    for i in range(i0 + 1, len(taus)):
+        if okv[i]:
+            hi, gap = i, 0
+        else:
+            gap += P["extent_step_s"]
+            if gap > P["extent_bridge_s"]:
+                break
+    reach = (int(taus[lo]) + P["extent_shrink_s"], int(taus[hi]) + Lp - P["extent_shrink_s"])
     # reference = the best-scoring run other than the probe's own run (which scores 1.0 against itself)
     ref_c = next((c for c in conf if abs(c["t_video"] - p0) > 5), conf[0])
-    r0, r1 = ref_c["t_video"] + float(taus[lo]), ref_c["t_video"] + float(taus[hi]) + 1.0
+    r0, r1 = ref_c["t_video"] + reach[0], ref_c["t_video"] + reach[1]
     r0 = max(r0, float(T[0])); r1 = min(r1, float(T[-1]))
-    log(f"runs: common sequence reaches {taus[lo]:+d} .. {taus[hi]:+d} s around the probe; reference run {r0:.1f} .. {r1:.1f} s ({r1 - r0:.0f} s)")
+    log(f"runs: common sequence reaches {reach[0]:+d} .. {reach[1]:+d} s around the probe start; reference run {r0:.1f} .. {r1:.1f} s ({r1 - r0:.0f} s)")
     # 4. slide the whole reference run over the video. A candidate that coincides with a pass-1 run is a run;
     #    the others are "weak" and have to prove themselves in the landmark stage.
     cands = scan(F, T, r0, r1, P["run_min_score"])
-    sure = np.array([c["t_video"] + float(taus[lo]) for c in conf])
+    sure = np.array([c["t_video"] + reach[0] for c in conf])
     thr2, gap2 = P["confirm_s"], 0.0
     # 5. replays: nearly identical footage of an earlier candidate
     Lr = int(round(r1 - r0)); runs, replays = [], []
@@ -283,10 +293,10 @@ def stage_runs(work):
     save_json(os.path.join(work, "runs.json"), {
         "reference": {"probe_t": float(T1[t_star]), "n_occurrences": len(occ), "typical_probe_t": p0,
                       "pass1": {"n_candidates": len(c1), "n_confident": len(conf), "threshold": round(thr1, 3), "gap": round(gap1, 3)},
-                      "reach_s": [int(taus[lo]), int(taus[hi])], "ref_start": r0, "ref_end": r1,
+                      "reach_s": [reach[0], reach[1]], "extent_threshold": round(float(thr_ext), 3), "ref_start": r0, "ref_end": r1,
                       "pass2": {"n_candidates": len(cands)},
-                      "profile": {"tau": [int(x) for x in taus], "share": [round(float(x), 3) for x in prof],
-                                  "moving_average": [round(float(x), 3) for x in ma]}},
+                      "pass1_times": [round(float(x), 1) for x in at],
+                      "profile": {"tau": [int(x) for x in taus], "share": [round(float(x), 3) for x in prof]}},
         "runs": runs, "replays": replays, "params": {k: PARAMS[k] for k in PARAMS if k.startswith(("probe", "extent", "run_", "replay"))}})
     manifest(work, runs_s=round(time.time() - t00), n_candidates=len(cands), n_runs=n_run, n_weak=len(runs) - n_run,
              n_replays=len(replays), reference=[round(r0, 1), round(r1, 1)])

@@ -27,18 +27,27 @@
 | `landmarks` | Camera views that return in many runs give a table landmark x run -> video time; weak candidates count as runs only if enough landmarks are found in them | names and start views were added by eye (not used here) |
 | start estimate | Relative: from each run's first landmarks. Absolute: the start camera goes from waiting to following; that moment, minus the camera lag, is taken as the push-off | yes: four push-offs were read frame by frame |
 
+## Log of attempts on the Downhill video
+
+**Attempt 1 (commit a6db887, the freeze): failed at the run-extent step.** Pass 1 worked (64 clear matches of the repeated half minute, 120 / 140 / 85 s apart, no look-alike above the gap). The rule that measures how long one run is then returned 481 s, the limit of its search. Output kept in `analysis/data/auto/dh_attempt1_runs.json`. Cause, found from similarity statistics only (no frame was looked at, no graphic was read):
+
+- the old rule compared single seconds with a tolerance that grew with distance; the Downhill picture has a higher similarity between unrelated seconds (90th percentile 0.49, Super-G 0.41), so that test saturated;
+- the start interval is regular, so the next racer's run lines up across runs as well as the racer's own run does.
+
+**Rule 2 (this commit), then attempt 2.** The extent is now measured with the same time-locked 30 s match as pass 1, on a 5 s grid, and only between pairs of runs whose distance to the neighbouring run differs by more than 15 s (so a regular interval cannot line up the neighbour's run). The share of matching pairs is 0.00 outside the run on both videos. This is a change of method after seeing a failure on the test video, so the Downhill video is no longer an untouched test for this one step. It is still blind to the answers: the on-screen clock, splits and results were not read at any point.
+
 ## Training-video check (Super-G, answers known)
 
 `python3 -I analysis/pipeline/check_against_sg.py analysis/cache/sg_auto` -> `analysis/data/auto/sg_training_check.json`
 
-| Measure | Automatic pipeline | Earlier, partly manual pipeline |
-|---|---|---|
-| Live runs found | 30 of 31 (bib 29 missed) | 31 of 31 |
-| False runs | 0 (71 candidates, 1 replay dropped) | 0 |
-| Start, spread between runs | 0.07 s | 0.06 s |
-| Start, constant offset | -0.05 s (by construction: the camera lag was learned here) | reference read by eye |
-| Landmarks | 22, found in 5-27 of 30 runs | 22, found in 8-28 of 31 runs |
-| Timing noise per landmark hit | 0.33 s | 0.27 s |
+| Measure | Rule 1 (freeze) | Rule 2 (used for attempt 2) | Earlier, partly manual pipeline |
+|---|---|---|---|
+| Live runs found | 30 of 31 | 28 of 31 (bibs 14, 29, 31 missed) | 31 of 31 |
+| False runs | 0 | 0 (72 candidates, 1 replay dropped) | 0 |
+| Start, spread between runs | 0.07 s | 0.13 s | 0.06 s |
+| Start, constant offset | -0.05 s | -0.01 s (by construction: the camera lag was learned here) | reference read by eye |
+| Landmarks | 22 | 22, found in 5-25 of 28 runs | 22, found in 8-28 of 31 runs |
+| Timing noise per landmark hit | 0.33 s | 0.30 s | 0.27 s |
 
 The constant offset is the number most likely to be different on another video.
 
