@@ -212,6 +212,9 @@ const SG = window.SG, LM = window.SG_LM || {landmarks: [], starts: {}}, SVD = wi
 if (!SG) { document.body.textContent = "缺少 data/runs.js"; return; }
 const RUNS = SG.runs, BY = {}; RUNS.forEach(r => { BY[r.bib] = r; });
 const REFBIB = SG.ref.bib, FPS = SG.fps, TREF = SG.ref.time, NR = RUNS.length;
+const UNIT = SG.unit || {pre: "", post: " 号"}, lab = b => UNIT.pre + b + UNIT.post;   // "6 号" (bib) or "第 6 段" (a data set without bibs)
+if (SG.title) { document.title = SG.title; document.querySelector(".ttl b").textContent = SG.title; }
+if (SG.subtitle) document.querySelector(".ttl .sub").textContent = SG.subtitle;
 const $ = s => document.querySelector(s);
 const NS = "http://www.w3.org/2000/svg";
 const S = (p, tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
@@ -221,7 +224,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmtV = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ":" + String(m).padStart(2, "0") + ":" + x.toFixed(2).padStart(5, "0"); };
 const sgn = (v, d) => (v > 0.0049 ? "+" : v < -0.0049 ? "−" : "±") + Math.abs(v).toFixed(d == null ? 2 : d);
 const mmss = t => { const m = Math.floor(t / 60), s = t - m * 60; return m ? m + ":" + s.toFixed(2).padStart(5, "0") : s.toFixed(2); };
-const who = r => r.bib + " 号" + (r.name ? " " + r.name : "");
+const who = r => lab(r.bib) + (r.name ? " " + r.name : "");
 const frameURL = (bib, t, w) => "api/frame?bib=" + bib + "&t=" + t.toFixed(3) + "&w=" + w;
 const LS = "sg-start-checks-v1";
 let ann = {}, moments = [], link = "off", selId = null, sortMode = "bib", onlyCheck = false, active = null, mapCache = {};
@@ -315,7 +318,7 @@ function makePlayer(key, label) {
   let sel = null;
   if (key === "B") {
     sel = H("select"); sel.title = "选择对比对象"; sel.setAttribute("aria-label", "播放器 B 的选手");
-    RUNS.forEach(r => { const o = H("option", "", "对比：" + r.bib + " 号" + (r.name ? " " + r.name.split(" ").slice(-1)[0] : "")); o.value = r.bib; sel.appendChild(o); });
+    RUNS.forEach(r => { const o = H("option", "", "对比：" + lab(r.bib) + (r.name ? " " + r.name.split(" ").slice(-1)[0] : "")); o.value = r.bib; sel.appendChild(o); });
     right.appendChild(sel);
   }
   const vw = H("div", "vwrap"), v = H("video"); v.playsInline = true; v.preload = "auto"; v.muted = true;
@@ -355,17 +358,17 @@ function makePlayer(key, label) {
     if (!P.run) { whoEl.appendChild(H("span", "muted", "点下面的选手")); return; }
     const r = P.run, si = startInfo(r);
     whoEl.appendChild(H("b", "", who(r)));
-    if (r.bib === REFBIB) whoEl.appendChild(H("span", "chip ref", "冠军 1:06.77"));
+    if (r.bib === REFBIB) whoEl.appendChild(H("span", "chip ref", SG.ref.label || "冠军 1:06.77"));
     else if (r.official) whoEl.appendChild(H("span", "chip ref", "官方 " + sgn(r.official - TREF)));
     const [lab, cls] = KIND[si.kind]; const view = viewOf(r);
     stxt.textContent = "";
     stxt.appendChild(document.createTextNode("出发 "));
     stxt.appendChild(H("b", "num", fmtV(si.t))); stxt.appendChild(document.createTextNode(" "));
     stxt.appendChild(H("span", "chip " + cls, lab)); stxt.appendChild(document.createTextNode(" "));
-    const vt = {wand: "起点杆特写，可精确标", side: "侧面镜头，可精确标", behind: "后方镜头，可精确标", wide: "只有远景", none: "没拍到出发",
+    const vt = {wand: "起点杆特写，可精确标", side: "侧面镜头，可精确标", behind: "后方镜头，可精确标", wide: "只有远景", none: "没拍到出发", auto: "",
                 replay: "真实出发没有直播，画面里的出发是延迟重播"}[view];
-    let extra = vt;
-    if (si.kind === "lm") extra += " · 真实出发靠标志点推算，误差约 ±" + sug(r).pm.toFixed(1) + " 秒";
+    let extra = vt || "";
+    if (si.kind === "lm") extra += (extra ? " · " : "") + (SG.start_note || "真实出发靠标志点推算") + "，误差约 ±" + sug(r).pm.toFixed(1) + " 秒";
     stxt.appendChild(H("span", "", extra)); stxt.title = "出发时刻来源：" + KIND_LONG[si.kind];
     const dlm = lmDiff(r);
     if (conflict(r)) {
@@ -409,7 +412,7 @@ function makePlayer(key, label) {
     let l1 = who(r), l2 = e < 0 ? "出发前 " + (-e).toFixed(2) : (r.official && e > r.official ? "完赛 " + mmss(r.official) : "用时 " + mmss(e)), l3 = "", cls = "";
     if (o && o.run && o.run !== r && e >= 0) {
       const m = posOf(r, Tv), gc = gapCurve(r, o.run);
-      if (gc.n >= 2 && m <= gc.last + 2) { const g = lerp(m, gc.pts, 0, 1); l3 = "比 " + o.run.bib + " 号 ≈ " + sgn(g, 1) + " 秒"; cls = g > 0.05 ? "pos" : g < -0.05 ? "neg" : ""; }
+      if (gc.n >= 2 && m <= gc.last + 2) { const g = lerp(m, gc.pts, 0, 1); l3 = "比 " + lab(o.run.bib) + " ≈ " + sgn(g, 1) + " 秒"; cls = g > 0.05 ? "pos" : g < -0.05 ? "neg" : ""; }
     }
     const sig = l1 + "|" + l2 + "|" + l3;
     if (P.last.ov !== sig) { P.last.ov = sig; ov.textContent = ""; ov.appendChild(H("div", "", l1)); ov.appendChild(H("div", "t", l2)); if (l3) ov.appendChild(H("div", "g " + cls, l3)); }
@@ -467,7 +470,7 @@ function follow(P, hard) {                           // keep the other player in
 }
 
 /* ================= timeline ================= */
-const RH = 22, X0 = -3, X1 = 73;
+const RH = 22, X0 = -3, X1 = SG.xmax || 73;
 let tl = {};
 function rowsNow() {
   let rs = RUNS.filter(r => !onlyCheck || needsCheck(r));
@@ -481,7 +484,7 @@ function renderHeads() {
     const si = startInfo(r), [lab, cls] = conflict(r) ? ["冲突", "bad"] : softOff(r) ? [KIND[si.kind][0] + " ⚠", "warn"] : KIND[si.kind];
     b.title = who(r) + " · 出发时刻：" + KIND_LONG[si.kind] + (conflict(r) || softOff(r) ? "；和标志点推算差 " + sgn(lmDiff(r), 1) + " 秒" : "") + " · 点一下放到播放器 A";
     b.appendChild(H("span", "bib", String(r.bib)));
-    b.appendChild(H("span", "nm", r.name ? r.name.split(" ").slice(-1)[0] + (r.official ? " " + (r.bib === REFBIB ? "冠军" : sgn(r.official - TREF)) : "") : (r.score_full < 0.5 ? "可能未完赛" : "")));
+    b.appendChild(H("span", "nm", r.name ? r.name.split(" ").slice(-1)[0] + (r.official ? " " + (r.bib === REFBIB ? "冠军" : sgn(r.official - TREF)) : "") : (r.note != null ? r.note : (r.score_full < 0.5 ? "可能未完赛" : ""))));
     b.appendChild(H("span", "st", fmtV(si.t).slice(0, -1)));
     b.appendChild(H("span", "chip " + cls, lab));
     b.addEventListener("click", () => { setActive(players.A); players.A.load(r); });
@@ -493,7 +496,7 @@ function drawRuler() {
   const x = t => (t - X0) / (X1 - X0) * W, ks = marks(), TW = 58;
   const svg = S(box, "svg", {width: W, height: 118, style: "position:absolute;left:0;top:0;pointer-events:none"});
   // start item
-  const items = [{id: "S", pos: 0, start: true}].concat(ks);
+  const items = (SG.no_start_views ? [] : [{id: "S", pos: 0, start: true}]).concat(ks);
   const rowsX = [[], []];
   items.forEach((k, i) => { const row = i % 2; let px = clamp(x(k.pos) - TW / 2, 0, W - TW); const prev = rowsX[row][rowsX[row].length - 1]; if (prev && px < prev.px + TW + 3) px = prev.px + TW + 3; rowsX[row].push({k, px}); });
   rowsX.forEach(row => { for (let i = row.length - 1; i >= 0; i--) { const lim = (i === row.length - 1 ? W : row[i + 1].px) - TW - (i === row.length - 1 ? 0 : 3); if (row[i].px > lim) row[i].px = lim; } });
@@ -524,7 +527,7 @@ function drawTracks() {
     let end = r.official || 0; ks.forEach(k => { const h = k.hits[r.bib]; if (h) end = Math.max(end, h.t - st); });
     S(svg, "line", {x1: x(0), x2: x(clamp(end, 0.5, X1 - 1)), y1: y, y2: y, class: "base"});
     const view = viewOf(r);
-    if (view === "none" || view === "replay") S(svg, "circle", {cx: x(0), cy: y, r: 4, class: "st3"}); else S(svg, "line", {x1: x(0), x2: x(0), y1: y - 7, y2: y + 7, class: view === "wide" ? "st2" : "st1"});
+    if (view === "none" || view === "replay") S(svg, "circle", {cx: x(0), cy: y, r: 4, class: "st3"}); else S(svg, "line", {x1: x(0), x2: x(0), y1: y - 7, y2: y + 7, class: (view === "wide" || view === "auto") ? "st2" : "st1"});
     if (r.official) S(svg, "rect", {x: x(r.official) - 3.5, y: y - 3.5, width: 7, height: 7, class: "fin"});
     ks.forEach(k => {
       const h = k.hits[r.bib]; if (!h) return; const e = h.t - st; if (e < X0 || e > X1) return; const xx = x(e), sel = k.id === selId;
@@ -532,7 +535,7 @@ function drawTracks() {
       const node = k.kind === "moment" ? S(svg, "path", {d: "M" + xx + " " + (y - 5) + "l5 5l-5 5l-5-5z", class: cls}) : S(svg, "circle", {cx: xx, cy: y, r: sel ? 5 : 3.5, class: cls});
       if (sel) iso.push(xx.toFixed(1) + "," + y);
       node.addEventListener("pointerenter", ev => { const o = players.B.run, ho = o && k.hits[o.bib]; const lines = [k.id + " " + k.name, who(r) + "：用时 " + e.toFixed(2) + " 秒" + (good(h) ? "" : "（不确定）")];
-        if (o && o !== r && ho) lines.push("比 " + o.bib + " 号 " + sgn(e - (ho.t - startOf(o))) + " 秒（单个标志点误差约 ±0.3）"); lines.push("点一下：两个播放器跳到这里"); showTip(ev, lines); });
+        if (o && o !== r && ho) lines.push("比 " + lab(o.bib) + " " + sgn(e - (ho.t - startOf(o))) + " 秒（单个标志点误差约 ±0.3）"); lines.push("点一下：两个播放器跳到这里"); showTip(ev, lines); });
       node.addEventListener("pointerleave", () => tip.classList.remove("on"));
       node.addEventListener("click", () => jumpTo(k, r));
     });
@@ -562,7 +565,7 @@ function renderDetail() {
   const box = $("#detail"); box.textContent = ""; if (!selId) { box.hidden = true; return; } box.hidden = false;
   const card = (r, Tv, txt, gapTxt, gcls, maybe, onClick) => { const c = H("button", "card" + (maybe ? " maybe" : "")); c.type = "button";
     const im = H("img"); im.loading = "lazy"; im.alt = who(r); im.src = frameURL(r.bib, Tv, 240); c.appendChild(im);
-    const d = H("div"); d.appendChild(H("b", "", r.bib + " 号 ")); d.appendChild(document.createTextNode(txt + " ")); if (gapTxt) d.appendChild(H("span", "g num " + gcls, gapTxt)); c.appendChild(d);
+    const d = H("div"); d.appendChild(H("b", "", lab(r.bib) + " ")); d.appendChild(document.createTextNode(txt + " ")); if (gapTxt) d.appendChild(H("span", "g num " + gcls, gapTxt)); c.appendChild(d);
     c.addEventListener("click", onClick); return c; };
   if (selId === "S") {
     const head = H("div", "dHead"), info = H("div"); info.appendChild(H("h3", "", "出发镜头：转播给每位选手的出发用了哪个机位"));
@@ -579,12 +582,12 @@ function renderDetail() {
   const k = markById(selId); if (!k) { selId = null; box.hidden = true; return; }
   const head = H("div", "dHead"), im = H("img"); im.alt = k.name; im.src = frameURL(k.src, k.tsrc, 480); head.appendChild(im);
   const info = H("div"); info.appendChild(H("h3", "", (k.kind === "moment" ? "📌 " : "") + k.id + " · " + k.name));
-  info.appendChild(H("p", "", (k.kind === "moment" ? "手选时刻（" + (k.by === "claude" ? "Claude 选的示例" : "你标记的") + "），取自 " : "程序自动找到，参考画面取自 ") + k.src + " 号。"));
+  info.appendChild(H("p", "", (k.kind === "moment" ? "手选时刻（" + (k.by === "claude" ? "Claude 选的示例" : "你标记的") + "），取自 " : "程序自动找到，参考画面取自 ") + lab(k.src) + "。"));
   info.appendChild(H("p", "", "在 " + k.nOk + "/" + NR + " 位选手的画面里找到" + (k.nMaybe ? "，另有 " + k.nMaybe + " 位不确定（虚线框）" : "") + "。大约在出发后 " + k.pos.toFixed(1) + " 秒。" + (k.noise ? "这个标志点的时间误差约 ±" + k.noise + " 秒。" : "")));
   if (k.refCut) info.appendChild(H("p", "", "⚠ 这一刻正好在镜头切换上，找到的位置不可靠。"));
   if (k.note) info.appendChild(H("p", "", "⚠ " + k.note));
   const ref = players.B.run || BY[REFBIB], hr = k.hits[ref.bib];
-  info.appendChild(H("p", "muted", hr ? "下面按用时排序；差距是和播放器 B 的 " + ref.bib + " 号比（正数 = 更慢）。" : "播放器 B 的 " + ref.bib + " 号没有这个画面，所以不显示差距。"));
+  info.appendChild(H("p", "muted", hr ? "下面按用时排序；差距是和播放器 B 的 " + lab(ref.bib) + "比（正数 = 更慢）。" : "播放器 B 的 " + lab(ref.bib) + "没有这个画面，所以不显示差距。"));
   if (k.kind === "moment") { const del = H("button", "btn", "删除这个时刻"); del.type = "button"; del.addEventListener("click", async () => {
       try { await fetch("api/moments", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({delete: k.id})}); } catch (e) {}
       moments = moments.filter(m => m.id !== k.id); selId = null; renderAll(); }); info.appendChild(del); }
@@ -596,7 +599,7 @@ function renderDetail() {
     g.appendChild(card(r, h.t, e.toFixed(2) + " 秒", gt, gc, !good(h), () => jumpTo(k, r))); });
   box.appendChild(g);
   const miss = RUNS.filter(r => !k.hits[r.bib]).map(r => r.bib);
-  if (miss.length) box.appendChild(H("p", "muted", "没找到（转播用了别的镜头，或者没滑到这里）：" + miss.join("、") + " 号"));
+  if (miss.length) box.appendChild(H("p", "muted", "没找到（转播用了别的镜头，或者没滑到这里）：" + miss.map(lab).join("、")));
 }
 
 /* ================= wiring ================= */
@@ -621,7 +624,7 @@ players.A = makePlayer("A"); players.B = makePlayer("B");
 (async () => {
   await loadServer();
   const hb = +((location.hash.match(/bib=(\d+)/) || [])[1] || 0), ht = (location.hash.match(/[&#]t=(-?[\d.]+)/) || [])[1];
-  const a = BY[hb] || BY[10] || RUNS[0];
+  const a = BY[hb] || BY[SG.first || 10] || RUNS[0];
   players.B.load(BY[REFBIB]); players.A.load(a, ht == null ? null : startOf(a) + (+ht)); setActive(players.A);
   renderAll(); requestAnimationFrame(loop);
 })();

@@ -1,0 +1,40 @@
+{
+ "reference_starts_s_from_true_push_off": -1.03,
+ "reference_length_s": 76.0,
+ "true_runs": 31,
+ "recovered": 30,
+ "missing_bibs": [
+  29
+ ],
+ "false_runs": 0,
+ "replays_dropped": 1,
+ "candidates": 71,
+ "start_error_all": {
+  "n": 30,
+  "median_s": -0.05,
+  "spread_s": 0.07,
+  "min_s": -2.07,
+  "max_s": 0.54
+ },
+ "start_error_well_known": {
+  "n": 23,
+  "median_s": -0.05,
+  "spread_s": 0.06
+ },
+ "landmarks": 22,
+ "coverage": [
+  5,
+  27
+ ],
+ "noise_all_s": 0.33,
+ "manual_pipeline": {
+  "landmarks": 22,
+  "noise_all_s": 0.27
+ },
+ "origin": {
+  "lead_to_first_landmark_s": 1.78,
+  "n_runs": 27,
+  "spread_s": 0.48,
+  "found": true
+ }
+}
