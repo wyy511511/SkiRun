@@ -1,0 +1,5 @@
+02:09:05 runs: 96626 samples at 0.100 s, 9663 at 1 Hz, features in 3 s
+02:09:07 runs: the most repeated 30 s starts at 4472 s, 64 occurrences; typical one at 4472 s
+02:09:08 runs: pass 1 with the 30 s probe: 110 candidates, 64 score above 0.59 (gap 0.10)
+02:09:08 runs: common sequence reaches -40 .. +35 s around the probe start; reference run 4072.3 .. 4147.3 s (75 s)
+02:09:11 runs: pass 2: 116 candidates, 0 replays dropped, 65 confirmed by pass 1, 51 weak (9 s)

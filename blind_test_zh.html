@@ -1,0 +1,415 @@
+<title>滑降盲测报告</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  /* Layout: one reading column (max 940px) under a sticky section bar, same system as report_zh.html. Two charts are drawn to the column width: a strip of the whole broadcast with one tick per run, and landmark coverage along the course. */
+  --bg:#f3f5f7; --surface:#ffffff; --surface-2:#f6f8fa;
+  --ink:#0f1a26; --ink-2:#44505c; --muted:#66727e; --line:#dce2e8;
+  --accent:#1c5fbf; --accent-soft:#e8f0fb; --on-accent:#ffffff;
+  --gain:#0b7a35; --gain-soft:#e3f2e7; --loss:#c22f2f; --loss-soft:#fbe8e8; --warn:#8a5a00; --warn-soft:#fbf1dc;
+  --s1:#2a78d6; --s2:#eb6834; --base:#8b949c; --grid:#e9edf1; --axis:#bfc7cf; --band:#eef2f6;
+  --shadow:rgba(15,26,38,.14);
+  --font-body:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-num:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1016; --surface:#131a22; --surface-2:#18212b;
+    --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
+    --accent:#70a9f5; --accent-soft:#15253a; --on-accent:#0b1016;
+    --gain:#45c675; --gain-soft:#12281b; --loss:#ff7373; --loss-soft:#33191b; --warn:#e8b34a; --warn-soft:#2e2412;
+    --s1:#3987e5; --s2:#d95926; --base:#7f8a95; --grid:#1f2933; --axis:#3a4652; --band:#151d26;
+    --shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1016; --surface:#131a22; --surface-2:#18212b;
+  --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
+  --accent:#70a9f5; --accent-soft:#15253a; --on-accent:#0b1016;
+  --gain:#45c675; --gain-soft:#12281b; --loss:#ff7373; --loss-soft:#33191b; --warn:#e8b34a; --warn-soft:#2e2412;
+  --s1:#3987e5; --s2:#d95926; --base:#7f8a95; --grid:#1f2933; --axis:#3a4652; --band:#151d26;
+  --shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--font-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:940px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+p,li{max-width:46em}
+p{margin:.6em 0}
+ul,ol{padding-left:1.3em;margin:.6em 0}
+li{margin:.3em 0}
+code{font-family:var(--font-num);font-size:.86em;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.small{font-size:13px;color:var(--muted)}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+header.top{padding-block:40px 28px}
+.eyebrow{font-size:13px;letter-spacing:.04em;color:var(--muted)}
+h1{font-size:clamp(26px,4.4vw,36px);line-height:1.3;margin:.35em 0 .45em;text-wrap:balance;letter-spacing:.01em}
+.lede{color:var(--ink-2);font-size:17px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-block;font-size:13px;line-height:1.6;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+.chip b{color:var(--ink);font-weight:600}
+.summary{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 20px}
+.summary .row{display:grid;grid-template-columns:5.5em 1fr;gap:14px;padding-block:12px;border-bottom:1px solid var(--line)}
+.summary .row:last-child{border-bottom:0}
+.summary .k{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.05em;padding-top:2px}
+.summary p{margin:0}
+@media (max-width:520px){.summary .row{grid-template-columns:1fr;gap:2px}}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding-block:5px}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;font-size:14px;color:var(--ink-2);text-decoration:none;padding:6px 10px;border-radius:6px}
+nav.toc a:hover{background:var(--accent-soft);color:var(--ink)}
+nav.toc a.on{color:var(--accent);font-weight:600}
+nav.toc a span{font-family:var(--font-num);font-size:12px;margin-right:4px;color:var(--muted)}
+main section{padding-block:44px 8px;scroll-margin-top:52px}
+h2{font-size:25px;line-height:1.35;margin:0 0 .5em;text-wrap:balance;display:flex;align-items:baseline;gap:12px}
+h2 .n{flex:none;font:600 14px/1.6 var(--font-num);color:var(--accent);border:1.5px solid currentColor;border-radius:6px;padding:0 7px;transform:translateY(-3px)}
+h3{font-size:18.5px;line-height:1.45;margin:1.9em 0 .5em;text-wrap:balance;scroll-margin-top:60px}
+.note{background:var(--accent-soft);border-radius:12px;padding:14px 18px;margin:1.1em 0}
+.note .lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent);margin-bottom:2px}
+.note.plain{background:var(--surface-2);border:1px solid var(--line)}
+.note.plain .lbl{color:var(--ink-2)}
+.note.warn{background:var(--warn-soft)} .note.warn .lbl{color:var(--warn)}
+.note p{margin:.3em 0}
+.tbl{overflow-x:auto;margin:1em 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--surface-2);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.k{color:var(--ink-2);white-space:nowrap}
+.st{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.6;padding:0 9px;border-radius:999px;white-space:nowrap}
+.st.ok{background:var(--gain-soft);color:var(--gain)} .st.part{background:var(--accent-soft);color:var(--accent)} .st.no{background:var(--loss-soft);color:var(--loss)} .st.wn{background:var(--warn-soft);color:var(--warn)}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px;margin:1.1em 0;min-width:0}
+.chart .ch{font-weight:600;font-size:15.5px;margin:0 4px 2px}
+.chart .cs{font-size:13px;color:var(--muted);margin:0 4px 8px;max-width:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2);margin:4px 4px 6px}
+.legend>span{display:inline-flex;align-items:center;gap:7px}
+.plot{position:relative}
+.plot svg{display:block;max-width:100%;height:auto;overflow:visible}
+.tick{fill:var(--muted);font-size:12px;font-family:var(--font-num)}
+.lab{fill:var(--ink-2);font-size:12.5px}
+.axis{stroke:var(--axis);stroke-width:1}
+.grid{stroke:var(--grid);stroke-width:1}
+.tip{position:absolute;pointer-events:none;min-width:150px;max-width:260px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px var(--shadow);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.5;z-index:3}
+.tip b{font-family:var(--font-num)}
+.steps{list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0;max-width:none}
+.steps .w{font:600 12px/1.6 var(--font-body);padding:0 8px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.steps .w.you{color:var(--s2);border-color:var(--s2)}
+.steps .t{font:600 13px var(--font-num);color:var(--ink-2);white-space:nowrap}
+.steps p{margin:0;grid-column:2 / -1;font-size:15px;color:var(--ink-2)}
+.steps b.h{font-size:16px}
+@media (max-width:560px){.steps li{grid-template-columns:1fr}.steps p{grid-column:1}}
+pre{font:13.5px/1.7 var(--font-num);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:1em 0}
+footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<header class="top wrap">
+  <div class="eyebrow">Cloudflare × U.S. Ski &amp; Snowboard 挑战赛 · 高山滑雪比赛遥测 · 2026-11-30 凌晨</div>
+  <h1>滑降盲测报告</h1>
+  <p class="lede">把只在 Super-G（SG）上开发的流程，原样拿到另一段视频（滑降 DH）上跑一遍。全程不看答案，不用人或 AI 看图。</p>
+  <div class="meta">
+    <span class="chip">测试视频 <b>DH，2 小时 41 分</b></span>
+    <span class="chip">处理时间 <b>约 15 分钟</b></span>
+    <span class="chip">提交截止 <b>今天，11 月 30 日</b></span>
+  </div>
+  <div class="summary">
+    <div class="row"><div class="k">做了什么</div><p>把流程里原来靠我看图完成的步骤全部换成程序，冻结参数并推送到 GitHub，然后在 DH 视频上运行。结果已经上线：<a href="https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev/dh/">打开 DH 盲测页</a>。</p></div>
+    <div class="row"><div class="k">结果</div><p>程序在整段转播里认出 <b>67 段滑行</b>，找到 <b>25 个标志点</b>。它自己估计的时间噪声是每个标志点 <b>0.29 秒</b>，和 SG 上的 0.30 秒同一水平。</p></div>
+    <div class="row"><div class="k">出过的问题</div><p>第一次运行失败了一步：程序把“一段滑行有多长”算成了 481 秒。我没有看答案，只根据相似度统计换了这一步的规则，第二次才跑通。两次都留了记录。</p></div>
+    <div class="row"><div class="k">还不知道的</div><p>上面的数字都是程序对自己的估计，<b>还没有和真实答案对过</b>。出发时刻的整体偏差是我最没把握的一项。</p></div>
+    <div class="row"><div class="k">你要做的</div><p>打开盲测页，用画面里的官方计时检验 5 件事（<a href="#check">第 4 部分</a>），大约 20 分钟。然后看<a href="#next">第 6 部分</a>的今日安排。</p></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="章节">
+  <div class="wrap">
+    <a href="#rules"><span>1</span>怎么保证没看答案</a>
+    <a href="#pipeline"><span>2</span>程序做了什么</a>
+    <a href="#results"><span>3</span>结果</a>
+    <a href="#check"><span>4</span>你来检验</a>
+    <a href="#vlm"><span>5</span>要不要逐帧</a>
+    <a href="#next"><span>6</span>今天的安排</a>
+    <a href="#repro"><span>7</span>复现</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="rules">
+  <h2><span class="n">1</span>怎么保证没看答案</h2>
+  <p>DH 的转播画面上本来就有官方计时、分段时间和测速，这些就是“答案”。这次测试守六条规则：</p>
+  <ol>
+    <li><b>先冻结，再运行。</b>流程和全部阈值在 SG 上定好，提交 <code>a6db887</code> 在运行前已经推送到 GitHub，时间是 01:54。</li>
+    <li><b>只给一个视频文件。</b>没有出发名单，没有成绩，没有赛道数据。</li>
+    <li><b>不读答案。</b>没有做文字识别。程序用的“指纹”是整幅画面缩成 27×48 像素的灰度小图，数字在这个尺寸上认不出来。</li>
+    <li><b>不用 AI 看图，也不靠人看图。</b>每一步都是确定性的脚本，同样的输入永远得到同样的输出。我这次没有打开任何一张 DH 的画面或截图，线上检查也关掉了截图。</li>
+    <li><b>运行时不打分。</b>和画面计时对照是之后单独的一步，要你同意才做。</li>
+    <li><b>程序崩溃可以修，阈值不能调。</b>结果不好就照实写。</li>
+  </ol>
+  <div class="note warn">
+    <span class="lbl">需要坦白的三点</span>
+    <ul>
+      <li><b>我以前见过 DH 的两段滑行。</b>11 月 14 日为了验证方法，我用文字识别读过两位选手的计时。这次的流程不读那些文件，也没有用里面任何数字。但我不能说自己对这段视频一无所知。</li>
+      <li><b>有一步的规则是失败之后换的。</b>换的时候只看了相似度统计，没看答案。所以对“一段滑行有多长”这一步来说，DH 不再是完全没碰过的测试。</li>
+      <li><b>两个常数来自 SG，换视频可能不准。</b>一个是起点镜头的延迟 1.1 秒，一个是“弱候选至少要找到 4 个标志点”。</li>
+    </ul>
+  </div>
+  <h3>时间线（都有 git 记录）</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>时间</th><th>发生了什么</th></tr></thead>
+    <tbody>
+      <tr><td class="num">01:54</td><td>冻结并推送 <code>a6db887</code>。此前在 DH 上只做了解码建索引，那一步没有参数。</td></tr>
+      <tr><td class="num">01:54</td><td><b>第一次运行：失败。</b>第一步找到了 64 处清晰的重复，但“一段滑行有多长”算成 481 秒，撞到搜索上限。</td></tr>
+      <tr><td class="num">02:01</td><td>换掉这一步的规则，在 SG 上复核后提交 <code>770b6da</code>。失败的输出保存在 <code>dh_attempt1_runs.json</code>。</td></tr>
+      <tr><td class="num">02:03</td><td><b>第二次运行。</b>中途修了两个程序错误：候选超过 98 个时编号冲突导致崩溃；一行注释吞掉了两个输出字段。修完重跑，滑行名单不变。</td></tr>
+      <tr><td class="num">02:10–02:25</td><td>裁剪 10 段视频，上传，发布，线上检查通过。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="pipeline">
+  <h2><span class="n">2</span>程序做了什么</h2>
+  <p>入口只有一条命令，输入是视频文件。下表右边一列是这些步骤在 SG 上原来是怎么做的。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>步骤</th><th>现在（全自动）</th><th>原来在 SG 上</th></tr></thead>
+    <tbody>
+      <tr><td class="k">① 建索引</td><td>把视频解码一遍，每帧存一张小灰度图和一个“画面变化量”。</td><td>一样，本来就是程序。</td></tr>
+      <tr><td class="k">② 找滑行</td><td>先找出整段转播里重复次数最多的 30 秒，它一定在某段滑行里。拿它扫一遍视频，得分明显高的就是滑行。再量出共同的镜头序列前后各延伸多远，选一段当参考，用整段参考再扫一遍。画面几乎完全相同的算重播，去掉。</td><td><span class="st wn">靠看图</span> 参考滑行是我看着画面挑的。</td></tr>
+      <tr><td class="k">③ 找标志点</td><td>在很多段滑行里都出现的同一个画面就是标志点，记下每段滑行到达它的时刻。得分低的候选，只有按顺序找到至少 4 个标志点才算滑行。</td><td>程序找点；<span class="st wn">靠看图</span> 名字和出发机位是我看图加的，这次不用。</td></tr>
+      <tr><td class="k">④ 出发时刻</td><td>相对值：由每段滑行最早的几个标志点反推。绝对值：起点镜头从“等着”变成“跟拍”的那一刻，再减去 1.1 秒的镜头延迟。</td><td><span class="st wn">靠看图</span> 4 位选手的出发是我逐帧读的，其余由程序传递。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="results">
+  <h2><span class="n">3</span>结果</h2>
+
+  <h3>先看训练视频 SG（知道答案，可以打分）</h3>
+  <p>全自动流程在 SG 上和已知结果对比。这一组是流程的“成绩单”，DH 那一组还没有成绩单。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>指标</th><th>全自动流程</th><th>原来的半人工流程</th></tr></thead>
+    <tbody>
+      <tr><td class="k">找到的滑行</td><td class="num">28 / 31</td><td class="num">31 / 31</td></tr>
+      <tr><td class="k">误报的滑行</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td class="k">出发时刻：各段之间的离散</td><td class="num">0.13 秒</td><td class="num">0.06 秒</td></tr>
+      <tr><td class="k">出发时刻：整体偏差</td><td class="num">−0.01 秒</td><td>人工读出</td></tr>
+      <tr><td class="k">标志点</td><td class="num">22 个</td><td class="num">22 个</td></tr>
+      <tr><td class="k">每个标志点的时间噪声</td><td class="num">0.30 秒</td><td class="num">0.27 秒</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">漏掉的是 14、29、31 号。整体偏差接近 0 不算成绩：1.1 秒这个常数就是在这段视频上学的。</p>
+
+  <h3>测试视频 DH（没看答案，只有程序自己的统计）</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>项目</th><th>数值</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="k">候选</td><td class="num">116</td><td>其中 65 个得分明显高，直接算滑行；51 个是弱候选。</td></tr>
+      <tr><td class="k">滑行</td><td class="num">67</td><td>65 个高分 + 2 个通过标志点检验的弱候选。49 个弱候选被淘汰，重播 0 个。</td></tr>
+      <tr><td class="k">程序自己觉得可疑的</td><td class="num">3</td><td>第 28、60 段是弱候选。第 34 段离第 33 段只有 19 秒，很可能是同一段被算了两次。</td></tr>
+      <tr><td class="k">可能漏掉的</td><td class="num">3 处</td><td>有 3 处出发间隔是平时的两倍。</td></tr>
+      <tr><td class="k">标志点</td><td class="num">25</td><td>每段滑行找到 4–18 个，中位数 13 个。</td></tr>
+      <tr><td class="k">时间噪声</td><td class="num">0.29 秒</td><td>单个标志点，程序自估。</td></tr>
+      <tr><td class="k">上半段没有标志点的滑行</td><td class="num">11</td><td>它们的第一个标志点在出发 20 秒之后，很可能是转播没有拍到上半段。</td></tr>
+      <tr><td class="k">出发时刻的误差</td><td class="num">±1 秒</td><td>这是我给的估计，不是量出来的。见下面的说明。</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="chart">
+    <p class="ch">整段转播里程序认出的滑行</p>
+    <p class="cs">一条竖线是一段滑行的出发时刻。出发间隔很规律：约 120 秒 17 次，约 140 秒 9 次，约 85 秒 31 次。中间有一次约 23 分钟的中断。</p>
+    <div class="legend">
+      <span><svg width="14" height="14" aria-hidden="true"><rect x="5.5" y="1" width="3" height="12" rx="1.5" fill="var(--s1)"/></svg>滑行</span>
+      <span><svg width="14" height="14" aria-hidden="true"><rect x="5" y="0" width="4" height="14" rx="2" fill="var(--s2)"/></svg>已发布到盲测页的 10 段</span>
+      <span><svg width="14" height="14" aria-hidden="true"><rect x="5.5" y="1.5" width="3" height="11" rx="1.5" fill="none" stroke="var(--base)" stroke-width="1.5"/></svg>可疑（弱候选或重复）</span>
+    </div>
+    <div class="plot" id="stripPlot"></div>
+  </div>
+
+  <div class="chart">
+    <p class="ch">每个标志点在多少段滑行里找到</p>
+    <p class="cs">横轴是出发后的秒数，共 67 段滑行。前 20 秒的标志点只在一半左右的滑行里出现，很可能是转播没有拍后面出发选手的上半段。</p>
+    <div class="legend">
+      <span><svg width="14" height="14" aria-hidden="true"><rect x="3" y="2" width="8" height="10" rx="2" fill="var(--s1)"/></svg>可靠</span>
+      <span><svg width="14" height="14" aria-hidden="true"><rect x="3" y="2" width="8" height="10" rx="2" fill="var(--base)"/></svg>找到但不确定</span>
+    </div>
+    <div class="plot" id="covPlot"></div>
+  </div>
+
+  <h3>出发时刻为什么最没把握</h3>
+  <ul>
+    <li><b>各段之间的相对值</b>靠标志点，SG 上的离散是 0.13 秒，应该可信。</li>
+    <li><b>绝对值</b>需要知道“推杆”发生在哪一帧。程序看不到推杆，只能找起点镜头从静止变成跟拍的时刻。DH 上有 34 段滑行能用，它们之间的离散是 1.5 秒，SG 是 0.6 秒。</li>
+    <li>再减去的 1.1 秒是 SG 的摄影师的反应时间，DH 的机位和摄影师都不一样。</li>
+    <li>所以页面上的“用时”可能整体偏早或偏晚约 1 秒。<b>两位选手之间的时间差不受影响</b>，因为偏差对所有人相同。</li>
+  </ul>
+
+  <h3>参考滑行：程序认为第 4 段最快</h3>
+  <p>从第一个共同标志点到最后一个共同标志点，第 4 段用了 <span class="num">70.31</span> 秒，是 29 段可比滑行里最短的。第 11 段是 <span class="num">70.55</span> 秒，第 67 段是 <span class="num">70.56</span> 秒。差距比噪声还小，所以“第 4 段最快”这个判断不可靠，前三名之间分不出先后。</p>
+
+  <h3>第一次为什么失败</h3>
+  <p>旧规则逐秒比较画面，并且离得越远容许的时间偏差越大。在 DH 上它分不清一段滑行在哪里结束，原因有两个：</p>
+  <ul>
+    <li>DH 画面上常驻的图形让不相干的画面也比较像；</li>
+    <li>出发间隔很规律，于是“下一位选手”的画面也能整齐对上。</li>
+  </ul>
+  <p>新规则改用成段的时间锁定匹配，并且只比较“和邻居间隔不同”的滑行对。在两段视频上，滑行范围之外的匹配比例都接近 0（不超过 0.07）。代价是 SG 上找回的滑行从 30 段变成 28 段。</p>
+</section>
+
+<section id="check">
+  <h2><span class="n">4</span>你来检验（约 20 分钟）</h2>
+  <p>打开 <a href="https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev/dh/">DH 盲测页</a>。画面上的官方计时是答案，左上角黑底的数字是程序算的。请检验这 5 件事：</p>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>检验什么</th><th>怎么做</th><th>程序的说法</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><b>出发时刻</b></td><td>播放任意一段，比较左上角“用时”和画面上的官方计时。</td><td>每段的差应该差不多，整体可能偏 ±1 秒。</td></tr>
+      <tr><td class="num">2</td><td><b>同一位置</b></td><td>点“联动 · 同一位置”，拖动左边的时间轴。</td><td>右边应该显示赛道上同一个地方。</td></tr>
+      <tr><td class="num">3</td><td><b>时间差</b></td><td>联动时，两边官方计时相减，和左上角“比第 4 段 ≈”比较。</td><td>单个位置的误差约 ±0.3 秒。</td></tr>
+      <tr><td class="num">4</td><td><b>滑行数量</b></td><td>对照出发名单。</td><td>67 段，其中第 28、34、60 段可疑，可能漏了 3 段。</td></tr>
+      <tr><td class="num">5</td><td><b>谁最快</b></td><td>看第 4 段是哪位选手。</td><td>第 4、11、67 段最快，三者分不出先后。</td></tr>
+    </tbody>
+  </table></div>
+  <p>看完把结果告诉我，例如“出发整体晚 0.8 秒，联动基本对，第 34 段确实重复”。</p>
+  <div class="note plain">
+    <span class="lbl">另一个办法</span>
+    <p>你同意的话，我可以用文字识别读出画面计时，自动给全部 67 段打分，大约 30 分钟。那一步才算“看答案”，会在报告里单独标明，不会用来回头调参数。</p>
+  </div>
+</section>
+
+<section id="vlm">
+  <h2><span class="n">5</span>用没用 AI 看图，要不要逐帧</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>哪里</th><th>靠看图的步骤</th></tr></thead>
+    <tbody>
+      <tr><td class="k">这次 DH 盲测</td><td><span class="st ok">0 处</span> 没有用 AI 看图，没有人看图，没有文字识别。</td></tr>
+      <tr><td class="k">之前的 SG 页面</td><td><span class="st wn">5 处</span> 参考滑行的选择；3、6、11、28 号的出发时刻；31 位选手的出发机位分类；22 个标志点的名字；检查结果时看的截图。另外 4 位选手的姓名和成绩来自新闻。</td></tr>
+    </tbody>
+  </table></div>
+  <h3>我的判断：不需要逐帧</h3>
+  <p>认滑行、找标志点、算时间差，这三件事不看图已经能做。剩下的弱点只有“绝对出发时刻”，它每个视频校准一次就够了。按代价从小到大有三个办法：</p>
+  <div class="tbl"><table>
+    <thead><tr><th>办法</th><th>代价</th><th>页面上怎么标</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr><td><b>A. 人工点一次</b>：在一段滑行里点出推杆那一帧，程序传给全场。</td><td>每个视频 1 分钟</td><td>人工</td><td><span class="st ok">推荐</span> 评委的新视频也能用。</td></tr>
+      <tr><td><b>B. 读画面计时</b>：用文字识别，是确定性程序，不是 AI 看图。</td><td>只对有计时图形的视频有效</td><td>测量</td><td><span class="st part">可选</span> 等于把答案当输入，用了就不能再叫盲测。</td></tr>
+      <tr><td><b>C. AI 逐帧看</b>出发前后 2 秒。</td><td>慢，不能完全复现</td><td>AI 看图</td><td><span class="st no">先不做</span> A 和 B 都不行时再考虑。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="next">
+  <h2><span class="n">6</span>今天的安排（提交截止是今天）</h2>
+  <p>具体几点截止以主办方的提交页面为准，建议不要拖到最后一小时。下面按“先保证能交，再加分”排。时间是我的估计。</p>
+  <ol class="steps">
+    <li><span class="w you">你 20 分钟</span><b class="h">检验 DH 盲测页</b><span class="t">第 1 步</span><p>按第 4 部分的 5 项看一遍，把结果告诉我。或者回复“用文字识别打分”。</p></li>
+    <li><span class="w">我 1 小时</span><b class="h">英文方法说明和 README</b><span class="t">必须交</span><p>主办方要求写明：用了哪些视频，两种比赛是否都能用，是否用了 SG 表格，速度和时间差怎么估计，假设，局限，复现步骤，不确定性。盲测的过程和失败记录直接写进去。</p></li>
+    <li><span class="w">我 1 小时</span><b class="h">英文界面</b><span class="t">必须有</span><p>评委看英文。给两个页面加中英文切换，主页放一段英文说明和“从这里开始看”的路径。</p></li>
+    <li><span class="w you">你 10 分钟</span><b class="h">仓库公开，提交</b><span class="t">必须做</span><p>把 GitHub 仓库改成公开，或者邀请评委。填提交表单：网址、仓库、说明。我建议这一步在下午就做，后面有改进再更新。</p></li>
+    <li><span class="w">我 1.5 小时</span><b class="h">教练对比视图</b><span class="t">加分</span><p>视频下方加时间差曲线和红绿路段，再加一段总结：哪几段赢，哪几段输。SG 和 DH 共用。这是主办方清单里我们还缺的部分。</p></li>
+    <li><span class="w">我 30 分钟</span><b class="h">速度</b><span class="t">加分</span><p>只做“比参考快或慢百分之几”，标明是估计。DH 的真实时速要读画面上的测速，属于办法 B，由你决定。</p></li>
+  </ol>
+  <div class="note">
+    <span class="lbl">需要你定的三件事</span>
+    <ol>
+      <li><b>允许我用文字识别读 DH 的画面计时吗？</b>允许的话可以自动打分，也能给 DH 加真实的计时和时速。我建议允许，但只在提交盲测结果之后做，并且在页面上标成“测量”。</li>
+      <li><b>仓库今天几点公开？</b>公开后，提交记录里的邮箱和演示网址都能被看到。</li>
+      <li><b>如果时间不够，先砍哪个？</b>我建议先砍“速度”，再砍“教练对比视图”，不砍英文说明。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="repro">
+  <h2><span class="n">7</span>复现</h2>
+  <pre>python3 -I analysis/pipeline/auto_pipeline.py index "视频.mp4" 工作目录   # 2 小时 41 分的视频约 11 分钟
+python3 -I analysis/pipeline/auto_pipeline.py runs 工作目录              # 约 10 秒
+python3 -I analysis/pipeline/auto_pipeline.py landmarks 工作目录         # 约 4 分钟
+python3 -I analysis/pipeline/export_web.py 工作目录 "视频.mp4" app/dh --prefix dh --publish 10</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>文件</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>analysis/pipeline/BLIND_TEST.md</code></td><td>英文的测试协议、坦白事项和两次运行的记录</td></tr>
+      <tr><td><code>analysis/pipeline/auto_pipeline.py</code></td><td>全自动流程和全部阈值</td></tr>
+      <tr><td><code>analysis/data/auto/dh_*.json</code></td><td>DH 的输出：滑行名单、标志点、处理时间；第一次失败的输出也在</td></tr>
+      <tr><td><code>analysis/data/auto/sg_training_check.json</code></td><td>SG 上的成绩单</td></tr>
+      <tr><td><code>app/dh/data/</code></td><td>盲测页用的数据，10 段视频的选取规则在 <code>publish.json</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</main>
+
+<footer class="wrap">由 Claude Code 生成 · 2026-11-30 · DH 一节的所有数字都是程序的输出，没有和官方计时核对过。</footer>
+
+<script>
+(() => {
+"use strict";
+const D = {"dh":{"duration_s":9672.16,"index_s":639,"runs_s":9,"landmarks_s":257,"candidates":116,"confirmed":65,"weak":51,"weak_accepted":2,"replays":0,"runs":67,"reference_len_s":75,"pass1":{"n_candidates":110,"n_confident":64,"threshold":0.594,"gap":0.096},"landmarks":25,"noise":0.29,"coverage":[7,65],"origin":{"lead_to_first_landmark_s":2.82,"n_runs":34,"spread_s":1.53,"found":true},"lm":[["L01",2.82,34,1,null],["L02",10.43,15,26,0.23],["L03",11.11,7,12,null],["L04",12.72,15,4,null],["L05",15.1,24,17,0.22],["L06",19.1,32,11,0.24],["L07",22.85,58,1,0.32],["L08",25.66,54,3,0.25],["L09",25.98,39,5,0.28],["L10",31.93,32,24,0.37],["L11",36.46,29,8,0.34],["L12",39.84,38,1,0.23],["L13",42.71,22,12,0.62],["L14",45.11,23,5,0.49],["L15",50.23,55,4,0.3],["L16",55.28,65,0,0.27],["L17",58.85,19,12,0.43],["L18",60.44,30,5,0.64],["L19",64.52,57,5,0.29],["L20",67.98,50,12,0.2],["L21",71.75,46,7,0.29],["L22",75.01,59,1,0.15],["L23",82.78,14,13,null],["L24",84.86,12,0,null],["L25",92.99,18,3,null]],"run_list":[{"n":1,"start":554.5,"lm":11,"weak":false,"first":2.82,"pub":false},{"n":2,"start":676.7,"lm":13,"weak":false,"first":2.82,"pub":false},{"n":3,"start":795.5,"lm":12,"weak":false,"first":2.82,"pub":false},{"n":4,"start":915.5,"lm":10,"weak":false,"first":2.82,"pub":true},{"n":5,"start":1036.1,"lm":13,"weak":false,"first":2.82,"pub":false},{"n":6,"start":1154.1,"lm":12,"weak":false,"first":2.82,"pub":false},{"n":7,"start":1296.7,"lm":14,"weak":false,"first":2.82,"pub":false},{"n":8,"start":1437.5,"lm":10,"weak":false,"first":2.82,"pub":true},{"n":9,"start":1575.1,"lm":12,"weak":false,"first":2.82,"pub":false},{"n":10,"start":1717.3,"lm":11,"weak":false,"first":2.82,"pub":false},{"n":11,"start":1855.3,"lm":14,"weak":false,"first":2.82,"pub":false},{"n":12,"start":1999.3,"lm":12,"weak":false,"first":2.82,"pub":false},{"n":13,"start":2135.1,"lm":16,"weak":false,"first":2.82,"pub":false},{"n":14,"start":2274.8,"lm":17,"weak":false,"first":2.82,"pub":false},{"n":15,"start":2415.5,"lm":15,"weak":false,"first":2.82,"pub":false},{"n":16,"start":2640.7,"lm":12,"weak":false,"first":2.82,"pub":true},{"n":17,"start":2759.5,"lm":15,"weak":false,"first":2.82,"pub":false},{"n":18,"start":2878.3,"lm":13,"weak":false,"first":2.82,"pub":false},{"n":19,"start":3001.0,"lm":12,"weak":false,"first":2.82,"pub":false},{"n":20,"start":3122.1,"lm":14,"weak":false,"first":2.82,"pub":false},{"n":21,"start":3240.7,"lm":12,"weak":false,"first":2.82,"pub":false},{"n":22,"start":3360.8,"lm":10,"weak":false,"first":2.82,"pub":false},{"n":23,"start":3586.3,"lm":11,"weak":false,"first":2.82,"pub":true},{"n":24,"start":3705.9,"lm":13,"weak":false,"first":2.82,"pub":false},{"n":25,"start":3824.1,"lm":12,"weak":false,"first":2.82,"pub":false},{"n":26,"start":3945.2,"lm":14,"weak":false,"first":2.82,"pub":false},{"n":27,"start":4063.8,"lm":16,"weak":false,"first":2.82,"pub":false},{"n":28,"start":4117.6,"lm":5,"weak":true,"first":2.82,"pub":false},{"n":29,"start":4184.9,"lm":13,"weak":false,"first":2.82,"pub":false},{"n":30,"start":4306.2,"lm":13,"weak":false,"first":15.1,"pub":true},{"n":31,"start":4424.1,"lm":15,"weak":false,"first":2.82,"pub":false},{"n":32,"start":4648.6,"lm":12,"weak":false,"first":2.82,"pub":false},{"n":33,"start":4734.9,"lm":12,"weak":false,"first":22.85,"pub":false},{"n":34,"start":4754.3,"lm":4,"weak":false,"first":2.82,"pub":false},{"n":35,"start":4819.9,"lm":12,"weak":false,"first":11.11,"pub":false},{"n":36,"start":4904.8,"lm":15,"weak":false,"first":12.72,"pub":false},{"n":37,"start":4991.0,"lm":14,"weak":false,"first":10.43,"pub":false},{"n":38,"start":5073.9,"lm":13,"weak":false,"first":22.85,"pub":true},{"n":39,"start":5163.5,"lm":18,"weak":false,"first":10.43,"pub":false},{"n":40,"start":5246.3,"lm":13,"weak":false,"first":12.72,"pub":false},{"n":41,"start":5331.4,"lm":14,"weak":false,"first":25.66,"pub":false},{"n":42,"start":5413.8,"lm":13,"weak":false,"first":12.72,"pub":false},{"n":43,"start":5498.3,"lm":14,"weak":false,"first":12.72,"pub":false},{"n":44,"start":5584.5,"lm":12,"weak":false,"first":12.72,"pub":false},{"n":45,"start":5668.8,"lm":12,"weak":false,"first":22.85,"pub":true},{"n":46,"start":5755.7,"lm":12,"weak":false,"first":19.1,"pub":false},{"n":47,"start":5842.2,"lm":13,"weak":false,"first":12.72,"pub":false},{"n":48,"start":5925.9,"lm":14,"weak":false,"first":12.72,"pub":false},{"n":49,"start":6012.5,"lm":11,"weak":false,"first":22.85,"pub":false},{"n":50,"start":6094.6,"lm":13,"weak":false,"first":22.85,"pub":false},{"n":51,"start":6181.6,"lm":9,"weak":false,"first":22.85,"pub":false},{"n":52,"start":6267.2,"lm":12,"weak":false,"first":12.72,"pub":true},{"n":53,"start":6352.2,"lm":15,"weak":false,"first":11.11,"pub":false},{"n":54,"start":6434.9,"lm":13,"weak":false,"first":12.72,"pub":false},{"n":55,"start":6519.9,"lm":11,"weak":false,"first":22.85,"pub":false},{"n":56,"start":6607.2,"lm":14,"weak":false,"first":11.11,"pub":false},{"n":57,"start":6689.9,"lm":16,"weak":false,"first":11.11,"pub":false},{"n":58,"start":6776.2,"lm":8,"weak":false,"first":22.85,"pub":false},{"n":59,"start":6861.1,"lm":13,"weak":false,"first":22.85,"pub":false},{"n":60,"start":6946.7,"lm":6,"weak":true,"first":11.11,"pub":true},{"n":61,"start":8314.0,"lm":17,"weak":false,"first":2.82,"pub":false},{"n":62,"start":8395.6,"lm":15,"weak":false,"first":12.72,"pub":false},{"n":63,"start":8481.5,"lm":13,"weak":false,"first":25.66,"pub":false},{"n":64,"start":8566.6,"lm":13,"weak":false,"first":12.72,"pub":false},{"n":65,"start":8650.8,"lm":15,"weak":false,"first":11.11,"pub":false},{"n":66,"start":8734.3,"lm":12,"weak":false,"first":12.72,"pub":false},{"n":67,"start":9200.5,"lm":12,"weak":false,"first":2.82,"pub":true}],"published":[4,8,16,23,30,38,45,52,60,67],"reference":4,"ref_rule":{"fastest_between":["L01","L22"],"runs_compared":29,"durations_s":{"4":70.31,"11":70.55,"67":70.56,"8":70.9,"15":71.47,"7":71.5,"10":71.55,"14":71.58}},"late_first":11,"odd_gaps":[{"after":27,"gap":54},{"after":28,"gap":67},{"after":33,"gap":19},{"after":34,"gap":66}],"gap_groups":{"about 120 s":17,"about 140 s":9,"about 85 s":31,"double":3,"pause":2},"profile":{"tau":[-240,-235,-230,-225,-220,-215,-210,-205,-200,-195,-190,-185,-180,-175,-170,-165,-160,-155,-150,-145,-140,-135,-130,-125,-120,-115,-110,-105,-100,-95,-90,-85,-80,-75,-70,-65,-60,-55,-50,-45,-40,-35,-30,-25,-20,-15,-10,-5,0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195,200,205,210,215,220,225,230,235,240],"share":[0.04,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.448,0.515,0.483,0.394,0.33,0.373,0.433,0.773,0.947,0.955,0.712,0.333,0.061,0.0,0.0,0.0,0.0,0.03,0.03,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.03,0.076,0.091,0.071,0.091],"reach":[-40,35]},"attempt1":{"reach":[-180,300],"len_s":481}},"sg":{"reference_starts_s_from_true_push_off":-1.03,"reference_length_s":80.0,"true_runs":31,"recovered":28,"missing_bibs":[14,29,31],"false_runs":0,"replays_dropped":1,"candidates":72,"start_error_all":{"n":28,"median_s":-0.01,"spread_s":0.13,"min_s":-0.93,"max_s":0.58},"start_error_well_known":{"n":21,"median_s":-0.01,"spread_s":0.11},"landmarks":22,"coverage":[5,25],"noise_all_s":0.3,"manual_pipeline":{"landmarks":22,"noise_all_s":0.27},"origin":{"lead_to_first_landmark_s":1.81,"n_runs":25,"spread_s":0.64,"found":true},"profile":{"tau":[-240,-235,-230,-225,-220,-215,-210,-205,-200,-195,-190,-185,-180,-175,-170,-165,-160,-155,-150,-145,-140,-135,-130,-125,-120,-115,-110,-105,-100,-95,-90,-85,-80,-75,-70,-65,-60,-55,-50,-45,-40,-35,-30,-25,-20,-15,-10,-5,0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195,200,205,210,215,220,225,230,235,240],"share":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.071,0.036,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.211,0.425,0.566,0.393,0.18,0.121,0.071,0.275,0.5,0.714,1.0,1.0,1.0,0.643,0.071,0.0,0.0,0.0,0.0,0.0,0.0,0.025,0.0,0.071,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.061,0.025,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"reach":[-45,35]},"pass1":{"n_candidates":77,"n_confident":26,"threshold":0.657,"gap":0.196}}};
+const NS = "http://www.w3.org/2000/svg";
+const S = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const T = (parent, x, y, text, cls, anchor) => { const t = S("text", {x, y, class: cls, "text-anchor": anchor || "start"}, parent); t.textContent = text; return t; };
+const hms = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = Math.floor(s % 60); return h + ":" + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0"); };
+function tipFor(box) {
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+  return {show(x, y, html) { tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth, W = box.clientWidth; tip.style.left = Math.max(0, Math.min(W - w, x + 12)) + "px"; tip.style.top = y + "px"; },
+          hide() { tip.hidden = true; }};
+}
+const dh = D.dh, suspect = new Set(dh.run_list.filter(r => r.weak).map(r => r.n)); dh.odd_gaps.forEach(g => { if (g.gap < 30) suspect.add(g.after + 1); });
+
+function drawStrip() {
+  const box = document.getElementById("stripPlot"); box.textContent = "";
+  const W = Math.max(320, box.clientWidth), H = 112, L = 8, Rm = 8, y0 = 74, x = s => L + s / dh.duration_s * (W - L - Rm);
+  const svg = S("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "整段转播里 67 段滑行的出发时刻"}, box);
+  const st = dh.run_list.map(r => r.start);
+  for (let i = 0; i + 1 < st.length; i++) if (st[i + 1] - st[i] > 400) {
+    const a = x(st[i] + 110), b = x(st[i + 1] - 20);
+    S("rect", {x: a, y: 18, width: b - a, height: y0 - 18, fill: "var(--band)"}, svg);
+    T(svg, (a + b) / 2, 34, st[i + 1] - st[i] > 1000 ? "中断" : "", "tick", "middle");
+  }
+  S("line", {x1: L, x2: W - Rm, y1: y0, y2: y0, class: "axis"}, svg);
+  for (let m = 0; m <= dh.duration_s / 60; m += 20) { S("line", {x1: x(m * 60), x2: x(m * 60), y1: y0, y2: y0 + 5, class: "axis"}, svg); T(svg, x(m * 60), y0 + 20, Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"), "tick", m === 0 ? "start" : "middle"); }
+  T(svg, W - Rm, y0 + 36, "视频时间（时:分）", "tick", "end");
+  const tip = tipFor(box);
+  dh.run_list.forEach(r => {
+    const xx = x(r.start), sus = suspect.has(r.n), h = r.pub ? 46 : 32, w = r.pub ? 4 : 3;
+    S("rect", {x: xx - w / 2, y: y0 - h, width: w, height: h, rx: w / 2, fill: sus ? "var(--surface)" : r.pub ? "var(--s2)" : "var(--s1)", stroke: sus ? (r.pub ? "var(--s2)" : "var(--base)") : "none", "stroke-width": sus ? 1.5 : 0}, svg);
+    const hit = S("rect", {x: xx - 5, y: 14, width: 10, height: y0 - 12, fill: "transparent"}, svg);
+    hit.addEventListener("pointerenter", () => tip.show(xx, 0, `<b>第 ${r.n} 段</b> · 出发 ${hms(r.start)}<br>标志点 ${r.lm} / ${dh.landmarks}` + (r.pub ? "<br>已发布到盲测页" : "") + (sus ? "<br>可疑：" + (r.weak ? "弱候选" : "离上一段太近") : "") + (r.first > 20 ? "<br>上半段没有标志点" : "")));
+    hit.addEventListener("pointerleave", tip.hide);
+  });
+}
+
+function drawCov() {
+  const box = document.getElementById("covPlot"); box.textContent = "";
+  const W = Math.max(320, box.clientWidth), H = 210, L = 34, Rm = 10, top = 12, y0 = 164, N = dh.runs, tmax = 100;
+  const x = t => L + t / tmax * (W - L - Rm), y = v => y0 - v / N * (y0 - top);
+  const svg = S("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "25 个标志点各在多少段滑行里找到"}, box);
+  [0, 20, 40, 60].forEach(v => { S("line", {x1: L, x2: W - Rm, y1: y(v), y2: y(v), class: v ? "grid" : "axis"}, svg); T(svg, L - 6, y(v) + 4, String(v), "tick", "end"); });
+  for (let t = 0; t <= tmax; t += 10) { S("line", {x1: x(t), x2: x(t), y1: y0, y2: y0 + 5, class: "axis"}, svg); T(svg, x(t), y0 + 20, t + " 秒", "tick", "middle"); }
+  T(svg, L, top - 2, "滑行数", "tick", "start");
+  const tip = tipFor(box), bw = Math.max(4, Math.min(9, (W - L - Rm) / 110));
+  dh.lm.forEach(([id, t, ok, maybe, noise]) => {
+    const xx = x(t) - bw / 2, hOk = y0 - y(ok), hMb = y0 - y(maybe);
+    if (hMb > 3) S("rect", {x: xx, y: y(ok) - 2 - hMb, width: bw, height: hMb, rx: 2, fill: "var(--base)"}, svg);
+    S("path", {d: `M${xx},${y0} v${-(hOk - 3)} q0,-3 3,-3 h${bw - 6} q3,0 3,3 v${hOk - 3} z`, fill: "var(--s1)"}, svg);
+    const hit = S("rect", {x: xx - 3, y: top, width: bw + 6, height: y0 - top, fill: "transparent"}, svg);
+    hit.addEventListener("pointerenter", () => tip.show(x(t), 0, `<b>${id}</b> · 出发后 ${t.toFixed(1)} 秒<br>可靠 ${ok} 段，不确定 ${maybe} 段` + (noise != null ? `<br>时间噪声约 ±${noise} 秒` : "")));
+    hit.addEventListener("pointerleave", tip.hide);
+  });
+}
+
+let lastW = 0;
+const redraw = () => { const w = document.getElementById("stripPlot").clientWidth; if (w === lastW) return; lastW = w; drawStrip(); drawCov(); };
+if ("ResizeObserver" in window) new ResizeObserver(redraw).observe(document.getElementById("stripPlot")); else window.addEventListener("resize", redraw);
+redraw();
+const links = [...document.querySelectorAll("nav.toc a")];
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), {rootMargin: "-40% 0px -55% 0px"});
+  document.querySelectorAll("main section[id]").forEach(s => io.observe(s));
+}
+})();
+</script>

@@ -15,18 +15,19 @@ mode.add_argument('--local', action='store_true', help='Seed Wrangler local R2 (
 mode.add_argument('--remote', action='store_true', help='Upload to your authenticated Cloudflare account')
 parser.add_argument('--bucket', default='alpine-telemetry-demo-media')
 parser.add_argument('--jobs', type=int, default=1, help='Parallel uploads with --remote (default 1)')
+parser.add_argument('--prefix', default='', help='Only objects whose key starts with this (e.g. "dh/" for the second data set)')
 args = parser.parse_args()
 if not re.fullmatch(r'[a-z0-9][a-z0-9-]{1,61}[a-z0-9]', args.bucket):
     parser.error('Invalid R2 bucket name')
 manifest = json.loads((HERE / '.generated/manifest.json').read_text())
 if not manifest['complete']:
     parser.error('Run prepare.py --thumbnails first')
-objects = manifest['objects']
+objects = [obj for obj in manifest['objects'] if obj['key'].startswith(args.prefix)]
 for obj in objects:
     path = ROOT / obj['file']
     if not path.is_file() or path.stat().st_size != obj['size']:
         parser.error('Missing or changed media; rebuild: ' + obj['file'])
-print(f"{len(objects)} objects / {manifest['media_bytes']:,} bytes → {args.bucket}")
+print(f"{len(objects)} objects / {sum(obj['size'] for obj in objects):,} bytes → {args.bucket}")
 if not (args.local or args.remote):
     print('Plan only. Use --local to seed a local preview, or --remote to upload to your account.')
 else:

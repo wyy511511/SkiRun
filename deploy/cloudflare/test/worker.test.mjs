@@ -26,6 +26,9 @@ function setup({missing = false, noBody = false} = {}) {
     '/data/initial-annotations.json': JSON.stringify({starts: {'6': {status: 'ok'}}}),
     '/data/initial-moments.json': JSON.stringify({moments: [{id: 'M1'}]}),
     '/data/runs.js': 'window.SG = {"runs":[{"bib":6,"clip_start":100,"clip_dur":30,"clip":"clips/sg_bib06.mp4"}]};',
+    '/dh/data/initial-annotations.json': JSON.stringify({starts: {}}),
+    '/dh/data/initial-moments.json': JSON.stringify({moments: []}),
+    '/dh/data/runs.js': 'window.SG = {"runs":[{"bib":3,"clip_start":200,"clip_dur":40,"clip":"clips/dh_run03.mp4"}]};',
   };
   const ASSETS = {async fetch(req) {
     const path = new URL(req.url).pathname;
@@ -145,4 +148,20 @@ test('storage exceptions are converted into an honest unavailable response', asy
   const {env} = setup(); env.MEDIA.head = async () => { throw new Error('private provider details'); };
   const res = await worker.fetch(request(), env);
   assert.equal(res.status, 503); assert.doesNotMatch(await res.text(), /private provider/);
+});
+test('a second data set under /dh/ reads its own manifest and its own R2 keys', async () => {
+  const {env, calls} = setup();
+  const clip = await worker.fetch(request('/dh/clips/dh_run03.mp4', {Range: 'bytes=2-5'}), env);
+  assert.equal(clip.status, 206); assert.equal(await clip.text(), '2345'); assert.equal(calls[0][1], 'dh/clips/dh_run03.mp4');
+  const frame = await worker.fetch(request('/dh/api/frame?bib=3&t=201&w=240'), env);
+  assert.equal(frame.status, 200); assert.equal(calls.at(-1)[1], 'dh/thumbs/b03_59_240.jpg');
+  assert.deepEqual(await (await worker.fetch(request('/dh/api/annotations'), env)).json(), {starts: {}});
+  assert.deepEqual(await (await worker.fetch(request('/dh/api/moments'), env)).json(), {moments: []});
+  assert.equal((await worker.fetch(request('/dh/api/annotations', {}, 'POST'), env)).status, 405);
+});
+test('data sets do not leak into each other, and unknown prefixes are refused', async () => {
+  const {env, calls} = setup();
+  for (const path of ['/dh/clips/sg_bib06.mp4', '/clips/dh_run03.mp4', '/dh/api/frame?bib=6&t=101&w=240', '/xx/clips/sg_bib06.mp4', '/dh/serve.py'])
+    assert.equal((await worker.fetch(request(path), env)).status, 404, path);
+  assert.equal(calls.length, 0);
 });

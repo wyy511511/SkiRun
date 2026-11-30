@@ -36,6 +36,28 @@
 
 **Rule 2 (this commit), then attempt 2.** The extent is now measured with the same time-locked 30 s match as pass 1, on a 5 s grid, and only between pairs of runs whose distance to the neighbouring run differs by more than 15 s (so a regular interval cannot line up the neighbour's run). The share of matching pairs is 0.00 outside the run on both videos. This is a change of method after seeing a failure on the test video, so the Downhill video is no longer an untouched test for this one step. It is still blind to the answers: the on-screen clock, splits and results were not read at any point.
 
+**Attempt 2: completed.** Two crashes or output errors were fixed on the way, neither of which changes a threshold or the run list: run number 99 collided with a number reserved by `sg_landmarks.py` when there are more than 98 candidates, and a trailing comment had swallowed two output fields of `runs.json`.
+
+Output of attempt 2 (`analysis/data/auto/dh_runs.json`, `dh_landmarks.json`, `dh_manifest.json`). These are the pipeline's own statistics; none of them has been compared with the on-screen clock or with results.
+
+| Item | Value |
+|---|---|
+| Video | 2 h 41 min; processed in about 15 min on 8 cores (index 639 s, runs 9 s, landmarks 257 s) |
+| Candidates | 116: 65 clear runs from pass 1, 51 weak |
+| Runs listed | 67 = 65 + 2 weak candidates with at least 4 landmarks; 49 weak rejected; 0 replays |
+| Doubtful by the pipeline's own numbers | 3: display numbers 28 and 60 (weak), 34 (starts 19 s after 33, probably the same run twice) |
+| Possibly missed | 3 places where the start interval is twice the usual one |
+| Start intervals | about 120 s (17 times), 140 s (9), 85 s (31), one pause of about 23 min |
+| Landmarks | 25; 4-18 per run, median 13; each found in 7-65 of 67 runs |
+| Timing noise per landmark hit | 0.29 s (self-estimate) |
+| Runs without a landmark in the first 20 s | 11 |
+| Start camera begins to move | 1.72 s before the first landmark (34 runs, spread 1.5 s; Super-G 0.6 s); push-off = that minus 1.1 s |
+| Reference run for the web page | display number 4: fastest between the first and last widely shared landmark (70.31 s; runs 11 and 67 within 0.25 s, less than the noise) |
+
+Known flaw seen in the output: a pass-2 candidate counts as confirmed when it lies within 20 s of a pass-1 run, so two candidates near the same pass-1 run are both confirmed. That is how run 34 got in. Not fixed, because fixing it now would be tuning on the test video.
+
+Web page: ten runs (display numbers 4, 8, 16, 23, 30, 38, 45, 52, 60, 67: the reference plus runs spread evenly over the broadcast) are published at `/dh/` of the demo site. The broadcast clock is visible in that footage, so a viewer can check the overlay against it.
+
 ## Training-video check (Super-G, answers known)
 
 `python3 -I analysis/pipeline/check_against_sg.py analysis/cache/sg_auto` -> `analysis/data/auto/sg_training_check.json`

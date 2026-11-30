@@ -98,6 +98,10 @@ Workers AI 提供模型目录与特定模型的微调能力，不等于任意 Py
 
 停止演示时可在 Cloudflare 停用该 Worker；媒体可以保留给下次发布。清理 bucket 是单独删除操作，本文不默认执行。后续换素材应采用版本化 key，避免浏览器缓存与标注时间映射不一致。
 
+## 第二套数据：`/dh/`（2026-11-30）
+
+`app/dh/data/publish.json` 存在时，`prepare.py` 会把滑降盲测的数据打包到 `/dh/`：页面和数据在静态资源的 `dh/` 目录，视频和缩略图在 R2 的 `dh/` 前缀下，Worker 按路径前缀读取对应的清单。只上传这一套用 `python3 upload.py --remote --jobs 6 --prefix dh/`。
+
 ## 验证状态
 
 2026-11-23 已部署到 Cloudflare：<https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev>。发布了 bib 6、10、9、28、19 共 5 位选手（5 个视频、132 张缩略图，203.5 MB）。

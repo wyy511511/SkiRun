@@ -53,8 +53,18 @@ What is saved where:
 A read-only build of the annotation player runs on Cloudflare. Workers Static Assets serve the page, a small Worker serves the read-only API, and R2 holds the clips and the precomputed thumbnails.
 
 - Live demo: <https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev> (5 racers: bibs 6, 10, 9, 28, 19).
+- Blind test on the Downhill video: <https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev/dh/> (10 runs, fully automatic).
 - It plays, steps frame by frame and links the two players. Saving annotations and adding moments are switched off there, because they need the local Python server and ffmpeg.
 - Build, test and deploy steps are in [`deploy/cloudflare/README.md`](deploy/cloudflare/README.md). The deployment record is in `deploy/cloudflare/validation.md`.
+
+## Automatic pipeline and blind test (`analysis/pipeline/`)
+
+`analysis/pipeline/auto_pipeline.py` takes a broadcast video and nothing else. It finds the runs, drops replays, finds landmarks and estimates starts, with no OCR and no person or vision-language model looking at frames.
+
+- Thresholds were set on the Super-G video. Check there: 28 of 31 runs found, no false run, start spread 0.13 s, timing noise 0.30 s per landmark.
+- It was then run on the Downhill video without looking at the on-screen clock: 67 runs listed, 25 landmarks, self-estimated noise 0.29 s. The first attempt failed at one step; both attempts are documented in [`analysis/pipeline/BLIND_TEST.md`](analysis/pipeline/BLIND_TEST.md).
+- Ten of those Downhill runs are on the demo site under `/dh/`. Nothing there has been scored against the official times yet.
+- Report for the project owner (Chinese): `blind_test_zh.html`.
 
 ## Running the prototypes
 

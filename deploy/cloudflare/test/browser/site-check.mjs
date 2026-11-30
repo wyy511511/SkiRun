@@ -1,9 +1,11 @@
 // End-to-end check of the read-only demo in a real (headless) Chrome.
-// usage: node site-check.mjs <base-url> <out-dir> [debug-port]   (needs Chrome started with --remote-debugging-port)
+// usage: node site-check.mjs <base-url> <out-dir> [debug-port] [--no-shots]   (needs Chrome started with --remote-debugging-port)
+// <base-url> may point at a data set under a path, e.g. https://host/dh . --no-shots keeps the check from saving
+// pictures of the page (used for the blind test, where nobody is supposed to look at the footage).
 import {connect} from './cdp.mjs';
 import fs from 'node:fs';
 
-const base = process.argv[2].replace(/\/$/, ''), out = process.argv[3], port = Number(process.argv[4] || 9333);
+const base = process.argv[2].replace(/\/$/, ''), out = process.argv[3], port = Number(process.argv[4] || 9333), noShots = process.argv.includes('--no-shots');
 fs.mkdirSync(out, {recursive: true});
 const J = v => JSON.stringify(v);
 const results = [];
@@ -52,10 +54,10 @@ const info = await p.evalJS(`({banner: document.body.firstElementChild.textConte
   save: document.querySelector('#saveState').textContent, A: __sg.players.A.run.bib, B: __sg.players.B.run.bib,
   durA: __sg.players.A.v.duration, durB: __sg.players.B.v.duration, marks: __sg.marks().length, ruler: document.querySelectorAll('#thumbs button').length})`);
 console.log('page: ' + J(info));
-check(info.banner.includes('只读演示'), 'read-only banner is shown');
+check(/只读演示|盲测/.test(info.banner), 'read-only banner is shown');
 check(info.save.includes('只读演示'), 'status line says the published annotations were loaded', info.save);
 check(info.rows >= bibs.length, 'timeline has one row per racer', info.rows + ' rows');
-await p.shot(out + '/01_home.png');
+if (!noShots) await p.shot(out + '/01_home.png');
 
 const seek = (k, Tv) => p.evalJS(`new Promise(res => { const P = __sg.players.${k}, v = P.v, t0 = performance.now();
   const done = () => res({T: P.T(), ms: Math.round(performance.now() - t0), rs: v.readyState});
@@ -95,7 +97,7 @@ for (const mode of ['pos', 'time']) {
   check(worst <= 2.1 / fps, `linked players (${mode === 'pos' ? 'same course position' : 'same elapsed time'}): B follows A`, detail.join('; ') + `; worst error ${(worst * 1000).toFixed(0)} ms`);
 }
 await p.evalJS(`document.querySelector('#linkSeg button[data-m="off"]').click()`);
-await p.shot(out + '/02_linked.png');
+if (!noShots) await p.shot(out + '/02_linked.png');
 
 /* every racer loads in player A */
 for (const bib of bibs) {
@@ -104,7 +106,7 @@ for (const bib of bibs) {
     return {rs: P.v.readyState, err: P.v.error && P.v.error.code, off: +(P.T() - __sg.startOf(run)).toFixed(3), ms: Math.round(performance.now() - t0), src: P.v.currentSrc.split('/').pop()}; })()`);
   check(r.rs >= 2 && !r.err && Math.abs(r.off - 20) < 0.05, `racer ${bib} loads and seeks in player A`, J(r));
 }
-await p.shot(out + '/03_last_racer.png');
+if (!noShots) await p.shot(out + '/03_last_racer.png');
 
 /* every ruler item: open the detail panel and make sure all pictures arrive */
 const n = await p.evalJS(`document.querySelectorAll('#thumbs button').length`);
@@ -115,15 +117,15 @@ for (let i = 0; i < n; i++) {
     const t0 = performance.now(); while (performance.now() - t0 < 15000 && imgs.some(im => !im.complete)) await new Promise(r => setTimeout(r, 100));
     return {label, cards: document.querySelectorAll('#detail .card').length, bad: imgs.filter(im => !(im.complete && im.naturalWidth > 0)).map(im => im.src.split('/').pop())}; })()`);
   if (r.bad.length) badImgs.push(r.label + ': ' + r.bad.join(' '));
-  if (i === 2) await p.shot(out + '/04_detail.png');
+  if (i === 2) if (!noShots) await p.shot(out + '/04_detail.png');
 }
 check(badImgs.length === 0, `all pictures load for all ${n} ruler items`, badImgs.slice(0, 6).join(' | '));
 
 /* research memo page */
-await p.nav(base + '/findings.html');
+await p.nav(new URL('/findings.html', base + '/').href);
 const memo = await p.evalJS(`({title: document.title, chars: document.body.innerText.length, path: location.pathname})`);
 check(memo.chars > 2000, 'research memo page opens', J(memo));
-await p.shot(out + '/05_memo.png');
+if (!noShots) await p.shot(out + '/05_memo.png');
 
 /* network + console summary */
 const by = {};

@@ -45,3 +45,12 @@ env XDG_CONFIG_HOME=/private/tmp/alpine-cloudflare-dryrun-config WRANGLER_LOG_PA
   - `smoke.py` 发送自己的 User-Agent，因为默认的 Python 客户端名被 Cloudflare 以 403（error 1010）拒绝。
   - 只读版里被禁用的编辑按钮改为置灰显示。
 - 未验证：Safari、手机浏览器、第二个网络环境。
+
+## 2026-11-30 加入滑降盲测数据
+
+- 构建：SG 5 位选手不变；DH 10 段（显示编号 4、8、16、23、30、38、45、52、60、67），10 个 MP4 和 191 张缩略图，共 669,824,146 bytes。媒体对象合计 338 个。
+- 本地：`node --test` 36/36（新增两项，覆盖 `/dh/` 前缀和两套数据互不串）；`verify-package.mjs` 通过，经 Worker 代码核对 30 个视频分段和 323 张缩略图。这次没有做 `wrangler dev` 本地预览。
+- 远程：`upload.py --remote --jobs 6 --prefix dh/` 上传 201 个对象，用时 84 秒；`wrangler deploy` 发布版本 `8e5f87b7`。
+- 线上检查（无头 Chrome）：SG 页面 31/31；`/dh/` 页面 41/41，包括 10 段视频的加载和跳转、两种联动、全部缩略图，没有失败请求和控制台报错。
+- DH 页面的检查关闭了截图：盲测期间不看 DH 画面。页面文字用 DOM 文本核对过。
+- 未验证：Safari、手机浏览器。

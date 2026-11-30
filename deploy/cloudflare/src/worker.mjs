@@ -9,6 +9,8 @@ const SNAPSHOTS = {
   '/api/moments': ['/data/initial-moments.json', 'moments'],
 };
 const STATIC_PATHS = new Set(['/', '/index.html', '/findings.html', '/robots.txt', '/data/runs.js', '/data/landmarks.js', '/data/start_views.js']);
+// A second data set lives under its own path prefix: /dh/... -> assets /dh/..., R2 keys dh/...
+const DATASETS = new Set(['dh']);
 
 function json(data, status = 200, extra = {}, head = false) {
   return new Response(head ? null : JSON.stringify(data), {status, headers: {
@@ -117,31 +119,34 @@ async function asset(request, env, path) {
   return env.ASSETS.fetch(new Request(url, {method: 'GET'}));
 }
 
-async function loadRuns(request, env) {
-  const response = await asset(request, env, '/data/runs.js');
+async function loadRuns(request, env, base = '') {
+  const response = await asset(request, env, base + '/data/runs.js');
   if (!response?.ok) throw new Error('run manifest unavailable');
   const data = JSON.parse((await response.text()).replace(/^\s*window\.SG\s*=\s*/, '').replace(/;\s*$/, ''));
   if (!Array.isArray(data.runs)) throw new Error('run manifest invalid');
   return data.runs;
 }
 
-async function frame(request, env) {
+async function frame(request, env, base = '', keys = '') {
   const params = new URL(request.url).searchParams;
   const bib = Number(params.get('bib')), t = Number(params.get('t')), w = Number(params.get('w') || 240);
   if (!params.has('bib') || !params.has('t') || !Number.isInteger(bib) || bib < 1 || bib > 99 || !Number.isFinite(t) || !WIDTHS.has(w))
     return json({error: 'invalid_frame_request'}, 400);
   let runs;
-  try { runs = await loadRuns(request, env); }
+  try { runs = await loadRuns(request, env, base); }
   catch { return json({error: 'invalid_run_manifest'}, 503); }
   const run = runs.find(r => r.bib === bib);
   const k = run ? Math.floor((t - run.clip_start) * FPS + 1e-6) : -1;
   if (!run || k < 1 || k > Math.floor(run.clip_dur * FPS) - 2) return json({error: 'frame_outside_clip'}, 404);
-  return serveMedia(request, env, `thumbs/b${String(bib).padStart(2, '0')}_${k}_${w}.jpg`, 'image/jpeg', 501);
+  return serveMedia(request, env, `${keys}thumbs/b${String(bib).padStart(2, '0')}_${k}_${w}.jpg`, 'image/jpeg', 501);
 }
 
 export default {
   async fetch(request, env) {
-    const path = new URL(request.url).pathname, head = request.method === 'HEAD';
+    let path = new URL(request.url).pathname; const head = request.method === 'HEAD';
+    const ds = /^\/([a-z0-9]+)(\/.*)?$/.exec(path);
+    let base = '', keys = '';
+    if (ds && DATASETS.has(ds[1])) { base = '/' + ds[1]; keys = ds[1] + '/'; path = ds[2] || '/'; }
     if (!['GET', 'HEAD'].includes(request.method)) return json({error: 'read_only_demo',
       message: 'This deployment is read-only. Saving annotations, deleting moments and recomputing alignment are not configured.'}, 405, {Allow: 'GET, HEAD'});
     try {
@@ -149,18 +154,18 @@ export default {
         moments: {read: true, write: false}, alignment: {available: false, reason: 'python_worker_not_configured'},
         frames: {precomputed: Boolean(env.MEDIA), generate: false}, media: Boolean(env.MEDIA)}, 200, {}, head);
       if (SNAPSHOTS[path]) {
-        const [file, key] = SNAPSHOTS[path], response = await asset(request, env, file);
+        const [file, key] = SNAPSHOTS[path], response = await asset(request, env, base + file);
         if (!response?.ok) return json({error: 'snapshot_not_configured', resource: key}, 503, {}, head);
         let data;
         try { data = await response.json(); } catch { return json({error: 'invalid_snapshot'}, 503, {}, head); }
         if (!data || typeof data !== 'object' || !(key in data)) return json({error: 'invalid_snapshot'}, 503, {}, head);
         return json(data, 200, {}, head);
       }
-      if (path === '/api/frame') return await frame(request, env);
-      if (/^\/clips\/(?:sg|dh)_bib\d{2,3}\.mp4$/.test(path)) {
-        const runs = await loadRuns(request, env);
+      if (path === '/api/frame') return await frame(request, env, base, keys);
+      if (/^\/clips\/(?:sg|dh)_(?:bib|run)\d{2,3}\.mp4$/.test(path)) {
+        const runs = await loadRuns(request, env, base);
         if (!runs.some(run => run.clip === path.slice(1))) return json({error: 'run_not_published'}, 404, {}, head);
-        return await serveMedia(request, env, path.slice(1), 'video/mp4');
+        return await serveMedia(request, env, keys + path.slice(1), 'video/mp4');
       }
       if (path.startsWith('/api/')) return json({error: 'unknown_endpoint'}, 404, {}, head);
       // Keep local Python, caches, secrets and arbitrary R2 keys inaccessible.

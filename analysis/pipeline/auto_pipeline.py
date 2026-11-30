@@ -284,7 +284,8 @@ def stage_runs(work):
         if src is not None:
             replays.append({"t_video": c["t_video"], "replay_of": src, "score_full": c["score_full"]})
             continue
-        runs.append({"k": len(runs) + 1, "cand": c["t_video"], "score_full": c["score_full"], "score_first20": c["score_first20s"],
+        k = len(runs) + 1                                      # 99 is reserved by sg_landmarks.py (replay check)
+        runs.append({"k": k if k < 99 else k + 1, "cand": c["t_video"], "score_full": c["score_full"], "score_first20": c["score_first20s"],
                      "speed_ratio": c["speed_ratio"], "by": c["by"],
                      "cls": "run" if float(np.min(np.abs(sure - c["t_video"]))) <= P["confirm_s"] else "weak"})
     n_run = sum(1 for r in runs if r["cls"] == "run")
@@ -360,7 +361,7 @@ def stage_landmarks(work):
         d = {"bib": r["k"], "start": r["cand"], "cand": r["cand"], "rel": "auto", "annotated": None,
              "trusted_start": r["cls"] == "run", "official": None, "name": None}
         (runs if r["cls"] == "run" else weak).append(d)
-    assert len(runs) + len(weak) < 99, "run number 99 is reserved by sg_landmarks.py"
+    assert all(r["bib"] != 99 for r in runs + weak), "run number 99 is reserved by sg_landmarks.py"
     min_cov = max(P["min_cov_abs"], int(round(P["min_cov_frac"] * len(runs))))
     max_n = int(math.ceil(40 * L.POST_S / 80.0))
     log(f"landmarks: {len(runs)} runs + {len(weak)} weak candidates, window -{L.PRE_S:.0f} .. +{L.POST_S:.0f} s, min coverage {min_cov}, at most {max_n}")

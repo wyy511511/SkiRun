@@ -1,0 +1,55 @@
+{
+ "video": "MEN DHWRLD DTY F 04-DEC-2025 10h27m59s29.mp4",
+ "duration_s": 9672.16,
+ "index_s": 639,
+ "runs_s": 9,
+ "n_candidates": 116,
+ "n_runs": 65,
+ "n_weak": 51,
+ "n_replays": 0,
+ "reference": [
+  4072.3,
+  4147.3
+ ],
+ "landmarks_s": 257,
+ "n_landmarks": 25,
+ "noise_all": 0.29,
+ "coverage": [
+  7,
+  65
+ ],
+ "n_runs_used": 67,
+ "origin": {
+  "lead_to_first_landmark_s": 2.82,
+  "n_runs": 34,
+  "spread_s": 1.53,
+  "found": true
+ },
+ "params": {
+  "probe_len_s": 30,
+  "probe_dil_s": 1,
+  "probe_thr": 0.55,
+  "probe_sep_s": 60,
+  "probe_excl_s": 90,
+  "extent_step_s": 5,
+  "extent_level": 0.25,
+  "extent_bridge_s": 30,
+  "extent_shrink_s": 5,
+  "extent_despace_s": 15,
+  "extent_back_s": 240,
+  "extent_fwd_s": 240,
+  "confirm_s": 20.0,
+  "weak_min_hits": 4,
+  "weak_min_frac": 0.15,
+  "run_min_score": 0.35,
+  "replay_sim": 0.9,
+  "replay_frac": 0.5,
+  "pre_s": 8.0,
+  "post_margin_s": 12.0,
+  "min_cov_abs": 8,
+  "min_cov_frac": 0.25,
+  "origin_quiet_q": 0.35,
+  "origin_min_runs": 5,
+  "origin_camera_lag_s": 1.1
+ }
+}

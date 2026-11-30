@@ -1,0 +1,8 @@
+02:03:52 landmarks: 65 runs + 51 weak candidates, window -8 .. +87 s, min coverage 16, at most 44
+02:03:59 features: 65 runs x 2847 frames in 7s
+02:07:46 all-pairs coarse matching done in 234s
+02:07:46 coverage of candidates (other runs with a confident hit): p50=9, p75=19, p90=32, p99=50, max=63
+02:07:47 picked 25 landmarks in 235s
+02:08:03 landmarks: weak candidates need 4 landmarks: 2 accepted [(55, 4), (92, 7)], 49 rejected (most hits among them: 3)
+02:08:09 landmarks: 25 kept, coverage 7..65 of 67, timing noise per hit 0.29 s, push-off 2.82 s before the first landmark (257 s)
+exit=0
