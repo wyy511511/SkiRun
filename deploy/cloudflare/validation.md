@@ -106,4 +106,5 @@ What changed: the player page is English only and has a first-visit guide, a men
   - Downhill: passed, without screenshots. 64 athletes; readout also shows the official speed trap. At 30 s the page says bib 4 is about 2 % slower than bib 11 over that stretch; the official intermediate times give 2.6 %.
   - Blind-test snapshot: opens with its notice, no console errors.
   - `smoke.py` passed; `/report.html` and the new clip paths answer.
+- Start correction (`test/browser/calib-check.mjs`), on the live Super-G and Downhill pages: setting a start one second late moves the start, resets the time readout and marks the athlete "set by you" (on Super-G the list also warns that the new start is 1.0 s later than the landmarks suggest); the correction survives a reload; Reset brings the published start back. Passed on both pages.
 - Not done on this version: the full `site-check.mjs` and `stream-check.mjs` runs (their text checks were translated to English but the scripts were not re-run end to end), Safari, phones, and a second network.

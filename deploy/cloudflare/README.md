@@ -28,6 +28,7 @@ All three race pages are the same file, `app/index.html`. The page asks `api/cap
 - `verify-package.mjs`: offline check of the built package against the Worker code.
 - `test/browser/site-check.mjs`: end-to-end check in headless Chrome (playback, jumps, frame steps, linking, every thumbnail).
 - `test/browser/stream-check.mjs`: how the page behaves while a clip loads and after; `--mbps 10 --rtt 40` limits the connection.
+- `test/browser/calib-check.mjs`: start correction on the hosted site (set, reload, reset).
 - `smoke.py`: HTTP checks of a deployed site.
 - `validation.md`: the deployment record. `architecture-notes.md`, `rollout-checklist.md`, `api-audit.md`: earlier planning notes (Chinese).
 
