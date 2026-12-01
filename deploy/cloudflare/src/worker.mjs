@@ -71,9 +71,11 @@ function ifRangeMatches(value, object) {
   return Number.isFinite(date) && Math.floor(new Date(object.uploaded).getTime() / 1000) * 1000 <= date;
 }
 
-export async function serveMedia(request, env, key, contentType, missingStatus = 404) {
+export async function serveMedia(request, env, key, contentType, missingStatus = 404, timing = []) {
   if (!env.MEDIA) return json({error: 'media_not_configured', message: 'The MEDIA R2 binding is not configured.'}, 503);
+  const t0 = Date.now();
   const meta = await env.MEDIA.head(key);
+  const t1 = Date.now();
   if (!meta) return json({error: missingStatus === 501 ? 'frame_not_precomputed' : 'media_not_found',
     message: missingStatus === 501 ? 'This frame is not precomputed. Dynamic ffmpeg extraction is not configured.' : 'This media object is not uploaded.'}, missingStatus);
   const headers = httpMetadata(meta, contentType);
@@ -102,6 +104,8 @@ export async function serveMedia(request, env, key, contentType, missingStatus =
   const object = await env.MEDIA.get(key, {onlyIf, ...(range ? {range} : {})});
   if (!object) return json({error: 'media_not_found'}, 404);
   const actualHeaders = httpMetadata(object, contentType);
+  // Where the wait before the first byte went (shown in the browser's network panel under "Timing").
+  actualHeaders.set('Server-Timing', [...timing, `r2head;dur=${t1 - t0}`, `r2get;dur=${Date.now() - t1}`].join(', '));
   if (!object.body) return new Response(null, {status: preconditionStatus(request.headers, object) || 412, headers: actualHeaders});
   if (range) {
     const actual = object.range || range;
@@ -119,7 +123,11 @@ async function asset(request, env, path) {
   return env.ASSETS.fetch(new Request(url, {method: 'GET'}));
 }
 
-async function loadRuns(request, env, base = '') {
+// The run list is a static asset: it changes only with a new deployment, and a deployment starts fresh isolates.
+// So it is read once per isolate and data set, not on every video or thumbnail request.
+const MANIFESTS = new WeakMap(); // ASSETS binding -> Map(base -> Promise<runs>)
+
+async function readRuns(request, env, base) {
   const response = await asset(request, env, base + '/data/runs.js');
   if (!response?.ok) throw new Error('run manifest unavailable');
   const data = JSON.parse((await response.text()).replace(/^\s*window\.SG\s*=\s*/, '').replace(/;\s*$/, ''));
@@ -127,18 +135,32 @@ async function loadRuns(request, env, base = '') {
   return data.runs;
 }
 
+function loadRuns(request, env, base = '') {
+  const binding = env.ASSETS;
+  if (!binding || typeof binding !== 'object') return readRuns(request, env, base);
+  let byBase = MANIFESTS.get(binding);
+  if (!byBase) MANIFESTS.set(binding, byBase = new Map());
+  let pending = byBase.get(base);
+  if (!pending) {
+    pending = readRuns(request, env, base);
+    byBase.set(base, pending);
+    pending.catch(() => byBase.delete(base)); // a failed read is retried by the next request
+  }
+  return pending;
+}
+
 async function frame(request, env, base = '', keys = '') {
   const params = new URL(request.url).searchParams;
   const bib = Number(params.get('bib')), t = Number(params.get('t')), w = Number(params.get('w') || 240);
   if (!params.has('bib') || !params.has('t') || !Number.isInteger(bib) || bib < 1 || bib > 99 || !Number.isFinite(t) || !WIDTHS.has(w))
     return json({error: 'invalid_frame_request'}, 400);
-  let runs;
+  let runs; const t0 = Date.now();
   try { runs = await loadRuns(request, env, base); }
   catch { return json({error: 'invalid_run_manifest'}, 503); }
   const run = runs.find(r => r.bib === bib);
   const k = run ? Math.floor((t - run.clip_start) * FPS + 1e-6) : -1;
   if (!run || k < 1 || k > Math.floor(run.clip_dur * FPS) - 2) return json({error: 'frame_outside_clip'}, 404);
-  return serveMedia(request, env, `${keys}thumbs/b${String(bib).padStart(2, '0')}_${k}_${w}.jpg`, 'image/jpeg', 501);
+  return serveMedia(request, env, `${keys}thumbs/b${String(bib).padStart(2, '0')}_${k}_${w}.jpg`, 'image/jpeg', 501, [`manifest;dur=${Date.now() - t0}`]);
 }
 
 export default {
@@ -163,9 +185,9 @@ export default {
       }
       if (path === '/api/frame') return await frame(request, env, base, keys);
       if (/^\/clips\/(?:sg|dh)_(?:bib|run)\d{2,3}\.mp4$/.test(path)) {
-        const runs = await loadRuns(request, env, base);
+        const t0 = Date.now(), runs = await loadRuns(request, env, base);
         if (!runs.some(run => run.clip === path.slice(1))) return json({error: 'run_not_published'}, 404, {}, head);
-        return await serveMedia(request, env, keys + path.slice(1), 'video/mp4');
+        return await serveMedia(request, env, keys + path.slice(1), 'video/mp4', 404, [`manifest;dur=${Date.now() - t0}`]);
       }
       if (path.startsWith('/api/')) return json({error: 'unknown_endpoint'}, 404, {}, head);
       // Keep local Python, caches, secrets and arbitrary R2 keys inaccessible.

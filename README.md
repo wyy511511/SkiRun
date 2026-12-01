@@ -55,6 +55,7 @@ A read-only build of the annotation player runs on Cloudflare. Workers Static As
 - Live demo: <https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev> (5 racers: bibs 6, 10, 9, 28, 19).
 - Blind test on the Downhill video: <https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev/dh/> (10 runs, fully automatic).
 - It plays, steps frame by frame and links the two players. Saving annotations and adding moments are switched off there, because they need the local Python server and ffmpeg.
+- Each clip is streamed first, so a picture appears at once, and is downloaded whole into memory in the background. A strip under each player shows the progress; once it is complete, jumps and frame steps no longer wait for the network. The download gives way while a player that still streams needs the line.
 - Build, test and deploy steps are in [`deploy/cloudflare/README.md`](deploy/cloudflare/README.md). The deployment record is in `deploy/cloudflare/validation.md`.
 
 ## Automatic pipeline and blind test (`analysis/pipeline/`)

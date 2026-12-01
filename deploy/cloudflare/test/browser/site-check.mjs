@@ -54,6 +54,12 @@ const info = await p.evalJS(`({banner: document.body.firstElementChild.textConte
   save: document.querySelector('#saveState').textContent, A: __sg.players.A.run.bib, B: __sg.players.B.run.bib,
   durA: __sg.players.A.v.duration, durB: __sg.players.B.v.duration, marks: __sg.marks().length, ruler: document.querySelectorAll('#thumbs button').length})`);
 console.log('page: ' + J(info));
+// The page downloads each clip whole in the background and then moves the player onto that copy. Wait for it, so the
+// checks below run on the state a visitor ends up in (stream-check.mjs covers the time before that, and the move itself).
+const tWhole = performance.now();
+const whole = await p.waitFor(`__sg.players.A.onBlob && __sg.players.B.onBlob`, 240000, 250);
+check(whole, 'both clips download completely and the players move onto the downloaded copy',
+  `${((performance.now() - tWhole) / 1000).toFixed(1)} s more; ` + await p.evalJS(`document.querySelector('#plA .ldTxt').textContent + ' | ' + document.querySelector('#plB .ldTxt').textContent`));
 check(/只读演示|盲测/.test(info.banner), 'read-only banner is shown');
 check(info.save.includes('只读演示'), 'status line says the published annotations were loaded', info.save);
 check(info.rows >= bibs.length, 'timeline has one row per racer', info.rows + ' rows');

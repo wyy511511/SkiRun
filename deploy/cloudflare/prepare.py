@@ -53,7 +53,6 @@ def readonly_page(n_runs, banner):
     html = html.replace('正在连接本地服务器…', '正在加载演示数据…').replace('31 位选手', str(n_runs) + ' 位选手')
     # The edit buttons are disabled above; make them look disabled too.
     html = patch_once(html, '</style>', 'button:disabled{opacity:.45;cursor:not-allowed}\n</style>')
-    html = html.replace('v.preload = "auto"', 'v.preload = "metadata"')
     html = html.replace('for="speed">速度</label>', 'for="speed">播放速度</label>')
     html = re.sub(r'<li><b>检查出发</b>.*?</li>', '<li><b>检查出发</b>：选择选手后可逐帧检查起点。「放大出发」提供更细的时间轴。本演示暂不保存修改。</li>', html)
     html = re.sub(r'<li><b>📌 标记这一刻</b>.*?</li>', '<li><b>已有时刻</b>：可以查看已发布的标记及对应画面。新标记、编辑与重新搜索暂未开放。</li>', html)

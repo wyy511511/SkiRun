@@ -9,7 +9,7 @@
   --bg:#eef1f4; --surface:#ffffff; --surface-2:#f5f7f9; --ink:#0f1a26; --ink-2:#44505c; --muted:#66727e; --line:#dce2e8;
   --accent:#1c5fbf; --accent-soft:#e8f0fb; --ok:#0b7a35; --ok-soft:#e3f2e7; --warn:#9a5b00; --warn-soft:#fbf0dc;
   --bad:#c22f2f; --bad-soft:#fbe8e8; --a:#2a78d6; --b:#eb6834; --mom:#6250d6; --hit:#52667b; --grid:#e9edf1;
-  --pred:#2a78d6; --mine:#0b7a35; --head:#0f1a26; --shadow:rgba(15,26,38,.14);
+  --pred:#2a78d6; --mine:#0b7a35; --head:#0f1a26; --shadow:rgba(15,26,38,.14); --buf:#c3cfdc;
   --font-body:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-num:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace; color-scheme:light;
 }
@@ -18,14 +18,14 @@
     --bg:#0b1016; --surface:#131a22; --surface-2:#18212b; --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
     --accent:#70a9f5; --accent-soft:#15253a; --ok:#45c675; --ok-soft:#12281b; --warn:#e0a640; --warn-soft:#2b2210;
     --bad:#ff7373; --bad-soft:#33191b; --a:#3987e5; --b:#d95926; --mom:#9085e9; --hit:#8ea3b8; --grid:#1f2933;
-    --pred:#5b9cf0; --mine:#45c675; --head:#e6ebf0; --shadow:rgba(0,0,0,.5); color-scheme:dark;
+    --pred:#5b9cf0; --mine:#45c675; --head:#e6ebf0; --shadow:rgba(0,0,0,.5); --buf:#34434f; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0b1016; --surface:#131a22; --surface-2:#18212b; --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
   --accent:#70a9f5; --accent-soft:#15253a; --ok:#45c675; --ok-soft:#12281b; --warn:#e0a640; --warn-soft:#2b2210;
   --bad:#ff7373; --bad-soft:#33191b; --a:#3987e5; --b:#d95926; --mom:#9085e9; --hit:#8ea3b8; --grid:#1f2933;
-  --pred:#5b9cf0; --mine:#45c675; --head:#e6ebf0; --shadow:rgba(0,0,0,.5); color-scheme:dark;
+  --pred:#5b9cf0; --mine:#45c675; --head:#e6ebf0; --shadow:rgba(0,0,0,.5); --buf:#34434f; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -60,19 +60,31 @@ select{border:1px solid var(--line);border-radius:7px;padding:3px 6px;background
 .tag{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:5px;color:#fff;font-weight:700;font-size:12px;flex:0 0 auto}
 .tag.A{background:var(--a)} .tag.B{background:var(--b)}
 .vwrap{position:relative;height:min(30vh, calc((50vw - 40px) * 0.5625));background:#000;border-radius:6px;overflow:hidden}
-video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
+video{position:absolute;left:0;top:0;width:100%;height:100%;display:block;background:#000;object-fit:contain}
 .app.compact .vwrap{height:min(17vh, calc((50vw - 40px) * 0.5625))}
 .ov{position:absolute;left:8px;top:8px;background:rgba(5,10,16,.72);color:#fff;border-radius:7px;padding:4px 9px;font-size:12px;line-height:1.4;pointer-events:none}
 .ov .t{font:600 17px var(--font-num)} .ov .g{font:600 13px var(--font-num)} .ov .g.pos{color:#ff9a8a} .ov .g.neg{color:#7fe0a0}
 .vmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ddd;font-size:13px;text-align:center;padding:16px}
 .vmsg[hidden]{display:none}
+.spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:7px;align-items:center;background:rgba(5,10,16,.72);color:#fff;border-radius:7px;padding:5px 10px;font-size:12px;pointer-events:none}
+.spin[hidden]{display:none}
+.spin i{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin i{animation-duration:3s}}
+.ld{display:flex;align-items:center;gap:8px;margin-top:5px;min-height:20px;font-size:12px;color:var(--ink-2)}
+.ldBar{flex:1 1 80px;min-width:50px;height:6px;border-radius:3px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.ldBar i{display:block;height:100%;width:0;background:var(--accent)}
+.ld.done .ldBar i{background:var(--ok)} .ld.off .ldBar,.ld.err .ldBar{display:none}
+.ldTxt{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld.done .ldTxt{color:var(--ok)} .ld.err .ldTxt{color:var(--warn)}
+.ld .btn{padding:0 8px;font-size:12px} .ld .btn[hidden]{display:none}
 .scrub{margin-top:5px;touch-action:none;cursor:ew-resize}
 .scrub svg{display:block}
-.scrub .bar{fill:var(--surface-2);stroke:var(--line)} .scrub .lm{stroke:var(--hit);stroke-width:1;opacity:.55}
+.scrub .bar{fill:var(--surface-2);stroke:var(--line)} .scrub .buf{fill:var(--buf)} .scrub .lm{stroke:var(--hit);stroke-width:1;opacity:.55}
 .scrub .lm.sel{stroke:var(--accent);stroke-width:2;opacity:1} .scrub .mo{fill:var(--mom)}
 .scrub .pred{stroke:var(--pred);stroke-width:2;stroke-dasharray:4 3} .scrub .mine{stroke:var(--mine);stroke-width:2.5}
 .scrub .head{stroke:var(--head);stroke-width:2} .scrub .knob{fill:var(--head)}
-.scrub .tk{stroke:var(--line)} .scrub .tkl{font:10px var(--font-num);fill:var(--muted)}
+.scrub .tk{stroke:var(--muted);opacity:.6} .scrub .tkl{font:10px var(--font-num);fill:var(--muted)}
 .scrub .lab{font-size:10px;font-weight:600} .scrub .lab.p{fill:var(--pred)} .scrub .lab.m{fill:var(--mine)}
 .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px}
 .row .sp{flex:1 1 auto}
@@ -155,6 +167,7 @@ details.help summary{cursor:pointer;font-weight:600} details.help li{margin:3px 
     </div>
     <label class="muted" for="speed">速度</label>
     <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    <label style="font-size:12px" title="打开：每段视频在后台完整下载到内存，下完之后拖动、逐帧、联动都不用再等网络。关闭：只边播边下，省流量。"><input type="checkbox" id="dlAll" checked> 整段下载</label>
     <button type="button" class="btn" id="sizeBtn" title="把两个播放器缩小，给下面的时间轴更多空间">▭ 小播放器</button>
     <span id="saveState" class="save">正在连接本地服务器…</span>
   </div>
@@ -196,6 +209,7 @@ details.help summary{cursor:pointer;font-weight:600} details.help li{margin:3px 
       <li><b>标志点</b>：程序自动找出的、很多选手画面里都有的地方。点上面的截图，可以看到每位选手在这个地方的画面；点轨道上的圆点，两个播放器一起跳到这个标志点。</li>
       <li><b>📌 标记这一刻</b>：在任何一个播放器里停在你觉得重要的画面，点它，起个名字。程序会在其他选手的画面里找同一个地方。</li>
       <li>顶部可以打开「联动」：一个播放器动，另一个自动跟到同一位置或同一时间。</li>
+      <li><b>视频加载</b>：每段视频会在后台完整下载到内存，视频下面的细条显示进度。出现「✓ 整段已下载」之后，拖动、逐帧和联动都不用再等网络；在那之前也能播放，只是可能会卡。时间轴上颜色较深的部分，是已经在本机、可以立即播放的范围。想省流量，可以关掉顶部的「整段下载」。</li>
     </ol>
   </details>
 </div>
@@ -309,6 +323,87 @@ async function saveAnn(r, status, extra) {
   } catch (e) { setSave(r.bib + " 号：没连上本地服务器，标注暂存在浏览器里", "warn"); }
 }
 
+/* ================= clip loading ================= */
+// A player starts by streaming its clip, so a picture appears at once and any place can be reached. In parallel
+// the whole file is downloaded into memory. When it is complete the player moves onto that copy, and from then
+// on jumps, frame steps and linked playback do not wait for the network. The strip under each video shows it.
+// The download gives way whenever a player that still streams needs the line (a jump, or playback short of data):
+// its request is cut, and it resumes from the byte it had reached once the line has been free for a second.
+const CLIPS = new Map(), DLKEY = "sg-whole-clip-v1", CLIP_BUDGET = (innerWidth > 980 ? 450 : 200) * 1e6;
+let wholeClips = innerWidth > 980 && !(navigator.connection && navigator.connection.saveData);
+try { const s = localStorage.getItem(DLKEY); if (s === "on" || s === "off") wholeClips = s === "on"; } catch (e) {}
+const mb = n => (n / 1e6).toFixed(n < 1e7 ? 1 : 0);
+const speedNow = () => +$("#speed").value || 1;
+const newVideo = () => { const x = H("video"); x.playsInline = true; x.muted = true; x.defaultPlaybackRate = speedNow(); return x; };
+function clipOf(run) {
+  const url = new URL(run.clip, location.href).href; let e = CLIPS.get(url);
+  if (!e) { e = {url, state: "idle", got: 0, total: 0, rate: 0, parts: [], ticks: [], blobUrl: "", used: 0, err: "", job: null, turn: null, bad: false, held: false}; CLIPS.set(url, e); }
+  return e;
+}
+const clipUsers = e => [players.A, players.B].filter(P => P && P.clip === e);
+function stopClip(e, force) {                        // give up a download that no player is waiting for
+  if (!e || e.state !== "loading" || (!force && clipUsers(e).length)) return;
+  const turn = e.turn; e.job = null; e.turn = null; e.state = "idle"; e.got = 0; e.parts = []; e.held = false; if (turn) turn.abort();
+}
+function trimClips() {                               // finished clips stay in memory for quick switching, up to a budget
+  let sum = 0; CLIPS.forEach(e => { if (e.state === "done") sum += e.total; });
+  [...CLIPS.values()].filter(e => e.state === "done" && !clipUsers(e).length).sort((a, b) => a.used - b.used).forEach(e => {
+    if (sum <= CLIP_BUDGET) return; sum -= e.total; URL.revokeObjectURL(e.blobUrl); e.blobUrl = ""; e.state = "idle"; e.got = 0; });
+}
+function wantsLine() {                               // is a player that still streams waiting for the network right now?
+  return [players.A, players.B].some(P => {
+    if (!P || !P.run || P.onBlob) return false; const x = P.v; if (x.error) return false;
+    if (x.readyState < 2 || x.seeking) return true;  // no picture yet, or a jump under way
+    if (x.paused || x.ended) return false;           // a still picture is on screen: nothing more is needed
+    if (x.readyState < 3) return true;               // playing, but out of data
+    const bf = x.buffered, t = x.currentTime; let ahead = 0;
+    for (let i = 0; i < bf.length; i++) if (bf.start(i) <= t + 0.05 && bf.end(i) > t) ahead = bf.end(i) - t;
+    return ahead < 6 && t + ahead < (x.duration || 1e9) - 0.3;   // playing with less than 6 s in hand
+  });
+}
+async function pullClip(e) {                         // download one whole clip, in stretches that stop and resume
+  if (!e || e.state === "loading" || e.state === "done" || e.bad) return;
+  const job = e.job = {}, mine = () => e.job === job, nap = ms => new Promise(r => setTimeout(r, ms));
+  e.state = "loading"; e.err = ""; e.got = 0; e.rate = 0; e.parts = []; e.ticks = []; e.held = false;
+  for (let fails = 0; ;) {
+    if (e.total && e.got >= e.total) break;
+    if (wantsLine()) {                               // give way: start (again) only when no streamed player has needed the line for a good second
+      e.held = true;
+      for (let free = 0; free < 8; ) { await nap(150); if (!mine()) return; free = wantsLine() ? 0 : free + 1; }
+      e.held = false; e.ticks = [];
+    }
+    const turn = e.turn = new AbortController(); let gaveWay = false;
+    // Cutting the request is the only quick way to free the line: data already under way would otherwise keep arriving for seconds.
+    const watch = setInterval(() => { if (!mine()) turn.abort(); else if (wantsLine()) { gaveWay = true; turn.abort(); } }, 100);
+    try {
+      // "?whole=1" keeps this request apart from the <video> element's own requests in the browser cache
+      const res = await fetch(e.url + "?whole=1", {signal: turn.signal, headers: e.got ? {Range: "bytes=" + e.got + "-"} : {}});
+      if (!mine()) return;
+      if (res.status === 206 && e.got) { const m = /\/(\d+)\s*$/.exec(res.headers.get("Content-Range") || ""); if (m) e.total = +m[1]; }
+      else if (res.status === 200) { e.got = 0; e.parts = []; e.total = +res.headers.get("Content-Length") || 0; }
+      else throw new Error("HTTP " + res.status);
+      if (res.body && res.body.getReader) {
+        for (const rd = res.body.getReader(); ;) {
+          const {done, value} = await rd.read(); if (!mine()) return; if (done) break;
+          e.parts.push(value); e.got += value.byteLength; fails = 0;
+          const now = performance.now(), q = e.ticks; q.push([now, e.got]); while (q.length > 2 && now - q[0][0] > 3000) q.shift();
+          if (now - q[0][0] > 400) e.rate = (e.got - q[0][1]) / (now - q[0][0]) * 1000;
+        }
+      } else { const b = await res.blob(); if (!mine()) return; e.parts.push(b); e.got += b.size; }
+      if (e.total && e.got < e.total) throw new Error("连接中断");
+      break;
+    } catch (err) {
+      if (!mine()) return;
+      if (gaveWay) continue;                         // stopped on purpose: wait for a free line, then go on from the byte reached
+      if (++fails > 3) { const m = (err && err.message) || ""; e.job = null; e.state = "error"; e.err = /^HTTP |连接中断/.test(m) ? m : "网络中断"; e.got = 0; e.parts = []; return; }
+      await nap(800 * fails); if (!mine()) return;
+    } finally { clearInterval(watch); }
+  }
+  try { const blob = new Blob(e.parts, {type: "video/mp4"}); e.parts = []; e.total = e.got = blob.size; e.blobUrl = URL.createObjectURL(blob); }
+  catch (err) { e.job = null; e.state = "error"; e.err = "内存不够"; e.got = 0; e.parts = []; return; }
+  e.job = null; e.state = "done"; e.used = performance.now(); clipUsers(e).forEach(P => P.adopt()); trimClips();
+}
+
 /* ================= players ================= */
 const players = {};
 function makePlayer(key, label) {
@@ -321,8 +416,14 @@ function makePlayer(key, label) {
     RUNS.forEach(r => { const o = H("option", "", "对比：" + lab(r.bib) + (r.name ? " " + r.name.split(" ").slice(-1)[0] : "")); o.value = r.bib; sel.appendChild(o); });
     right.appendChild(sel);
   }
-  const vw = H("div", "vwrap"), v = H("video"); v.playsInline = true; v.preload = "auto"; v.muted = true;
-  const ov = H("div", "ov"), msg = H("div", "vmsg"); msg.hidden = true; vw.appendChild(v); vw.appendChild(ov); vw.appendChild(msg); el.appendChild(vw);
+  const vw = H("div", "vwrap"); let v = newVideo();        // `v` is replaced when the player moves onto the downloaded copy
+  const ov = H("div", "ov"), msg = H("div", "vmsg"), spin = H("div", "spin"); msg.hidden = spin.hidden = true;
+  spin.appendChild(H("i")); spin.appendChild(H("span", "", "缓冲中…"));
+  vw.appendChild(v); vw.appendChild(ov); vw.appendChild(msg); vw.appendChild(spin); el.appendChild(vw);
+  const ld = H("div", "ld off"), ldBar = H("div", "ldBar"), ldFill = H("i"), ldTxt = H("span", "ldTxt num"), ldBtn = H("button", "btn"); ldBtn.type = "button"; ldBtn.hidden = true;
+  ld.title = "整段视频下载到内存的进度。下载完之后，拖动、逐帧、联动都不用再等网络；在那之前也能播放，只是可能会卡。";
+  ldBar.setAttribute("role", "progressbar"); ldBar.setAttribute("aria-label", "播放器 " + key + " 的整段下载进度"); ldBar.setAttribute("aria-valuemin", "0"); ldBar.setAttribute("aria-valuemax", "100");
+  ldBar.appendChild(ldFill); ld.appendChild(ldBar); ld.appendChild(ldTxt); ld.appendChild(ldBtn); el.appendChild(ld);
   const scrub = H("div", "scrub"); el.appendChild(scrub);
   const row = H("div", "row");
   const mk = (txt, title, cls) => { const b = H("button", "btn" + (cls ? " " + cls : ""), txt); b.type = "button"; if (title) b.title = title; row.appendChild(b); return b; };
@@ -338,19 +439,61 @@ function makePlayer(key, label) {
   const mk2 = (txt, cls, title) => { const b = H("button", "btn " + (cls || ""), txt); b.type = "button"; if (title) b.title = title; srow.appendChild(b); return b; };
   const bOk = mk2("✓ 正确", "okb", "程序给的出发时刻是对的"), bSet = mk2("设为出发", "pri", "把当前帧设为出发时刻（Enter）"), bUn = mk2("看不到", "画面里看不到起点杆"), bRe = mk2("恢复", "恢复程序预测");
   el.appendChild(srow);
-  const P = {key, el, v, run: null, zoom: false, sc: {}, last: {}};
+  const P = {key, el, v, run: null, zoom: false, sc: {}, last: {}, clip: null, src: "", onBlob: false, pendT: null, lastT: null, swap: null, swapTok: 0, seekAt: 0, seekMs: 0, busyAt: 0, fixAt: 0, pullAt: 0};
   P.frame = () => Math.floor(v.currentTime * FPS + 1e-6);
   P.T = () => P.run.clip_start + P.frame() / FPS;
   P.elapsed = () => P.T() - startOf(P.run);
-  P.seekT = Tv => { if (!P.run) return; const t = clamp(Tv - P.run.clip_start, 0, (v.duration || P.run.clip_dur) - 0.03); v.currentTime = (Math.floor(t * FPS + 1e-6) + 0.5) / FPS; };
+  P.seekT = Tv => { if (!P.run) return; if (v.readyState < 1) { P.pendT = Tv; return; }      // not loaded yet: go there as soon as it is
+    const t = clamp(Tv - P.run.clip_start, 0, (v.duration || P.run.clip_dur) - 0.03); v.currentTime = (Math.floor(t * FPS + 1e-6) + 0.5) / FPS; };
   P.step = k => { v.pause(); v.currentTime = clamp((P.frame() + k + 0.5) / FPS, 0, (v.duration || 1e9) - 0.03); follow(P, true); };
+  P.point = (src, blob, Tv) => {                     // give the visible element a new source and remember where to go
+    v.pause(); P.src = src; P.onBlob = blob; P.pendT = Tv; P.last.buf = null;
+    v.preload = blob || !wholeClips ? "auto" : "metadata";   // while the whole file is being fetched anyway, the streamed copy reads only what it needs
+    v.src = src;
+  };
   P.load = (run, Tv) => {
-    P.run = run; msg.hidden = true; if (sel) sel.value = run.bib;
-    const go = () => { P.seekT(Tv == null ? startOf(run) - 2 : Tv); };
-    const url = new URL(run.clip, location.href).href;
-    if (v.src !== url) { v.pause(); v.src = run.clip; v.addEventListener("loadedmetadata", go, {once: true}); } else go();
+    const e = clipOf(run), was = P.clip; P.run = run; P.clip = e; e.used = performance.now(); msg.hidden = true; if (sel) sel.value = run.bib;
+    if (was !== e) { P.swapTok++; P.lastT = null; stopClip(was); }
+    const T0 = Tv == null ? startOf(run) - 2 : Tv, done = e.state === "done", src = done ? e.blobUrl : e.url;
+    if (P.src !== src) P.point(src, done, T0); else P.seekT(T0);
+    P.pullAt = wholeClips && e.state !== "done" && e.state !== "loading" && !e.bad ? performance.now() + 2500 : 0;
     P.zoom = false; P.renderStatic(); renderHeads(); drawTracks();
     if (key === "A") history.replaceState(null, "", "#bib=" + run.bib);
+  };
+  P.adopt = () => {                                  // the whole clip has arrived: move onto the in-memory copy without a visible jump
+    const e = P.clip; if (!e || e.state !== "done" || P.onBlob || P.swap) return;
+    if (v.readyState < 1 || v.error) {               // nothing on screen yet: simply point the element at the finished copy
+      const keep = v.readyState < 1 && P.pendT != null ? P.pendT : P.lastT; msg.hidden = true;
+      P.point(e.blobUrl, true, keep == null ? startOf(P.run) - 2 : keep); return;
+    }
+    const tok = P.swapTok, old = v, nv = newVideo(); let n = 0, lead = 0.12, began = performance.now(), last = began;
+    nv.preload = "auto"; nv.src = e.blobUrl; wire(nv); vw.insertBefore(nv, old);               // hidden under the old element until it shows the same frame
+    P.swap = () => {                                 // called every animation frame until the two elements agree
+      if (P.swapTok !== tok || v !== old) { P.swap = null; nv.remove(); nv.removeAttribute("src"); nv.load(); return; }
+      if (nv.error) { P.swap = null; nv.remove(); e.bad = true; e.state = "error"; e.err = "下载的视频打不开"; return; }
+      const still = old.paused || old.seeking || old.readyState < 3, now = performance.now();
+      if (now - last > 400) began += now - last; last = now;     // frames stop while the tab is hidden: that time does not count
+      if (!still && !old.muted) { began = now; return; }   // playing with sound: wait for a pause, a fresh element may not be allowed to start with sound
+      if (now - began > 5000) {                      // the second element never got ready (some browsers hold back a video that is not visible):
+        const playing = !old.paused, T = P.T();      // switch the visible element itself instead; this shows a short reload
+        P.swap = null; nv.remove(); nv.removeAttribute("src"); nv.load(); P.point(e.blobUrl, true, T);
+        if (playing) v.addEventListener("seeked", () => { if (P.clip === e) v.play().catch(() => {}); }, {once: true});
+        return;
+      }
+      if (nv.readyState < 1 || nv.seeking) return;
+      const d = nv.currentTime - old.currentTime, end = (nv.duration || 1e9) - 0.05;
+      if (n < 8) {
+        if (still) { if (Math.abs(d) > 0.4 / FPS) { n++; nv.currentTime = Math.min(old.currentTime, end); return; } }
+        else if (d < 0 || d > 0.6) { n++; nv.currentTime = Math.min(old.currentTime + lead * old.playbackRate, end); lead *= 1.5; return; }
+        else if (d > 0.5 / FPS) return;              // a little ahead of the old element: wait for it to arrive
+      }
+      if (nv.readyState < 2) return;
+      const playing = !old.paused; P.swap = null;
+      nv.muted = old.muted; nv.volume = old.volume; nv.playbackRate = old.playbackRate;
+      v = P.v = nv; P.src = e.blobUrl; P.onBlob = true; P.last.buf = null;
+      if (playing) nv.play().catch(() => { bPlay.textContent = "▶ 播放"; });
+      old.remove(); old.pause(); old.removeAttribute("src"); old.load();
+    };
   };
   P.renderStatic = () => {
     whoEl.textContent = "";
@@ -388,6 +531,7 @@ function makePlayer(key, label) {
     const r = P.run, W = scrub.clientWidth || 300, Hh = 40, [a, b] = P.range(), x = t => 6 + (t - a) / (b - a) * (W - 12);
     const svg = S(scrub, "svg", {width: W, height: Hh, role: "img", "aria-label": "播放器 " + key + " 的时间轴"});
     S(svg, "rect", {x: 6, y: 12, width: W - 12, height: 16, rx: 4, class: "bar"});
+    const buf = S(svg, "g", {}); P.last.buf = null;   // darker band: what is already on this machine (filled in by paint)
     const st = startOf(r), span = b - a, step = P.zoom ? (span > 14 ? 2 : 1) : 10;
     for (let e = Math.ceil((a - st) / step) * step; st + e <= b; e += step) { const xx = x(st + e); S(svg, "line", {x1: xx, x2: xx, y1: 24, y2: 28, class: "tk"}); T(svg, xx, 38, (e > 0 ? "+" : "") + e + "s", "tkl", "middle"); }
     marks().forEach(k => { const h = k.hits[r.bib]; if (!h || h.t < a || h.t > b) return;
@@ -399,16 +543,39 @@ function makePlayer(key, label) {
     if (rp && rp >= a && rp <= b && Math.abs(rp - st) > 0.05) { S(svg, "line", {x1: x(rp), x2: x(rp), y1: 8, y2: 30, class: "rep"}); T(svg, x(rp) + 3, 9, "重播的出发", "lab r"); }
     if (startInfo(r).kind === "corrected" && st >= a && st <= b) { S(svg, "line", {x1: x(st), x2: x(st), y1: 8, y2: 30, class: "mine"}); if (P.zoom) T(svg, x(st) + 3, 9, "你的", "lab m"); }
     const head = S(svg, "line", {x1: x(a), x2: x(a), y1: 8, y2: 30, class: "head"}), knob = S(svg, "circle", {cx: x(a), cy: 30, r: 4, class: "knob"});
-    P.sc = {a, b, x, head, knob};
+    P.sc = {a, b, x, head, knob, buf};
     const toT = ev => { const rc = svg.getBoundingClientRect(); return clamp(a + (ev.clientX - rc.left - 6) / (W - 12) * span, a, b); };
     let drag = false;
     svg.addEventListener("pointerdown", ev => { drag = true; svg.setPointerCapture(ev.pointerId); setActive(P); v.pause(); P.seekT(toT(ev)); follow(P, true); });
     svg.addEventListener("pointermove", ev => { if (drag) { P.seekT(toT(ev)); follow(P, true); } });
     svg.addEventListener("pointerup", () => { drag = false; }); svg.addEventListener("pointercancel", () => { drag = false; });
   };
+  P.paintLoad = now => {                             // the "buffering" badge and the download strip
+    const busy = !!P.run && !v.error && (v.readyState < 2 || v.seeking || (!v.paused && v.readyState < 3));
+    if (!busy) P.busyAt = 0; else if (!P.busyAt) P.busyAt = now;
+    const show = busy && now - P.busyAt > 300; if (spin.hidden === show) spin.hidden = !show;
+    const e = P.clip; let cls = "off", txt = "", f = 0, btn = "";
+    if (P.pullAt && (v.readyState >= 2 || now > P.pullAt)) { P.pullAt = 0; if (wholeClips) pullClip(e); }   // the first picture goes first
+    if (e && e.state === "done" && !P.onBlob && !P.swap) P.adopt();
+    if (!e) txt = "";
+    else if (P.pullAt) { cls = "run"; txt = "整段下载：等第一帧画面出来就开始"; }
+    else if (P.onBlob) { cls = "done"; f = 1; txt = "✓ 整段已下载（" + mb(e.total) + " MB）：拖动和逐帧不用再等"; }
+    else if (e.state === "done") { cls = "done"; f = 1; txt = "✓ 整段已下载，" + (!v.paused && !v.muted ? "暂停后切换过去" : "正在切换"); }
+    else if (e.state === "loading") {
+      cls = "run"; f = e.total ? e.got / e.total : 0; const left = e.total && e.rate > 0 ? (e.total - e.got) / e.rate : -1;
+      txt = !e.total ? "整段下载：正在连接…" : "整段下载中 " + Math.floor(f * 100) + "% · " + mb(e.got) + " / " + mb(e.total) + " MB"
+          + (e.held ? " · 暂停，先让正在看的画面用网络" : left < 0 ? "" : " · 约 " + (left < 90 ? Math.max(1, Math.ceil(left)) + " 秒" : Math.ceil(left / 60) + " 分钟"));
+    }
+    else if (e.state === "error") { cls = "err"; txt = "整段下载没成功（" + e.err + "），现在边播边下"; btn = e.bad ? "" : "重试"; }
+    else { let ahead = 0; const bf = v.buffered, t = v.currentTime; for (let i = 0; i < bf.length; i++) if (bf.start(i) <= t + 0.05 && bf.end(i) > t) ahead = bf.end(i) - t;
+      txt = "边播边下 · 播放位置后面已缓冲 " + ahead.toFixed(0) + " 秒"; btn = "下载整段"; }
+    const sig = cls + "|" + txt + "|" + btn + "|" + Math.round(f * 400);
+    if (P.last.ld !== sig) { P.last.ld = sig; ld.className = "ld " + cls; ldFill.style.width = (f * 100).toFixed(2) + "%"; ldTxt.textContent = txt;
+      ldBar.setAttribute("aria-valuenow", String(Math.round(f * 100))); ldBtn.hidden = !btn; ldBtn.textContent = btn; }
+  };
   P.paint = () => {
     if (!P.run || v.readyState < 1) return;
-    const r = P.run, Tv = P.T(), e = Tv - startOf(r), o = other(P);
+    const r = P.run, Tv = P.lastT = P.T(), e = Tv - startOf(r), o = other(P);
     let l1 = who(r), l2 = e < 0 ? "出发前 " + (-e).toFixed(2) : (r.official && e > r.official ? "完赛 " + mmss(r.official) : "用时 " + mmss(e)), l3 = "", cls = "";
     if (o && o.run && o.run !== r && e >= 0) {
       const m = posOf(r, Tv), gc = gapCurve(r, o.run);
@@ -419,6 +586,13 @@ function makePlayer(key, label) {
     const rd = fmtV(Tv) + " · 出发 " + sgn(e, 2) + " 秒";
     if (P.last.rd !== rd) { P.last.rd = rd; read.textContent = rd; }
     if (P.sc.head) { const xx = P.sc.x(clamp(Tv, P.sc.a, P.sc.b)); P.sc.head.setAttribute("x1", xx); P.sc.head.setAttribute("x2", xx); P.sc.knob.setAttribute("cx", xx); }
+    if (P.sc.buf) {                                  // which parts of the clip can be shown without waiting for the network
+      const bf = v.buffered, parts = P.onBlob ? [[0, v.duration || r.clip_dur]] : Array.from({length: bf.length}, (_, i) => [bf.start(i), bf.end(i)]);
+      const sig = parts.map(q => q[0].toFixed(1) + "-" + q[1].toFixed(1)).join(" ");
+      if (P.last.buf !== sig) { P.last.buf = sig; const {a, b, x, buf} = P.sc; buf.textContent = "";
+        parts.forEach(q => { const lo = Math.max(a, r.clip_start + q[0]), hi = Math.min(b, r.clip_start + q[1]);
+          if (hi - lo > 0.02) S(buf, "rect", {x: x(lo), y: 13, width: Math.max(1.5, x(hi) - x(lo)), height: 14, rx: 3, class: "buf"}); }); }
+    }
   };
   // events
   el.addEventListener("pointerdown", () => setActive(P));
@@ -447,10 +621,19 @@ function makePlayer(key, label) {
   bSet.addEventListener("click", () => saveAnn(P.run, "corrected", {start: +P.T().toFixed(3)}));
   bUn.addEventListener("click", () => saveAnn(P.run, "unseen"));
   bRe.addEventListener("click", () => saveAnn(P.run, "reset"));
-  v.addEventListener("play", () => { bPlay.textContent = "⏸ 暂停"; const o = other(P); if (link !== "off" && active === P && o && o.run) o.v.play().catch(() => {}); });
-  v.addEventListener("pause", () => { bPlay.textContent = "▶ 播放"; const o = other(P); if (link !== "off" && active === P && o && o.run) { o.v.pause(); follow(P, true); } });
-  v.addEventListener("seeked", () => { if (active === P) follow(P, true); });
-  v.addEventListener("error", () => { msg.hidden = false; msg.textContent = "这段视频打不开（app/clips/ 里没有这个文件，或服务器没启动）。"; });
+  ldBtn.addEventListener("click", () => { const e = P.clip; P.pullAt = 0; if (e) { if (e.state === "error") e.state = "idle"; pullClip(e); } ldBtn.blur(); });
+  function wire(x) {                                 // media events count only while `x` is the element on screen
+    const on = (name, f) => x.addEventListener(name, () => { if (x === v) f(); });
+    on("loadedmetadata", () => { if (P.pendT != null) { const t = P.pendT; P.pendT = null; P.seekT(t); } });
+    on("play", () => { bPlay.textContent = "⏸ 暂停"; const o = other(P); if (link !== "off" && active === P && o && o.run) o.v.play().catch(() => {}); });
+    on("pause", () => { bPlay.textContent = "▶ 播放"; const o = other(P); if (link !== "off" && active === P && o && o.run) { o.v.pause(); follow(P, true); } });
+    on("seeking", () => { P.seekAt = performance.now(); });
+    on("seeked", () => { if (P.seekAt) { const ms = performance.now() - P.seekAt; P.seekAt = 0; P.seekMs = P.seekMs ? 0.5 * P.seekMs + 0.5 * ms : ms; } if (active === P) follow(P, true); });
+    on("error", () => {
+      if (P.onBlob && P.clip) { const e = P.clip; e.bad = true; e.state = "error"; e.err = "下载的视频打不开"; P.point(e.url, false, P.lastT == null ? startOf(P.run) - 2 : P.lastT); return; }   // back to streaming
+      msg.hidden = false; msg.textContent = "这段视频打不开（app/clips/ 里没有这个文件，或服务器没启动）。"; });
+  }
+  wire(v);
   [bPre, bB01, bB1, bPlay, bF1, bF01, bMute, bZoom, bOk, bSet, bUn, bRe].forEach(b => b.addEventListener("pointerup", () => b.blur()));
   $("#monitors").appendChild(el);
   return P;
@@ -464,9 +647,19 @@ function mapTime(from, to) {                         // where should `to` be, gi
 }
 function follow(P, hard) {                           // keep the other player in step when linked
   if (link === "off" || active !== P) return; const o = other(P); if (!o || !o.run || !P.run || o.v.readyState < 1) return;
-  const tgt = clamp(mapTime(P, o) - o.run.clip_start, 0, (o.v.duration || o.run.clip_dur) - 0.05), d = tgt - o.v.currentTime;
-  if (hard || P.v.paused || Math.abs(d) > 0.3) { if (Math.abs(d) > 0.5 / FPS) o.v.currentTime = tgt; o.v.playbackRate = P.v.playbackRate; if (!P.v.paused && o.v.paused) o.v.play().catch(() => {}); }
-  else o.v.playbackRate = clamp(P.v.playbackRate * (1 + d * 0.8), 0.2, 4);
+  const ov = o.v, base = P.v.playbackRate, playing = !P.v.paused, end = (ov.duration || o.run.clip_dur) - 0.05;
+  let tgt = clamp(mapTime(P, o) - o.run.clip_start, 0, end); const d = tgt - ov.currentTime;
+  if (hard || !playing || Math.abs(d) > 0.3) {
+    if (!hard && playing) {                          // a correction during playback: one at a time, aimed ahead by the time the jump itself takes
+      const now = performance.now(); if (ov.seeking || now - o.fixAt < 700) return;
+      o.fixAt = now; tgt = clamp(tgt + clamp(o.seekMs || 150, 30, 1500) / 1000 * base, 0, end);
+    }
+    if (Math.abs(tgt - ov.currentTime) > 0.5 / FPS) ov.currentTime = tgt;
+    if (ov.playbackRate !== base) ov.playbackRate = base;
+    if (playing && ov.paused) ov.play().catch(() => {});
+  } else {                                           // small drift: nudge the speed in 2.5 % steps (none within about one frame)
+    const r = clamp(base * (1 + Math.round(d * 0.8 * 40) / 40), 0.2, 4); if (ov.playbackRate !== r) ov.playbackRate = r;
+  }
 }
 
 /* ================= timeline ================= */
@@ -604,11 +797,20 @@ function renderDetail() {
 
 /* ================= wiring ================= */
 function renderAll() { players.A.renderStatic(); players.B.renderStatic(); renderHeads(); drawRuler(); drawTracks(); renderDetail(); }
-function loop() { players.A.paint(); players.B.paint(); paintHeads(); if (active && !active.v.paused) follow(active, false); requestAnimationFrame(loop); }
+function loop() {
+  const now = performance.now(); [players.A, players.B].forEach(P => { if (P.swap) P.swap(); P.paintLoad(now); P.paint(); });
+  paintHeads(); if (active && !active.v.paused) follow(active, false); requestAnimationFrame(loop);
+}
+const dlAll = $("#dlAll"); dlAll.checked = wholeClips;
+dlAll.addEventListener("change", () => {
+  wholeClips = dlAll.checked; try { localStorage.setItem(DLKEY, wholeClips ? "on" : "off"); } catch (e) {}
+  [players.A, players.B].forEach(P => { P.pullAt = 0; if (P.clip) { if (wholeClips) pullClip(P.clip); else stopClip(P.clip, true); } });
+});
 document.querySelectorAll("#linkSeg button").forEach(b => b.addEventListener("click", () => {
-  link = b.dataset.m; document.querySelectorAll("#linkSeg button").forEach(o => o.setAttribute("aria-pressed", String(o === b))); if (active) follow(active, true); b.blur(); }));
+  link = b.dataset.m; document.querySelectorAll("#linkSeg button").forEach(o => o.setAttribute("aria-pressed", String(o === b))); setSpeed(); if (active) follow(active, true); b.blur(); }));
 $("#sizeBtn").addEventListener("click", e => { const on = document.querySelector(".app").classList.toggle("compact"); e.currentTarget.className = "btn" + (on ? " on" : ""); e.currentTarget.blur(); });
-$("#speed").addEventListener("change", e => { players.A.v.playbackRate = players.B.v.playbackRate = +e.target.value; });
+const setSpeed = () => [players.A, players.B].forEach(P => { P.v.defaultPlaybackRate = P.v.playbackRate = speedNow(); });
+$("#speed").addEventListener("change", setSpeed);
 $("#sortSel").addEventListener("change", e => { sortMode = e.target.value; renderHeads(); drawTracks(); });
 $("#onlyCheck").addEventListener("change", e => { onlyCheck = e.target.checked; renderHeads(); drawTracks(); });
 document.addEventListener("keydown", e => {
@@ -628,7 +830,9 @@ players.A = makePlayer("A"); players.B = makePlayer("B");
   players.B.load(BY[REFBIB]); players.A.load(a, ht == null ? null : startOf(a) + (+ht)); setActive(players.A);
   renderAll(); requestAnimationFrame(loop);
 })();
-window.__sg = {players, marks, startOf, BY, state: () => ({link, selId, active: active && active.key, ann, moments: moments.length})};
+window.__sg = {players, marks, startOf, BY, state: () => ({link, selId, active: active && active.key, ann, moments: moments.length}),
+  clips: () => [...CLIPS.values()].map(e => ({clip: e.url.split("/").pop(), state: e.state, got: e.got, total: e.total, rate: Math.round(e.rate), held: e.held, users: clipUsers(e).map(P => P.key).join("")})),
+  whole: () => wholeClips};
 })();
 </script>
 </body>
