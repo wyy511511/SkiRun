@@ -143,7 +143,7 @@ video{position:absolute;left:0;top:0;width:100%;height:100%;display:block;backgr
 .card{border:1px solid var(--line);border-radius:7px;background:var(--surface-2);padding:0;cursor:pointer;text-align:left;overflow:hidden}
 .card:hover{border-color:var(--accent)}
 .card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
-.card div{padding:3px 6px;font-size:12px} .card.maybe{border-style:dashed} .card .g.pos{color:var(--bad)} .card .g.neg{color:var(--ok)}
+.card div{padding:3px 6px;font-size:12px} .card .g.pos{color:var(--bad)} .card .g.neg{color:var(--ok)}
 .grp{margin-top:10px;font-size:13px;font-weight:600}
 details.help{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
 details.help summary{cursor:pointer;font-weight:600} details.help li{margin:3px 0}
@@ -161,13 +161,44 @@ a.btn[hidden]{display:none}
 .scrub .mo.maybe{fill:var(--surface);stroke:var(--mom);stroke-width:1.2} .scrub .lm.you{stroke:var(--mine);opacity:1;stroke-width:2}
 .lg .y{width:9px;height:9px;border-radius:50%;background:var(--mine)}
 .card .noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;padding:0 6px;text-align:center;background:var(--surface);color:var(--muted);font-size:11px;border-bottom:1px dashed var(--line)}
-.card.you{border-color:var(--mine)}
 .mineList{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px;color:var(--ink-2);margin:4px 0}
 .mineList .btn{padding:0 7px;font-size:12px}
 .vmsg .btn{color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:default} .btn:disabled:hover{border-color:var(--line)}
 .estList{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .estList .btn{font-size:12px;border-style:dashed} .estList .g.pos{color:var(--bad)} .estList .g.neg{color:var(--ok)}
+.q{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font:700 11px/1 var(--font-body);cursor:pointer;padding:0;flex:0 0 auto;vertical-align:middle}
+.q:hover,.q[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.pop{position:fixed;z-index:30;width:min(390px,calc(100vw - 16px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px var(--shadow);padding:10px 12px 11px;font-size:13px;line-height:1.5}
+.pop[hidden]{display:none}
+.pop h4{margin:0 0 6px;font-size:13.5px}
+.pop ul{margin:0;padding:0;list-style:none} .pop ul.plain{list-style:disc;padding-left:1.2em}
+.pop li{margin:6px 0} .pop li.now{background:var(--surface-2);border-radius:6px;margin:6px -6px;padding:3px 6px}
+.pop .chip{margin-right:6px} .pop p{margin:7px 0 0;color:var(--muted)}
+.card{position:relative}
+.card[data-hint]::after{content:attr(data-hint);position:absolute;left:6px;top:6px;background:rgba(5,10,16,.82);color:#fff;border-radius:5px;padding:2px 7px;font-size:11px;opacity:0;transition:opacity .12s;pointer-events:none}
+.card[data-hint]:hover::after,.card[data-hint]:focus-visible::after{opacity:1}
+.card.q-ok,.card.q-you{border-color:var(--cov-hi)} .card.q-maybe{border-color:var(--cov-mid)} .card.q-est{border-style:dashed}
+.card.q-ok > div:last-child,.card.q-you > div:last-child{background:var(--ok-soft);box-shadow:inset 0 -4px 0 var(--cov-hi);padding-bottom:7px}
+.card.q-maybe > div:last-child{background:var(--warn-soft);box-shadow:inset 0 -4px 0 var(--cov-mid);padding-bottom:7px}
+.howto{margin-top:10px;padding:7px 10px;border-radius:8px;background:var(--accent-soft);border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);font-size:13px}
+.howto .key{display:inline-block;margin-left:10px;color:var(--ink-2);white-space:nowrap}
+.sw{display:inline-block;width:22px;height:9px;border-radius:2px;vertical-align:middle;margin-right:5px} .sw.ok{background:var(--cov-hi)} .sw.mid{background:var(--cov-mid)}
+.covTag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:middle}
+.covTag.hi{background:var(--cov-hi);color:var(--surface)} .covTag.mid{background:var(--cov-mid);color:var(--surface)} .covTag.lo{background:color-mix(in srgb, var(--cov-lo) 45%, var(--surface));color:var(--ink)}
+.th.c-hi img,.th.c-mid img,.th.c-lo img{border-radius:4px 4px 0 0}
+.th.c-hi span,.th.c-mid span,.th.c-lo span{border-radius:0 0 4px 4px;padding:1px 0 2px;font-weight:600}
+.th.c-hi span{background:var(--cov-hi);color:var(--surface)} .th.c-mid span{background:var(--cov-mid);color:var(--surface)} .th.c-lo span{background:color-mix(in srgb, var(--cov-lo) 45%, var(--surface));color:var(--ink)}
+.tourCard{z-index:2}
+.tourTag{position:fixed;z-index:1;max-width:calc(100vw - 24px);padding:6px 14px;border-radius:999px;font-size:15px;font-weight:700;line-height:1.3;color:#fff;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
+.tourTag.A{background:var(--a)} .tourTag.B{background:var(--b)} .tourTag[hidden]{display:none}
+.tourCur{position:fixed;left:0;top:0;z-index:3;width:0;height:0;pointer-events:none;transition:transform .9s cubic-bezier(.35,.1,.2,1)}
+.tourCur[hidden]{display:none}
+.tourCur svg{position:absolute;left:-3px;top:-2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.tourCur i{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--accent);opacity:0}
+.tourCur.click i{animation:tourRip .5s ease-out}
+@keyframes tourRip{0%{transform:scale(.25);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion: reduce){.tourCur{transition:none}}
 .nosv .sv{display:none}
 .cv{display:inline-block;width:16px;height:11px;border-radius:3px;vertical-align:middle;margin-right:5px}
 .cv.hi{border:2.5px solid var(--cov-hi)} .cv.mid{border:2.5px dashed var(--cov-mid)} .cv.lo{border:2.5px solid var(--cov-lo)}
@@ -253,6 +284,8 @@ a.btn[hidden]{display:none}
 </div>
 <div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle">
   <div class="tourHole none" id="tourHole"></div>
+  <div class="tourTag A" id="tourTagA" hidden></div><div class="tourTag B" id="tourTagB" hidden></div>
+  <div class="tourCur" id="tourCur" hidden><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 2v19l5-4.5 3.2 7.2 3-1.3-3.2-7.1H18z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg><i></i></div>
   <div class="tourCard" id="tourCard">
     <h2 id="tourTitle"></h2>
     <div id="tourBody"></div>
@@ -260,6 +293,7 @@ a.btn[hidden]{display:none}
   </div>
 </div>
 <div class="tip" id="tip"></div>
+<div class="pop" id="pop" hidden></div>
 
 <script src="data/runs.js"></script>
 <script src="data/landmarks.js"></script>
@@ -559,7 +593,7 @@ function makePlayer(key, label) {
   const right = H("div", "ctl"); head.appendChild(right); el.appendChild(head);
   const sel = H("select"); sel.title = key === "A" ? "Choose the athlete for the left video" : "Choose the athlete to compare with (right video)"; sel.setAttribute("aria-label", "Athlete in player " + key);
   RUNS.forEach(r => { const o = H("option", "", r.bib + " · " + (short(r) || "run " + r.bib) + (r.official ? " · " + mmss(r.official) : r.status ? " · " + r.status : "")); o.value = r.bib; sel.appendChild(o); });
-  right.appendChild(sel);
+  right.appendChild(sel); right.appendChild(qBtn("More ways to choose an athlete", pickHelp));
 
 
 
@@ -644,6 +678,7 @@ function makePlayer(key, label) {
     };
   };
   P.renderStatic = () => {
+    if (popFor && stxt.contains(popFor)) closePop();   // its "?" is about to be rebuilt
     whoEl.textContent = "";
     whoEl.appendChild(H("span", "tag " + key, key));
     if (!P.run) { whoEl.appendChild(H("span", "muted", "Pick an athlete")); return; }
@@ -660,6 +695,7 @@ function makePlayer(key, label) {
     stxt.appendChild(document.createTextNode("Start "));
     stxt.appendChild(H("b", "num", fmtV(si.t))); stxt.appendChild(document.createTextNode(" "));
     stxt.appendChild(H("span", "chip " + cls, lab)); stxt.appendChild(document.createTextNode(" "));
+    stxt.appendChild(qBtn("What this label means", box => startHelp(box, si.kind))); stxt.appendChild(document.createTextNode(" "));
     const vt = {wand: "start gate close-up: can be set precisely", side: "side camera: can be set precisely", behind: "camera behind the gate: can be set precisely", wide: "wide shot only", none: "start not shown", auto: "",
                 replay: "the real start was not broadcast live; what you see is a delayed replay"}[view];
     let extra = vt || "";
@@ -871,7 +907,7 @@ function drawRuler() {
   rowsX.forEach((row, ri) => row.forEach(({k, px}) => {
     const cv = k.start || k.mine ? "" : k.nOk / NR >= 0.8 ? " c-hi" : k.nOk / NR >= 0.4 ? " c-mid" : " c-lo";       // how many runs have this landmark: green / orange dashed / grey frame
     const top = ri === 0 ? 2 : 52, b = H("button", "th" + cv + (k.id === selId ? " sel" : "") + (k.kind === "moment" ? " mom" : "") + (k.mine ? " mine" : "")); b.type = "button";
-    b.style.left = px + "px"; b.style.top = top + "px";
+    b.style.left = px + "px"; b.style.top = top + "px"; b.dataset.id = k.id;
     if (k.start) { const nClose = RUNS.filter(r => ["wand", "side", "behind"].indexOf(viewOf(r)) >= 0).length;
       b.appendChild(H("div", "ph", "Start")); b.appendChild(H("span", "", "close-up " + nClose + "/" + NR)); b.title = "Start cameras: which athletes have a close-up of their start"; }
     else { if (k.mine && !k.img) b.appendChild(H("div", "ph", "📌")); else { const im = H("img"); im.loading = "lazy"; im.alt = k.name; im.src = k.img || frameURL(k.src, k.tsrc, 160); b.appendChild(im); }
@@ -939,7 +975,9 @@ function jumpTo(k, r, P) {                           // athlete r at landmark k 
 function renderDetail() {
   const box = $("#detail"); box.textContent = ""; if (!selId) { box.hidden = true; return; } box.hidden = false;
   // pic: nothing = the server's picture of that frame; "data:…" = a picture kept in this browser; any other text = no picture, the text is shown instead
-  const card = (r, Tv, txt, gapTxt, gcls, maybe, onClick, pic) => { const c = H("button", "card" + (maybe ? " maybe" : "")); c.type = "button";
+  // q: how sure the match is, shown as the colour of the card's bottom ("q-ok" green, "q-maybe" orange, "q-you" set by hand, "q-est" estimated)
+  const card = (r, Tv, txt, gapTxt, gcls, q, onClick, pic, hint) => { const c = H("button", "card" + (q ? " " + q : "")); c.type = "button";
+    c.dataset.bib = r.bib; c.dataset.hint = hint || "▶ Open on the left at this place";
     if (pic && pic.slice(0, 5) !== "data:") c.appendChild(H("div", "noimg", pic));
     else { const im = H("img"); im.loading = "lazy"; im.alt = who(r); im.src = pic || frameURL(r.bib, Tv, 240); c.appendChild(im); }
     const d = H("div"); d.appendChild(H("b", "", lab(r.bib) + " ")); d.appendChild(document.createTextNode(txt + " ")); if (gapTxt) d.appendChild(H("span", "g num " + gcls, gapTxt)); c.appendChild(d);
@@ -953,20 +991,21 @@ function renderDetail() {
       const rs = RUNS.filter(r => viewOf(r) === t); if (!rs.length) return;
       box.appendChild(H("div", "grp", name + ": " + rs.length + "/" + NR));
       const g = H("div", "cards"); rs.forEach(r => { const rp = t === "replay" && replayAt(r), s2 = sug(r);
-        g.appendChild(card(r, rp ? rp - 0.15 : startOf(r) - 0.15, rp && s2 ? "replay about " + (rp - s2.t).toFixed(0) + " s after the real start" : KIND[startInfo(r).kind][0], "", "", false, () => { setActive(players.A); players.A.load(r, rp ? rp - 2 : null); })); }); box.appendChild(g); });
+        g.appendChild(card(r, rp ? rp - 0.15 : startOf(r) - 0.15, rp && s2 ? "replay about " + (rp - s2.t).toFixed(0) + " s after the real start" : KIND[startInfo(r).kind][0], "", "", "", () => { setActive(players.A); players.A.load(r, rp ? rp - 2 : null); }, null, "▶ Open on the left at the start")); }); box.appendChild(g); });
     return;
   }
   const k = markById(selId); if (!k) { selId = null; box.hidden = true; return; }
   const head = H("div", "dHead");
   if (!(k.mine && !k.img)) { const im = H("img"); im.alt = k.name; im.src = k.img || frameURL(k.src, k.tsrc, 480); head.appendChild(im); }
-  const info = H("div"); info.appendChild(H("h3", "", (k.kind === "moment" ? "📌 " : "") + k.id + " · " + k.name));
+  const info = H("div"), h3 = H("h3", "", (k.kind === "moment" ? "📌 " : "") + k.id + (k.name && k.name !== k.id ? " · " + k.name : "")); info.appendChild(h3);
+  if (k.kind === "auto") { const f = k.nOk / NR; h3.appendChild(H("span", "covTag " + (f >= 0.8 ? "hi" : f >= 0.4 ? "mid" : "lo"), "found in " + k.nOk + " of " + NR + " runs")); }
   if (k.mine) {
     info.appendChild(H("p", "", "Added by you from " + lab(k.src) + ", " + (k.tsrc - startOf(BY[k.src])).toFixed(2) + " s after the start. Kept in this browser."));
     info.appendChild(H("p", "", "Set by hand for " + k.nYou + " of " + NR + " athletes. For the others the place is estimated from the neighbouring landmarks (hollow marks), usually within about 0.3–0.6 s."));
     info.appendChild(H("p", "", "To make it exact for another athlete: open the athlete, step to the same place, and press “📍 Set " + k.id + " here” under the video."));
   } else {
     info.appendChild(H("p", "", (k.kind === "moment" ? "Hand-picked moment (" + (k.by === "claude" ? "an example" : "marked by you") + "), taken from " : "Found automatically; the reference picture is from ") + lab(k.src) + "."));
-    info.appendChild(H("p", "", "Found in " + k.nOk + " of " + NR + " runs" + (k.nYou ? " (" + k.nYou + " set by you)" : "") + (k.nMaybe ? ", plus " + k.nMaybe + " unsure (dashed frame)" : "") + ". About " + k.pos.toFixed(1) + " s after the start." + (k.noise ? " Timing error of this landmark: about ±" + k.noise + " s." : "")));
+    info.appendChild(H("p", "", "Found in " + k.nOk + " of " + NR + " runs" + (k.nYou ? " (" + k.nYou + " set by you)" : "") + (k.nMaybe ? ", plus " + k.nMaybe + " unsure (orange bottom)" : "") + ". About " + k.pos.toFixed(1) + " s after the start." + (k.noise ? " Timing error of this landmark: about ±" + k.noise + " s." : "")));
     info.appendChild(H("p", "", "Wrong or missing for one athlete? Open the athlete, step to this place, and press “📍 Set " + k.id + " here” under the video."));
   }
   if (k.refCut) info.appendChild(H("p", "", "⚠ This moment sits on a camera cut, so the matches are not reliable."));
@@ -976,8 +1015,7 @@ function renderDetail() {
     yours.forEach(r => { const x = H("button", "btn", lab(r.bib) + " ✕"); x.type = "button"; x.title = "Remove your mark for " + who(r); x.addEventListener("click", () => dropHit(k.id, r)); row.appendChild(x); });
     info.appendChild(row); }
   const ref = players.B.run || BY[REFBIB], hr = k.hits[ref.bib];
-  info.appendChild(H("p", "muted", (hr ? "Sorted by time. The gap is against " + lab(ref.bib) + " in the right video (positive = slower)." : lab(ref.bib) + " in the right video has no picture of this place, so no gap is shown.")
-    + " Click an athlete here, or in the list on the left, to open that athlete at this place."));
+  info.appendChild(H("p", "muted", (hr ? "Sorted by time. The gap is against " + lab(ref.bib) + " in the right video (positive = slower)." : lab(ref.bib) + " in the right video has no picture of this place, so no gap is shown.")));
   if (k.mine) { const del = H("button", "btn", "Delete this landmark"); del.type = "button"; del.addEventListener("click", () => dropMark(k.id)); info.appendChild(del); }
   else if (k.kind === "moment") { const del = H("button", "btn", "Delete this moment"); del.type = "button"; del.addEventListener("click", async () => {
       try { await fetch("api/moments", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({delete: k.id})}); } catch (e) {}
@@ -986,10 +1024,15 @@ function renderDetail() {
   const found = RUNS.filter(r => k.hits[r.bib]).sort((a, b) => (k.hits[a.bib].t - startOf(a)) - (k.hits[b.bib].t - startOf(b)));
   const gapOf = (r, e) => { if (!hr || r === ref) return ["", ""]; const d = e - (hr.t - startOf(ref)); return [sgn(d), d > 0.05 ? "pos" : d < -0.05 ? "neg" : ""]; };
   const plain = cloud ? found.filter(r => k.hits[r.bib].cls === "est") : [];     // the hosted site has no picture of an estimated place: those go into a compact list
+  const how = H("div", "howto");                     // say plainly what a click on an athlete does
+  how.appendChild(H("b", "", "👆 Move the pointer to an athlete and click."));
+  how.appendChild(document.createTextNode(" The athlete opens in the left video at this place, and the right video goes to the same place. A click in the athlete list does the same while this landmark is selected."));
+  [["ok", "green bottom: reliable match"], ["mid", "orange bottom: unsure, check the picture"]].forEach(([c, t]) => { const key = H("span", "key"); key.appendChild(H("i", "sw " + c)); key.appendChild(document.createTextNode(t)); how.appendChild(key); });
+  box.appendChild(how);
   const g = H("div", "cards");
   found.filter(r => plain.indexOf(r) < 0).forEach(r => { const h = k.hits[r.bib], e = h.t - startOf(r), you = h.by === "you", est = h.cls === "est", [gt, gc] = gapOf(r, e);
-    const c = card(r, h.t, e.toFixed(2) + " s" + (you ? " ✓" : est ? " ≈" : ""), gt, gc, !good(h), () => jumpTo(k, r), you ? (h.img || "set by you") : null);
-    if (you) { c.classList.add("you"); c.title = "Set by you"; } else if (est) c.title = "Estimated from the neighbouring landmarks";
+    const c = card(r, h.t, e.toFixed(2) + " s" + (you ? " ✓" : est ? " ≈" : ""), gt, gc, you ? "q-you" : est ? "q-est" : good(h) ? "q-ok" : "q-maybe", () => jumpTo(k, r), you ? (h.img || "set by you") : null);
+    c.title = you ? "Set by you" : est ? "Estimated from the neighbouring landmarks" : good(h) ? "Reliable match" : "Unsure match: check the picture";
     g.appendChild(c); });
   if (g.childNodes.length) box.appendChild(g);
   if (plain.length) {
@@ -1024,7 +1067,7 @@ $("#sortSel").addEventListener("change", e => { sortMode = e.target.value; rende
 $("#onlyCheck").addEventListener("change", e => { onlyCheck = e.target.checked; renderHeads(); drawTracks(); });
 document.addEventListener("keydown", e => {
   if (!tourEl.hidden) return;
-  if (!active || !active.run || e.target.closest("input,select,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!active || !active.run || !e.target.closest || e.target.closest("input,select,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); active.step((e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 6 : 1)); }
   else if (e.key === " ") { if (e.target.closest("button")) return; e.preventDefault(); if (active.v.paused) active.v.play().catch(() => {}); else active.v.pause(); }
   else if (e.key === "Enter" && !e.target.closest("button")) { e.preventDefault(); saveAnn(active.run, "corrected", {start: +active.T().toFixed(3)}); }
@@ -1032,35 +1075,111 @@ document.addEventListener("keydown", e => {
 let lastW = 0;
 new ResizeObserver(() => { const w = $("#tracks").clientWidth; if (w === lastW) return; lastW = w; drawRuler(); drawTracks(); players.A.drawScrub(); players.B.drawScrub(); }).observe($("#tracks"));
 
+/* ================= small help boxes ================= */
+// A grey "?" opens a short explanation next to it. One box at a time; a click elsewhere or Escape closes it.
+const pop = $("#pop"); let popFor = null;
+function closePop() { if (popFor) popFor.setAttribute("aria-expanded", "false"); popFor = null; pop.hidden = true; }
+function openPop(btn, build) {
+  if (popFor === btn) { closePop(); return; } closePop();
+  pop.textContent = ""; build(pop); pop.hidden = false; popFor = btn; btn.setAttribute("aria-expanded", "true");
+  const q = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  pop.style.left = clamp(q.left - 24, 8, Math.max(8, innerWidth - w - 8)) + "px";
+  pop.style.top = (q.bottom + 6 + h <= innerHeight - 8 ? q.bottom + 6 : Math.max(8, q.top - h - 6)) + "px";
+}
+function qBtn(label, build) {
+  const b = H("button", "q", "?"); b.type = "button"; b.title = label; b.setAttribute("aria-label", label); b.setAttribute("aria-expanded", "false");
+  b.addEventListener("click", ev => { ev.stopPropagation(); openPop(b, build); b.blur(); }); return b;
+}
+document.addEventListener("pointerdown", ev => { if (!pop.hidden && !pop.contains(ev.target) && !(ev.target.closest && ev.target.closest(".q"))) closePop(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !pop.hidden) closePop(); });
+addEventListener("resize", closePop);
+const START_HELP = [
+  ["clock", "Read from the clock that the broadcast shows on screen, to about ±0.05 s."],
+  ["manual", "Checked frame by frame on a close-up of the start gate while this page was prepared: one or two frames."],
+  ["auto", "Computed automatically from the picture at the start gate, to about ±0.06 s."],
+  ["lm", "No clear picture of the start. Estimated from the landmarks this athlete passed. Please check it."],
+  ["weak", "The program could not decide. Please check it."],
+  ["corrected", "You pressed “Set start here” on a frame. Kept in this browser; “Reset” takes it back."],
+  ["ok", "You pressed “✓ Start is right”. The time itself did not change."],
+  ["unseen", "You marked that the start gate cannot be seen. The computed start is kept."]];
+function startHelp(box, now) {                       // what the small label next to a start time means
+  box.appendChild(H("h4", "", "Where a start time comes from"));
+  const used = {}; RUNS.forEach(r => { used[startInfo(r).kind] = 1; }); const ul = H("ul");
+  START_HELP.forEach(([kind, txt]) => { if (!used[kind] && ["corrected", "ok", "unseen"].indexOf(kind) < 0) return;      // the labels this page can show
+    const li = H("li", kind === now ? "now" : ""); li.appendChild(H("span", "chip " + KIND[kind][1], KIND[kind][0])); li.appendChild(document.createTextNode(txt)); ul.appendChild(li); });
+  box.appendChild(ul);
+  box.appendChild(H("p", "", "Every time on this page counts from the start, so a wrong start shifts all times of that athlete. A ⚠ means the start disagrees with what the landmarks suggest."));
+}
+function pickHelp(box) {                             // every way to put an athlete into a video
+  box.appendChild(H("h4", "", "More ways to choose an athlete")); const ul = H("ul", "plain");
+  ["This menu: the athlete for this video. The right video starts with the fastest run (the winner) as the benchmark.",
+   "The athlete list under the videos: click a name for the left video, Shift+click for the right video.",
+   "A landmark: click a landmark picture, then any athlete in the panel that opens. That athlete opens on the left at that place.",
+   "The timeline: click a dot on an athlete's track. That athlete opens on the left at that landmark, and the right video goes to the same place."
+  ].forEach(t => ul.appendChild(H("li", "", t)));
+  box.appendChild(ul);
+}
+
 /* ================= guide ================= */
 // A short tour over the real page: each step lights up the part it talks about. It opens on the first visit;
 // the "? Guide" button brings it back. Arrow keys and a sideways swipe move between steps.
 const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-let tourK = null;
+const nap = ms => new Promise(r => setTimeout(r, ms));
+const tourEl = $("#tour"), tHole = $("#tourHole"), tCard = $("#tourCard"), tCur = $("#tourCur"), SEEN = "guide-seen-v3";
+// tourFocus: where the light is while a step plays (otherwise the step's own `sel`); tourRun changes with every step, so a play that is still waiting stops
+let tourAt = 0, swipeX = null, tourK = null, tourFocus = null, tourRun = 0, curAt = null;
 function tourMark() {                                // the landmark the guide clicks as an example: one that both athletes on screen have
   const A = players.A.run, B = players.B.run, ks = marks().filter(k => k.kind === "auto" && A && B && good(k.hits[A.bib]) && good(k.hits[B.bib]));
   return ks.find(k => k.id === SG.tour_mark) || ks.slice().sort((x, y) => y.nOk - x.nOk)[0] || null;
 }
+const tourName = () => { const k = tourK && markById(tourK); return k ? "<b>" + esc(k.id) + "</b>" + (k.name && k.name !== k.id ? " (" + esc(k.name) + ")" : "") : "a landmark"; };
+async function curTo(el, run) {                      // the guide's own pointer glides to `el`; false when the step was left meanwhile
+  const q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height * 0.55;
+  if (tCur.hidden) { const from = curAt || [innerWidth * 0.5, innerHeight * 0.55]; tCur.style.transition = "none"; tCur.style.transform = "translate(" + from[0] + "px," + from[1] + "px)";
+    tCur.hidden = false; tCur.getBoundingClientRect(); tCur.style.transition = ""; await nap(80); }
+  tCur.style.transform = "translate(" + x + "px," + y + "px)"; curAt = [x, y];
+  await nap(matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 1050); return tourRun === run;
+}
+async function curClick(run) { tCur.classList.remove("click"); tCur.getBoundingClientRect(); tCur.classList.add("click"); await nap(420); return tourRun === run; }
 const TOUR = [
-  {t: "Two runs, side by side", wide: true, sel: "#monitors", h: "<p class='big'>Watch two athletes on the same course at the same time, and see where time is won or lost.</p><ul><li><b>Right video</b>: the fastest run, as the benchmark. <b>Left video</b>: the athlete you choose.</li><li>The two videos <b>play together</b> and stay at the same place on the course.</li><li>The box in the corner of each video shows the time, the gap to the other athlete and the pace.</li></ul><p class='muted'>Nine short steps. The <b>? Guide</b> button brings this back at any time.</p>"},
-  {t: "1 · Pick two athletes", sel: "#monitors .plHead", h: "<p>Each video has its own menu at the top right. Choose the athlete there.</p><ul><li><b>Right</b> starts with the fastest run, so there is always a benchmark.</li><li><b>Left</b> is your athlete.</li><li>Or click a name in the list at the bottom: a click loads it on the left, <span class='kbd'>Shift</span>+click on the right.</li></ul>"},
+  {t: "Two runs, side by side", wide: true, sel: "#monitors", tags: true, h: "<p class='big'>Watch two athletes on the same course at the same time, and see where time is won or lost.</p><ul><li><b>Left video</b>: the athlete you choose. <b>Right video</b>: the fastest run (the winner) by default, as the benchmark.</li><li>The two videos <b>play together</b> and stay at the same place on the course.</li><li>The box in the corner of each video shows the time, the gap to the other athlete and the pace.</li></ul><p class='muted'>Ten short steps. The <b>? Guide</b> button brings this back at any time.</p>"},
+  {t: "1 · Pick two athletes", sel: "#monitors .plHead", h: "<p>Each video has its own menu at the top right. <b>Left</b> is the athlete you choose. <b>Right</b> starts with the fastest run (the winner), so there is always a benchmark; you can change it too.</p><p>More ways to choose:</p><ul><li><b>The athlete list</b> under the videos: a click on a name loads it on the left, <span class='kbd'>Shift</span>+click on the right.</li><li><b>A landmark</b>: click a landmark picture, then any athlete in the panel that opens. That athlete opens on the left <i>at that place</i>.</li><li><b>The timeline</b>: click a dot on an athlete's track. That athlete opens on the left at that landmark.</li></ul><p class='muted'>The grey <b>?</b> next to each menu repeats this list.</p>"},
   {t: "2 · Read the box in the corner", sel: "#plA .ov", h: "<ul><li><b>Time</b>: seconds since this athlete left the start gate.</li><li><b>vs Bib …</b>: the gap to the athlete in the other video <i>at this same place on the course</i>. <span class='g pos'>Red, +</span> means behind. <span class='g neg'>Green, −</span> means ahead.</li><li><b>Pace here</b>: faster or slower than the other athlete over the last few seconds of course.</li><li><b>Speed</b>: the official speed-trap value, in races that have one.</li></ul><p class='muted'>Gap and pace are estimates from the video: usually within about 0.3 s, and up to about 0.6 s where landmarks are far apart. The official time and average speed next to the name are exact.</p>"},
   {t: "3 · Play the two runs together", sel: "#linkSeg", also: "#plA .row:not(.pick):not(.startRow)", h: "<ul><li><b>Linked · same place</b> keeps both videos at the same spot on the course, so you see both athletes in the same turn.</li><li><b>Linked · same time</b> shows both at the same time after their start, so the gap shows as distance.</li><li><span class='kbd'>Space</span> plays or pauses. <span class='kbd'>←</span> <span class='kbd'>→</span> step one frame; with <span class='kbd'>Shift</span>, 0.1 s.</li><li>Drag the bar under a video to move through the run. The video you touched last leads, the other follows.</li></ul>"},
-  {t: "4 · Landmarks: places on the course", sel: ".ruler", h: "<p>A landmark is a place on the course that the program recognised in many runs. The pictures above the timeline are the landmarks, in course order. The number under each one says in how many runs it was found, for example <b>58/64</b>.</p><ul class='covL'><li><i class='cv hi'></i><b>Green, solid frame</b>: found in 80% of runs or more. Comparisons here are well supported.</li><li><i class='cv mid'></i><b>Orange, dashed frame</b>: found in 40–80%. Check that both of your athletes have it.</li><li><i class='cv lo'></i><b>Grey frame</b>: found in fewer than 40%. Treat gaps here with care.</li></ul><p>Next: what a click on a landmark does.</p>"},
-  {t: "5 · Click a landmark, then an athlete", sel: "#monitors",
-   enter: () => { const k = tourMark(); tourK = k ? k.id : null; if (k) { setActive(players.A); jumpTo(k, players.A.run, players.A); } },
-   h: () => { const k = tourK && markById(tourK), nm = k ? "<b>" + esc(k.id) + "</b>" + (k.name && k.name !== k.id ? " (" + esc(k.name) + ")" : "") : "";
-     return (k ? "<p>We just clicked the landmark " + nm + " for you. <b>Both videos jumped to that place</b>: each athlete at the same spot on the course.</p>" : "")
-       + "<p>You do it in two clicks:</p><ol><li><b>Click a landmark picture</b> above the timeline. It gets a blue ring, and a panel below the timeline lists every athlete at that place, fastest first.</li><li><b>Then click an athlete</b>, in that panel or in the list on the left. The athlete opens in the left video at this place (<span class='kbd'>Shift</span>+click: in the right video), and the other video goes to the same place.</li></ol><p class='muted'>A click on a dot in an athlete's track does both at once.</p>"; }},
-  {t: "6 · Add your own landmark", sel: "#plA .row:not(.pick):not(.startRow)", h: "<p>Is the place you care about not among the landmarks? Add it.</p><ol><li>Pause on the frame. Step with <span class='kbd'>←</span> <span class='kbd'>→</span> until it is exact.</li><li>Press <b>📌 Add landmark</b> and give it a name, for example <i>compression before the jump</i>.</li><li>It appears in the picture row and on <b>every athlete's track</b>: a solid mark where you set it, hollow marks for the other athletes, placed by the neighbouring landmarks. Click it like any landmark to bring both videos there.</li><li>For an exact comparison, set it for the second athlete too: select the landmark, open the athlete, step to the same place and press <b>📍 Set … here</b>. The same button corrects an automatic landmark for one athlete.</li></ol><p class='muted'>Landmarks you add or set are kept in this browser only.</p>"},
-  {t: "7 · Check a start, and correct it", sel: "#plA .startRow", h: "<p>Every time on this page counts from the start, so a wrong start shifts everything for that athlete.</p><ol><li>Press <b>⏮ Start</b>, then <b>🔍 Zoom on start</b>.</li><li>Step with <span class='kbd'>←</span> <span class='kbd'>→</span> to the frame where the athlete pushes through the gate.</li><li>Press <b>Set start here</b>. Times, gaps and the timeline update at once.</li></ol><p><b>✓ Start is right</b> confirms a start without changing it. <b>Reset</b> goes back. The small label says where a start comes from: <span class='chip ok'>clock</span> broadcast clock, <span class='chip auto'>auto</span> computed, <span class='chip warn'>estimated</span> please check, <span class='chip ok'>set by you</span>.</p><p class='muted'>On this site your corrections are kept in this browser only.</p>"},
-  {t: "8 · Loading, and where the details are", sel: "#plA .ld", also: "#reportLink, #helpBtn", h: "<ul><li>The strip under each video shows the download. After <b>✓ Fully downloaded</b>, jumps and frame steps are instant. Before that the video may stutter.</li><li><b>Detailed report</b> has the method, the benchmark against official times, the known limits, and what frame-by-frame AI reading would add and cost.</li><li><b>? Guide</b> brings this guide back.</li></ul>"}
+  {t: "4 · Landmarks: places on the course", sel: ".ruler", h: "<p>A landmark is a place on the course that the program recognised in many runs. The pictures above the timeline are the landmarks, in course order. The label under each one says in how many runs it was found, for example <b>58/64</b>.</p><ul class='covL'><li><i class='cv hi'></i><b>Green</b> (solid frame, green label): found in 80% of runs or more. Comparisons here are well supported.</li><li><i class='cv mid'></i><b>Orange</b> (dashed frame, orange label): found in 40–80%. Check that both of your athletes have it.</li><li><i class='cv lo'></i><b>Grey</b>: found in fewer than 40%. Treat gaps here with care.</li></ul><p>Next: what a click on a landmark does.</p>"},
+  {t: "5 · Click a landmark", sel: ".ruler",
+   enter: () => { const k = tourMark(); tourK = k ? k.id : null; if (selId) { selId = null; renderAll(); } $(".lower").scrollTop = 0; },
+   h: () => "<p><b>Watch the pointer:</b> it clicks the picture of " + tourName() + " for you.</p><ul><li>The picture gets a blue ring.</li><li>A panel opens under the timeline. It shows <b>every athlete at that place</b>, fastest first: the time since the start, and the gap to the athlete in the right video.</li><li><i class='sw ok'></i>Green bottom: a reliable match. <i class='sw mid'></i>Orange bottom: the program is unsure, so look at the picture.</li></ul>",
+   play: async run => {
+     const k = tourK && markById(tourK); if (!k) return; await nap(700); if (tourRun !== run) return;
+     const th = [...document.querySelectorAll("#thumbs .th")].find(b => b.dataset.id === k.id); if (!th) return;
+     if (!(await curTo(th, run)) || !(await curClick(run))) return;
+     selId = k.id; renderAll();                      // what the click does: the landmark is selected and its panel opens
+     await nap(350); if (tourRun !== run) return;
+     tCur.hidden = true; tourFocus = "#detail"; $("#detail").scrollIntoView({block: "start"}); placeTour(); requestAnimationFrame(placeTour);
+   }},
+  {t: "6 · Then click an athlete", sel: "#detail", block: "start",
+   enter: () => { let k = tourK && markById(tourK); if (!k) { k = tourMark(); tourK = k ? k.id : null; } if (k && selId !== k.id) { selId = k.id; renderAll(); } },
+   h: () => { const A = players.A.run; return "<p><b>Watch again:</b> the pointer clicks " + (A ? "<b>" + esc(lab(A.bib)) + "</b>" : "an athlete") + " in the panel of " + tourName() + ".</p><ul><li><b>Both videos jump to that place</b>: the athlete you clicked on the left, the other video at the same place.</li><li>Click any other athlete to open that athlete on the left at this place.</li><li>While a landmark is selected, a click in the athlete list does the same (<span class='kbd'>Shift</span>+click: right video). A click on a dot in an athlete's track does it in one step.</li></ul>"; },
+   play: async run => {
+     const k = tourK && markById(tourK), A = players.A; if (!k || !A.run) return;
+     $("#detail").scrollIntoView({block: "start"}); placeTour(); await nap(700); if (tourRun !== run) return;
+     const c = [...document.querySelectorAll("#detail .card")].find(x => +x.dataset.bib === A.run.bib);
+     if (c) { c.scrollIntoView({block: "nearest"}); placeTour(); await nap(250); if (tourRun !== run) return; if (!(await curTo(c, run)) || !(await curClick(run))) return; }
+     setActive(A); jumpTo(k, A.run, A);              // what the click does: both videos go to this landmark
+     await nap(450); if (tourRun !== run) return;
+     tCur.hidden = true; tourFocus = "#monitors"; placeTour(); requestAnimationFrame(placeTour);
+   }},
+  {t: "7 · Add your own landmark", sel: "#plA .row:not(.pick):not(.startRow)", h: "<p>Is the place you care about not among the landmarks? Add it.</p><ol><li>Pause on the frame. Step with <span class='kbd'>←</span> <span class='kbd'>→</span> until it is exact.</li><li>Press <b>📌 Add landmark</b> and give it a name, for example <i>compression before the jump</i>.</li><li>It appears in the picture row and on <b>every athlete's track</b>: a solid mark where you set it, hollow marks for the other athletes, placed by the neighbouring landmarks. Click it like any landmark to bring both videos there.</li><li>For an exact comparison, set it for the second athlete too: select the landmark, open the athlete, step to the same place and press <b>📍 Set … here</b>. The same button corrects an automatic landmark for one athlete.</li></ol><p class='muted'>Landmarks you add or set are kept in this browser only.</p>"},
+  {t: "8 · Check a start, and correct it", sel: "#plA .startRow", h: "<p>Every time on this page counts from the start, so a wrong start shifts everything for that athlete.</p><ol><li>Press <b>⏮ Start</b>, then <b>🔍 Zoom on start</b>.</li><li>Step with <span class='kbd'>←</span> <span class='kbd'>→</span> to the frame where the athlete pushes through the gate.</li><li>Press <b>Set start here</b>. Times, gaps and the timeline update at once.</li></ol><p><b>✓ Start is right</b> confirms a start without changing it. <b>Reset</b> goes back. The small label says where a start comes from: <span class='chip ok'>clock</span> broadcast clock, <span class='chip auto'>auto</span> computed, <span class='chip warn'>estimated</span> please check, <span class='chip ok'>set by you</span>. The grey <b>?</b> next to the label explains each one.</p><p class='muted'>On this site your corrections are kept in this browser only.</p>"},
+  {t: "9 · Loading, and where the details are", sel: "#plA .ld", also: "#reportLink, #helpBtn", h: "<ul><li>The strip under each video shows the download. After <b>✓ Fully downloaded</b>, jumps and frame steps are instant. Before that the video may stutter.</li><li><b>Detailed report</b> has the method, the benchmark against official times, the known limits, and what frame-by-frame AI reading would add and cost.</li><li><b>? Guide</b> brings this guide back.</li></ul>"}
 ];
-const tourEl = $("#tour"), tHole = $("#tourHole"), tCard = $("#tourCard"), SEEN = "guide-seen-v2";
-let tourAt = 0, swipeX = null;
-const tourTargets = st => (st.sel ? [...document.querySelectorAll(st.sel)] : []).concat(st.also ? [...document.querySelectorAll(st.also)] : []).filter(e => e.getClientRects().length);
+const tourTargets = st => { const sel = tourFocus || st.sel;
+  return (sel ? [...document.querySelectorAll(sel)] : []).concat(!tourFocus && st.also ? [...document.querySelectorAll(st.also)] : []).filter(e => e.getClientRects().length); };
 function placeTour() {
   if (tourEl.hidden) return; const st = TOUR[tourAt], els = tourTargets(st);
+  if (st.tags) [["A", "#plA .vwrap"], ["B", "#plB .vwrap"]].forEach(([key, at]) => { const tag = $("#tourTag" + key), q = $(at).getBoundingClientRect();     // a label on each video
+    tag.style.left = clamp(q.left + (q.width - tag.offsetWidth) / 2, 8, Math.max(8, innerWidth - tag.offsetWidth - 8)) + "px"; tag.style.top = (q.bottom - tag.offsetHeight - 12) + "px"; });
   if (!els.length) { tHole.classList.add("none"); tHole.removeAttribute("style"); tCard.style.left = Math.max(12, (innerWidth - tCard.offsetWidth) / 2) + "px"; tCard.style.top = Math.max(12, (innerHeight - tCard.offsetHeight) / 2) + "px"; return; }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   els.forEach(e => { const q = e.getBoundingClientRect(); x0 = Math.min(x0, q.left); y0 = Math.min(y0, q.top); x1 = Math.max(x1, q.right); y1 = Math.max(y1, q.bottom); });
@@ -1071,15 +1190,19 @@ function placeTour() {
   tCard.style.left = clamp(x1 - x0 > cw ? x0 + (x1 - x0 - cw) / 2 : x0, 12, Math.max(12, innerWidth - cw - 12)) + "px"; tCard.style.top = top + "px";
 }
 function showTour(i) {
-  tourAt = clamp(i, 0, TOUR.length - 1); const st = TOUR[tourAt], last = tourAt === TOUR.length - 1; tourEl.hidden = false;
-  if (st.enter) st.enter();                         // a step may act on the page first, to show what a click does
+  tourAt = clamp(i, 0, TOUR.length - 1); const st = TOUR[tourAt], last = tourAt === TOUR.length - 1, run = ++tourRun; tourEl.hidden = false;
+  closePop(); tourFocus = null; tCur.hidden = true;
+  if (st.enter) st.enter();                         // a step may prepare the page first
   tCard.classList.toggle("wide", !!st.wide); $("#tourTitle").textContent = st.t; $("#tourBody").innerHTML = typeof st.h === "function" ? st.h() : st.h;
+  $("#tourTagA").hidden = $("#tourTagB").hidden = !st.tags;
+  if (st.tags) { $("#tourTagA").textContent = "LEFT · the athlete you choose"; $("#tourTagB").textContent = "RIGHT · the fastest run (the winner), by default"; }
   const dots = $("#tourDots"); dots.textContent = ""; TOUR.forEach((_, k) => dots.appendChild(H("i", k === tourAt ? "on" : "")));
   $("#tourPrev").hidden = tourAt === 0; $("#tourSkip").hidden = last; $("#tourNext").textContent = tourAt === 0 ? "Show me" : last ? "Start comparing" : "Next";
-  const els = tourTargets(st); if (els.length) els[0].scrollIntoView({block: "center", inline: "nearest"});
+  const els = tourTargets(st); if (els.length) els[0].scrollIntoView({block: st.block || "center", inline: "nearest"});
   placeTour(); requestAnimationFrame(placeTour); $("#tourNext").focus();
+  if (st.play) st.play(run);                        // then it may show a click: the guide's pointer moves, clicks, and the page answers
 }
-function closeTour() { tourEl.hidden = true; try { localStorage.setItem(SEEN, "1"); } catch (e) {} }
+function closeTour() { tourRun++; tourEl.hidden = true; tCur.hidden = true; curAt = null; $(".lower").scrollTop = 0; try { localStorage.setItem(SEEN, "1"); } catch (e) {} }
 $("#tourNext").addEventListener("click", () => { if (tourAt === TOUR.length - 1) closeTour(); else showTour(tourAt + 1); });
 $("#tourPrev").addEventListener("click", () => showTour(tourAt - 1));
 $("#tourSkip").addEventListener("click", closeTour);
@@ -1095,6 +1218,7 @@ if (SG.races) SG.races.forEach(q => { const a = H("a", "", q.label); a.href = q.
 if (SG.report) { $("#reportLink").href = SG.report; $("#reportLink").hidden = false; }
 document.body.classList.toggle("nosv", !!SG.no_start_views);
 if (SG.notice) { $("#notice").textContent = SG.notice; $("#notice").hidden = false; }
+{ const hd = $(".rulerL span"); hd.textContent = "Athlete · result · start "; hd.appendChild(qBtn("What the start labels mean", box => startHelp(box, null))); }
 
 players.A = makePlayer("A"); players.B = makePlayer("B");
 (async () => {
@@ -1106,7 +1230,7 @@ players.A = makePlayer("A"); players.B = makePlayer("B");
   let seen = false; try { seen = !!localStorage.getItem(SEEN); } catch (e) {}
   if (!seen && !/[#&]noguide/.test(location.hash)) showTour(0);
 })();
-window.__sg = {players, marks, startOf, BY, tour: {show: showTour, close: closeTour, steps: TOUR.length}, state: () => ({link, selId, active: active && active.key, ann, moments: moments.length, cloud}), myMarks: () => JSON.parse(JSON.stringify(myMarks)),
+window.__sg = {players, marks, startOf, BY, tour: {show: showTour, close: closeTour, steps: TOUR.length, at: () => tourAt, focus: () => tourFocus}, state: () => ({link, selId, active: active && active.key, ann, moments: moments.length, cloud}), myMarks: () => JSON.parse(JSON.stringify(myMarks)),
   clips: () => [...CLIPS.values()].map(e => ({clip: e.url.split("/").pop(), state: e.state, got: e.got, total: e.total, rate: Math.round(e.rate), held: e.held, users: clipUsers(e).map(P => P.key).join("")})),
   whole: () => wholeClips};
 })();

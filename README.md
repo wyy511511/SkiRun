@@ -20,7 +20,7 @@ A coaching tool that turns one broadcast video of a ski race into a side-by-side
 - **Click a landmark, then an athlete.** A click on a landmark picture lists every athlete at that place; a click on an athlete, there or in the athlete list, opens that athlete at the place and brings the other video to the same place.
 - **Landmarks by hand.** "Add landmark" turns the frame on screen into a new landmark with a name; it appears on every athlete's track (estimated for the others). "Set … here" fixes any landmark for one athlete. Where both athletes are set by hand, the gap shown at that place is the marked one.
 - **Start correction.** Step to the frame where the athlete leaves the gate and press "Set start here". Everything for that athlete is recomputed at once.
-- **A guide** that opens on the first visit and walks through these steps; the "? Guide" button brings it back.
+- **A guide** that opens on the first visit and walks through these steps; its own pointer clicks a landmark and then an athlete to show what happens. The "? Guide" button brings it back. A grey "?" next to a start label or an athlete menu explains that one thing.
 
 ## Approach in short
 
@@ -105,7 +105,7 @@ The scoring commands are in section 7 of the report.
 
 ## Who looked at what
 
-- **Downhill:** no person and no AI model looked at frames. The clock was read by a text-recognition script after the blind result was frozen.
+- **Downhill:** while the data on the pages were produced and scored, no person and no AI model looked at frames. The clock was read by a text-recognition script after the blind result was frozen. Since the page went live on 30 Nov 2026 the project owner has used it like any visitor, and sent the AI assistant three screenshots of the interface that show small Downhill pictures. They were used for interface work only; no Downhill data was changed because of them, and the landmarks there still have no names.
 - **Super-G:** during development an AI assistant looked at frames to name the 22 landmarks, to sort the 31 starts by camera type, and to set four starts frame by frame. These are labelled on the page.
 - **Code:** written with an AI coding assistant (Claude Code) under the project owner's direction.
 

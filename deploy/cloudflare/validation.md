@@ -141,3 +141,14 @@ What changed: the player page is English only and has a first-visit guide, a men
 - The cancelled-request probe again, 40 rounds each on `/dh/` and on `/downhill/`: every later request answered 206 (before the fix 5 of 40 rounds on `/dh/` ended in 503).
 - `marks-check.mjs` on the live Super-G page and on the live Downhill page (no screenshots): 27 of 27 on both. `calib-check.mjs` on the live Downhill page: passed. `smoke.py`: passed.
 - Not re-run on the live site: `site-check.mjs` and `stream-check.mjs` (both passed against the local Worker with the same page and the real media, see above).
+
+
+## 2026-11-30, later that night: help boxes, coloured landmark panel, a guide whose pointer clicks
+
+Asked for by the project owner after a look at the live Downhill page.
+
+- A grey "?" next to each start label ("clock", "auto", "set by you" and so on) opens a list of what the labels mean, with the current one marked. The same list opens from the header of the athlete list. A "?" next to each athlete menu lists four ways to choose an athlete: the menu, the athlete list, a landmark's panel, a dot on the timeline.
+- Landmark panel: a line at the top says what a click on an athlete does; reliable matches have a green bottom, unsure ones an orange bottom (instead of a dashed frame); a card shows "Open on the left at this place" under the pointer. The labels under the landmark pictures are coloured green, orange or grey as well.
+- Guide, now ten steps: the first step labels the two videos ("LEFT · the athlete you choose", "RIGHT · the fastest run (the winner), by default") and names the left one first. In step 5 the guide's own pointer moves to a landmark picture and clicks it, and the light moves to the landmark's panel. In step 6 the pointer clicks the left athlete in that panel and both videos jump there. With "reduce motion" set, the pointer does not glide; it appears at its target and rests before the click.
+- Checks: `marks-check.mjs` (34 checks now) against the local Worker with the real media: passed on the Super-G and the Downhill page; `calib-check.mjs` passed on Downhill; `site-check.mjs` 84 of 84 on Super-G. Deployed as version `c1ec6aaa`; `marks-check.mjs` passed on both live pages, `smoke.py` passed.
+- The three screenshots the project owner sent show small Downhill pictures. They were used for interface work only (see "Who looked at what" in the README).

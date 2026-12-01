@@ -11,6 +11,7 @@ p.on(m => { if (m.method === 'Runtime.exceptionThrown') errs.push(m.params.excep
   if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errs.push(m.params.args.map(a => a.value ?? a.description).join(' ')); });
 const check = (name, ok, detail) => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'FAIL  ') + name + (detail === undefined ? '' : ' | ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)))); };
 await p.send('Emulation.setDeviceMetricsOverride', {width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false});
+await p.send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});      // so that the guide's pointer glides, whatever this machine is set to
 const ready = () => p.waitFor(`window.__sg && __sg.players.A.v.readyState >= 2 && __sg.players.B.v.readyState >= 2`, 60000);
 const open = async () => { await p.nav('about:blank'); await p.nav(base); return ready(); };
 const PRE = `const nap = ms => new Promise(r => setTimeout(r, ms)), A = __sg.players.A, B = __sg.players.B, mark = id => __sg.marks().find(x => x.id === id),
@@ -19,27 +20,59 @@ const PRE = `const nap = ms => new Promise(r => setTimeout(r, ms)), A = __sg.pla
 const run = body => p.evalJS(`(async () => { ${PRE} ${body} })()`);
 
 await open();
-await p.evalJS(`['my-landmarks-v1:' + location.pathname.replace(/[^/]*$/, ''), 'guide-seen-v2', 'sg-whole-clip-v1'].forEach(k => localStorage.removeItem(k))`);
+await p.evalJS(`['my-landmarks-v1:' + location.pathname.replace(/[^/]*$/, ''), 'guide-seen-v3', 'sg-whole-clip-v1'].forEach(k => localStorage.removeItem(k))`);
 check('page ready', await open());
 
 // ---- the guide ----
 check('the guide opens on a first visit', await p.evalJS(`!document.querySelector('#tour').hidden`));
-const steps = await p.evalJS(`__sg.tour.steps`); check('the guide has nine steps', steps === 9, steps);
+const steps = await p.evalJS(`__sg.tour.steps`); check('the guide has ten steps', steps === 10, steps);
 for (let i = 0; i < steps; i++) {
-  await p.evalJS(`__sg.tour.show(${i})`); await p.sleep(i === 5 ? 3000 : 500);
-  const r = await p.evalJS(`(() => { const q = s => document.querySelector(s).getBoundingClientRect().toJSON(), h = q('#tourHole'), c = q('#tourCard'), m = q('#monitors');
+  await p.evalJS(`__sg.tour.show(${i})`);
+  if (i === 5) { await p.sleep(1750); if (shots) await p.shot(`${shots}/guide_5_pointer.png`); await p.sleep(2600); }     // the pointer glides to the landmark, clicks, the panel opens
+  else await p.sleep(i === 6 ? 5200 : 500);
+  const r = await p.evalJS(`(() => { const q = s => document.querySelector(s).getBoundingClientRect().toJSON(), h = q('#tourHole'), c = q('#tourCard'), m = q('#monitors'),
+      inside = (a, b) => a.left >= b.left - 2 && a.right <= b.right + 2 && a.top >= b.top - 2 && a.bottom <= b.bottom + 2;
     return {t: document.querySelector('#tourTitle').textContent, none: document.querySelector('#tourHole').classList.contains('none'), hole: [h.left, h.top, h.width, h.height].map(Math.round), card: [c.left, c.top, c.width, c.height].map(Math.round),
-      onScreen: c.left >= 0 && c.top >= 0 && c.right <= innerWidth + 1 && c.bottom <= innerHeight + 1, overMonitors: Math.abs(h.width - m.width) < 30 && h.height > m.height * 0.8}; })()`);
+      onScreen: c.left >= 0 && c.top >= 0 && c.right <= innerWidth + 1 && c.bottom <= innerHeight + 1, overMonitors: Math.abs(h.width - m.width) < 30 && h.height > m.height * 0.8, belowMonitors: h.top >= m.bottom - 12,
+      tags: ['A', 'B'].map(k => { const t = document.querySelector('#tourTag' + k); return t.hidden ? null : {text: t.textContent, onVideo: inside(t.getBoundingClientRect(), q('#pl' + k + ' .vwrap'))}; }),
+      pointerHidden: document.querySelector('#tourCur').hidden, focus: __sg.tour.focus()}; })()`);
   check(`step ${i} lights up a part of the page, card on screen`, !r.none && r.hole[2] > 20 && r.onScreen, `${r.t} | hole ${r.hole.join(',')} | card ${r.card.join(',')}`);
-  if (i === 0) check('the first step lights up both videos', r.overMonitors);
+  if (i === 0) check('the first step lights up both videos and labels them: left = your athlete, right = the fastest run', r.overMonitors && !!r.tags[0] && !!r.tags[1] && r.tags[0].onVideo && r.tags[1].onVideo && /LEFT/.test(r.tags[0].text) && /RIGHT.*fastest/.test(r.tags[1].text), r.tags);
+  if (i === 1) check('the labels on the videos are shown on the first step only', r.tags[0] === null && r.tags[1] === null);
   if (i === 5) {
-    const st = await run(`const s = __sg.state(), k = mark(s.selId); return {sel: s.selId, name: k && k.name, link: s.link, inText: !!k && document.querySelector('#tourBody').innerText.includes(k.id),
-      dA: k ? +(A.T() - k.hits[A.run.bib].t).toFixed(3) : null, dB: k ? +(B.T() - k.hits[B.run.bib].t).toFixed(3) : null, ring: document.querySelectorAll('#thumbs .th.sel').length};`);
-    check('step 5 clicks a landmark for the viewer and both videos are at it', !!st.sel && st.inText && st.ring === 1 && Math.abs(st.dA) < 0.03 && Math.abs(st.dB) < 0.03 && st.link === 'pos', st);
+    const st = await run(`const s = __sg.state(), k = mark(s.selId); return {sel: s.selId, inText: !!k && document.querySelector('#tourBody').innerText.includes(k.id), ring: document.querySelectorAll('#thumbs .th.sel').length,
+      panel: !document.querySelector('#detail').hidden && (document.querySelector('#detail h3') || {}).textContent, cards: document.querySelectorAll('#detail .card').length};`);
+    check('step 5: the guide\'s pointer clicks a landmark, and the light moves to its panel', !!st.sel && st.inText && st.ring === 1 && !!st.panel && st.cards > 0 && r.focus === '#detail' && r.belowMonitors && r.pointerHidden, {...st, focus: r.focus});
+  }
+  if (i === 6) {
+    const st = await run(`const s = __sg.state(), k = mark(s.selId); return {sel: s.selId, link: s.link, dA: k ? +(A.T() - k.hits[A.run.bib].t).toFixed(3) : null, dB: k ? +(B.T() - k.hits[B.run.bib].t).toFixed(3) : null};`);
+    check('step 6: the pointer clicks an athlete in the panel, both videos are at the landmark and lit up', !!st.sel && Math.abs(st.dA) < 0.03 && Math.abs(st.dB) < 0.03 && st.link === 'pos' && r.focus === '#monitors' && r.overMonitors && r.pointerHidden, {...st, focus: r.focus});
   }
   if (shots) await p.shot(`${shots}/guide_${i}.png`);
 }
 await p.evalJS(`__sg.tour.close()`);
+
+// ---- the landmark panel: green and orange bottoms, and a line that says what a click does ----
+const cards = await run(`const k = mark(__sg.state().selId), bg = c => c ? getComputedStyle(c.querySelector('div:last-child')).backgroundColor : null, lbl = document.querySelector('#thumbs .th.c-hi span');
+  return {id: k && k.id, nOk: k && k.nOk, nMaybe: k && k.nMaybe, ok: document.querySelectorAll('#detail .card.q-ok').length, unsure: document.querySelectorAll('#detail .card.q-maybe').length,
+    bgOk: bg(document.querySelector('#detail .card.q-ok')), bgUnsure: bg(document.querySelector('#detail .card.q-maybe')), how: (document.querySelector('#detail .howto') || {}).textContent || '',
+    hint: (document.querySelector('#detail .card') || {dataset: {}}).dataset.hint, tag: (document.querySelector('#detail .covTag') || {}).textContent, label: lbl ? getComputedStyle(lbl).backgroundColor : null, scrollTop: document.querySelector('.lower').scrollTop};`);
+check('in the landmark panel reliable matches have a green bottom and unsure ones an orange bottom', !!cards.id && cards.ok === cards.nOk && cards.unsure === cards.nMaybe && !!cards.bgOk && cards.bgOk !== 'rgba(0, 0, 0, 0)' && (cards.unsure === 0 || (!!cards.bgUnsure && cards.bgUnsure !== cards.bgOk)),
+  {id: cards.id, ok: cards.ok, unsure: cards.unsure, bgOk: cards.bgOk, bgUnsure: cards.bgUnsure});
+check('the panel says what a click on an athlete does, and the pictures\' labels are coloured', /Move the pointer to an athlete and click/.test(cards.how) && /Open on the left/.test(cards.hint || '') && /found in/.test(cards.tag || '') && !!cards.label && cards.label !== 'rgba(0, 0, 0, 0)' && cards.scrollTop === 0,
+  {hint: cards.hint, tag: cards.tag, label: cards.label});
+
+// ---- grey "?" help boxes ----
+const help = await run(`const pop = document.querySelector('#pop'); document.querySelector('#plA .startRow .q').click(); await nap(150);
+  const a = {open: !pop.hidden, title: (pop.querySelector('h4') || {}).textContent, labels: [...pop.querySelectorAll('li .chip')].map(c => c.textContent), now: (pop.querySelector('li.now .chip') || {}).textContent, chip: document.querySelector('#plA .startRow .chip').textContent};
+  document.body.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); await nap(100); const closed = pop.hidden;
+  document.querySelector('#plA .plHead .q').click(); await nap(150); const b = {open: !pop.hidden, title: (pop.querySelector('h4') || {}).textContent, ways: pop.querySelectorAll('li').length, text: pop.innerText};
+  document.querySelector('.rulerL .q').click(); await nap(150); const c = {open: !pop.hidden, title: (pop.querySelector('h4') || {}).textContent};
+  document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); await nap(100);
+  return {a, closed, b, c, closedByEscape: pop.hidden};`);
+check('the "?" next to a start label explains the labels and marks the current one', help.a.open && /start time/.test(help.a.title || '') && help.a.labels.includes('set by you') && help.a.now === help.a.chip && help.closed, help.a);
+check('the "?" next to an athlete menu lists four ways to choose, among them the landmark panel and the timeline', help.b.open && help.b.ways === 4 && /landmark picture/.test(help.b.text) && /dot on an athlete/.test(help.b.text) && help.c.open && /start time/.test(help.c.title || '') && help.closedByEscape,
+  {ways: help.b.ways, title: help.b.title, listHeader: help.c.title});
 
 // ---- add a landmark ----
 const add = await run(`await go(A, __sg.startOf(A.run) + 31.2); const T = A.T(); btn('#plA .row button', 'Add landmark').click(); await nap(150);
@@ -59,7 +92,7 @@ check('"Set U1 here" is offered for the other athlete, not for the one it was de
 const set = await run(`const est = mark('U1').hits[B.run.bib].t; await go(B, est + 0.5); const T = B.T(); btn('#plB .row button', 'Set U1 here').click(); await nap(700);
   const k = mark('U1'), h = k.hits[B.run.bib];
   return {est: +est.toFixed(3), T, t: h.t, by: h.by, img: (h.img || '').length, byHand: k.nYou, solid: document.querySelectorAll('#tracks .mo.sel.you').length, button: btn('#plB .row button', 'here').textContent,
-    chips: [...document.querySelectorAll('#detail .mineList button')].map(b => b.textContent), youCards: document.querySelectorAll('#detail .card.you').length};`);
+    chips: [...document.querySelectorAll('#detail .mineList button')].map(b => b.textContent), youCards: document.querySelectorAll('#detail .card.q-you').length};`);
 check('the landmark is set by hand for the second athlete', set.by === 'you' && Math.abs(set.t - set.T) < 1e-3 && Math.abs(set.T - set.est - 0.5) < 0.03 && set.byHand === 2 && set.solid === 2 && /Move U1 here/.test(set.button) && set.chips.length === 1 && set.youCards === 2, set);
 const gap = await run(`const k = mark('U1'); [...document.querySelectorAll('#detail .card')].find(c => c.querySelector('b').textContent.trim().split(' ').pop() === String(A.run.bib)).click(); await nap(1800);
   const exact = (k.hits[A.run.bib].t - __sg.startOf(A.run)) - (k.hits[B.run.bib].t - __sg.startOf(B.run)), text = (document.querySelector('#plA .ov .g') || {}).textContent || '', m = /([+−±])(\\d+\\.\\d)/.exec(text);
