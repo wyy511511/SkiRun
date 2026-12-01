@@ -15,6 +15,7 @@ A coaching tool that turns one broadcast video of a ski race into a side-by-side
 
 - **Two videos side by side.** The right one starts with the fastest run; the left one is the athlete you pick. Both can be changed from a menu on each video or from the athlete list.
 - **A box in the corner of each video**: time since the start, the gap to the other athlete at this place on the course, the pace against the other athlete, and the last official speed-trap value where the race has one.
+- **A chart of where time is won or lost.** Under the videos: the gap of the left athlete to the right athlete along the whole course, green where the left athlete gains time and red where time is lost, with a band for the typical error. The official intermediate times are on the same chart as dots, with a bar that says how much was won or lost in each official section. A click in the chart moves both videos to that place.
 - **Linked playback.** "Same place" keeps both videos at the same spot on the course; "same time" shows both at the same time after their start.
 - **A landmark timeline.** Pictures of the places the program recognised, with the number of runs each was found in. A green solid frame means 80 % of runs or more, an orange dashed frame 40–80 %, a grey frame fewer.
 - **Click a landmark, then an athlete.** A click on a landmark picture lists every athlete at that place; a click on an athlete, there or in the athlete list, opens that athlete at the place and brings the other video to the same place.

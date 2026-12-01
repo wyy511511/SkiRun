@@ -152,3 +152,15 @@ Asked for by the project owner after a look at the live Downhill page.
 - Guide, now ten steps: the first step labels the two videos ("LEFT · the athlete you choose", "RIGHT · the fastest run (the winner), by default") and names the left one first. In step 5 the guide's own pointer moves to a landmark picture and clicks it, and the light moves to the landmark's panel. In step 6 the pointer clicks the left athlete in that panel and both videos jump there. With "reduce motion" set, the pointer does not glide; it appears at its target and rests before the click.
 - Checks: `marks-check.mjs` (34 checks now) against the local Worker with the real media: passed on the Super-G and the Downhill page; `calib-check.mjs` passed on Downhill; `site-check.mjs` 84 of 84 on Super-G. Deployed as version `c1ec6aaa`; `marks-check.mjs` passed on both live pages, `smoke.py` passed.
 - The three screenshots the project owner sent show small Downhill pictures. They were used for interface work only (see "Who looked at what" in the README).
+
+
+## 2026-11-30, late: a chart of where time is won or lost
+
+Added after reading the judging criteria again ("ability to show where time was gained or lost", "clarity of the video overlay").
+
+- Under the two videos, first thing in the lower part of the page: the gap of the left athlete to the right athlete along the course. It is the smoothed curve that already feeds "vs" in the corner of the video, drawn for the whole run up to the finish. Above the zero line = ahead. A stretch is green where the left athlete gains time, red where time is lost, grey where level. A grey band shows the typical error of the estimate (the landmark noise, 0.27 s on Super-G, 0.29 s on Downhill).
+- Official intermediate times are on the same chart: one dot per timing point, placed where each athlete was at that time, and a bar with the time won or lost in each official section. The last value equals the official difference at the finish.
+- A marker follows the left video; a click or drag in the chart moves both videos to that place. A grey "?" explains how to read it, and the guide has a step for it (eleven steps now).
+- What the chart shows about the estimate: for Super-G bibs 3 and 6 the official gap at the second intermediate time is 0.86 s while the line says about 0.35 s there. The typical error holds on average (the benchmark: 0.28 s mean, 1.17 s worst), not for every pair and place; the chart and its help text say to trust the dot.
+- Checks: `marks-check.mjs` has three more checks (38 in all): the chart shows the pair on screen with coloured stretches and a band; one dot and one section per official time, ending at the official finish gap; the marker shows the same value as the corner of the video, and a click at 60 % of the width puts the marker there. Passed against the local Worker with the real media on both pages, then, after deployment as version `d5506e29`, on both live pages.
+- Not checked: Safari, phones, narrow windows.

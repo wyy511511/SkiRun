@@ -25,11 +25,11 @@ check('page ready', await open());
 
 // ---- the guide ----
 check('the guide opens on a first visit', await p.evalJS(`!document.querySelector('#tour').hidden`));
-const steps = await p.evalJS(`__sg.tour.steps`); check('the guide has ten steps', steps === 10, steps);
+const steps = await p.evalJS(`__sg.tour.steps`); check('the guide has eleven steps', steps === 11, steps);
 for (let i = 0; i < steps; i++) {
   await p.evalJS(`__sg.tour.show(${i})`);
-  if (i === 5) { await p.sleep(1750); if (shots) await p.shot(`${shots}/guide_5_pointer.png`); await p.sleep(2600); }     // the pointer glides to the landmark, clicks, the panel opens
-  else await p.sleep(i === 6 ? 5200 : 500);
+  if (i === 6) { await p.sleep(1750); if (shots) await p.shot(`${shots}/guide_5_pointer.png`); await p.sleep(2600); }     // the pointer glides to the landmark, clicks, the panel opens
+  else await p.sleep(i === 7 ? 5200 : 500);
   const r = await p.evalJS(`(() => { const q = s => document.querySelector(s).getBoundingClientRect().toJSON(), h = q('#tourHole'), c = q('#tourCard'), m = q('#monitors'),
       inside = (a, b) => a.left >= b.left - 2 && a.right <= b.right + 2 && a.top >= b.top - 2 && a.bottom <= b.bottom + 2;
     return {t: document.querySelector('#tourTitle').textContent, none: document.querySelector('#tourHole').classList.contains('none'), hole: [h.left, h.top, h.width, h.height].map(Math.round), card: [c.left, c.top, c.width, c.height].map(Math.round),
@@ -39,14 +39,14 @@ for (let i = 0; i < steps; i++) {
   check(`step ${i} lights up a part of the page, card on screen`, !r.none && r.hole[2] > 20 && r.onScreen, `${r.t} | hole ${r.hole.join(',')} | card ${r.card.join(',')}`);
   if (i === 0) check('the first step lights up both videos and labels them: left = your athlete, right = the fastest run', r.overMonitors && !!r.tags[0] && !!r.tags[1] && r.tags[0].onVideo && r.tags[1].onVideo && /LEFT/.test(r.tags[0].text) && /RIGHT.*fastest/.test(r.tags[1].text), r.tags);
   if (i === 1) check('the labels on the videos are shown on the first step only', r.tags[0] === null && r.tags[1] === null);
-  if (i === 5) {
+  if (i === 6) {
     const st = await run(`const s = __sg.state(), k = mark(s.selId); return {sel: s.selId, inText: !!k && document.querySelector('#tourBody').innerText.includes(k.id), ring: document.querySelectorAll('#thumbs .th.sel').length,
       panel: !document.querySelector('#detail').hidden && (document.querySelector('#detail h3') || {}).textContent, cards: document.querySelectorAll('#detail .card').length};`);
-    check('step 5: the guide\'s pointer clicks a landmark, and the light moves to its panel', !!st.sel && st.inText && st.ring === 1 && !!st.panel && st.cards > 0 && r.focus === '#detail' && r.belowMonitors && r.pointerHidden, {...st, focus: r.focus});
+    check('step 6: the guide\'s pointer clicks a landmark, and the light moves to its panel', !!st.sel && st.inText && st.ring === 1 && !!st.panel && st.cards > 0 && r.focus === '#detail' && r.belowMonitors && r.pointerHidden, {...st, focus: r.focus});
   }
-  if (i === 6) {
+  if (i === 7) {
     const st = await run(`const s = __sg.state(), k = mark(s.selId); return {sel: s.selId, link: s.link, dA: k ? +(A.T() - k.hits[A.run.bib].t).toFixed(3) : null, dB: k ? +(B.T() - k.hits[B.run.bib].t).toFixed(3) : null};`);
-    check('step 6: the pointer clicks an athlete in the panel, both videos are at the landmark and lit up', !!st.sel && Math.abs(st.dA) < 0.03 && Math.abs(st.dB) < 0.03 && st.link === 'pos' && r.focus === '#monitors' && r.overMonitors && r.pointerHidden, {...st, focus: r.focus});
+    check('step 7: the pointer clicks an athlete in the panel, both videos are at the landmark and lit up', !!st.sel && Math.abs(st.dA) < 0.03 && Math.abs(st.dB) < 0.03 && st.link === 'pos' && r.focus === '#monitors' && r.overMonitors && r.pointerHidden, {...st, focus: r.focus});
   }
   if (shots) await p.shot(`${shots}/guide_${i}.png`);
 }
@@ -61,6 +61,26 @@ check('in the landmark panel reliable matches have a green bottom and unsure one
   {id: cards.id, ok: cards.ok, unsure: cards.unsure, bgOk: cards.bgOk, bgUnsure: cards.bgUnsure});
 check('the panel says what a click on an athlete does, and the pictures\' labels are coloured', /Move the pointer to an athlete and click/.test(cards.how) && /Open on the left/.test(cards.hint || '') && /found in/.test(cards.tag || '') && !!cards.label && cards.label !== 'rgba(0, 0, 0, 0)' && cards.scrollTop === 0,
   {hint: cards.hint, tag: cards.tag, label: cards.label});
+
+// ---- the gap chart ----
+const num = t => { const m = /([+−±])(\d+\.\d+)/.exec(t || ''); return m ? (m[1] === '−' ? -1 : 1) * +m[2] : null; };      // "+0.42 s" -> 0.42
+const chart = await run(`await go(A, __sg.startOf(A.run) + 20); const g = __sg.gap(), svg = document.querySelector('#gapChart svg'), q = svg.getBoundingClientRect();
+  const curX = () => +svg.querySelector('.cur').getAttribute('x1'), x1 = curX(), label = svg.querySelector('.curTxt').textContent, readout = (document.querySelector('#plA .ov .g') || {}).textContent || '';
+  const fin = g.offs.find(o => o.n === 'Fin'), secs = [...svg.querySelectorAll('.sec')].length, dots = svg.querySelectorAll('.off').length;
+  // a click at 60 % of the chart's width: both videos go to that place
+  const X = q.left + 58 + (q.width - 70) * 0.6, opt = {bubbles: true, clientX: X, clientY: q.top + 30, pointerId: 1};
+  svg.dispatchEvent(new PointerEvent('pointerdown', opt)); svg.dispatchEvent(new PointerEvent('pointerup', opt)); await nap(1500);
+  const want = 0.6 * g.xmax, x2 = curX();
+  return {a: g.a, b: g.b, bibs: [A.run.bib, B.run.bib], n: g.n, lines: svg.querySelectorAll('.ln').length, colours: ['gain', 'lose', 'same'].map(c => svg.querySelectorAll('.ln.' + c).length), band: svg.querySelectorAll('.band').length,
+    dots, secs, splits: g.offs.map(o => o.n), finGap: fin ? +fin.g.toFixed(2) : null, official: A.run.official && B.run.official ? +(A.run.official - B.run.official).toFixed(2) : null,
+    label, readout, x1: Math.round(x1), x2: Math.round(x2), wantX: Math.round(58 + (q.width - 70) * 0.6), title: document.querySelector('#gapTitle').textContent, note: document.querySelector('#gapNote').textContent,
+    elapsedA: +(A.T() - __sg.startOf(A.run)).toFixed(2), elapsedB: +(B.T() - __sg.startOf(B.run)).toFixed(2), wantPos: +want.toFixed(2)};`);
+check('the gap chart shows the two athletes on screen, with a line, a band, and stretches coloured by gaining or losing', chart.a === chart.bibs[0] && chart.b === chart.bibs[1] && chart.lines >= 2 && chart.lines === chart.n && chart.band === 1 && chart.colours[0] + chart.colours[1] > 0 && /wins or loses time/.test(chart.title),
+  {pair: chart.bibs, landmarks: chart.n, gainLoseSame: chart.colours, title: chart.title});
+check('it carries the official intermediate times: one dot and one section each, ending at the official finish gap', chart.dots === chart.splits.length && chart.secs === chart.splits.length && (chart.splits.length === 0 || (chart.finGap !== null && chart.finGap === chart.official)) && /official/.test(chart.note),
+  {splits: chart.splits, finGap: chart.finGap, official: chart.official});
+check('the marker shows the same gap as the corner of the video, and a click in the chart moves both videos there', num(chart.label) !== null && num(chart.readout) !== null && Math.abs(num(chart.label) - num(chart.readout)) <= 0.051 && Math.abs(chart.x2 - chart.wantX) <= 3 && Math.abs(chart.x2 - chart.x1) > 20,
+  {label: chart.label, readout: chart.readout, markerBefore: chart.x1, markerAfter: chart.x2, clickedAt: chart.wantX, elapsedA: chart.elapsedA, elapsedB: chart.elapsedB});
 
 // ---- grey "?" help boxes ----
 const help = await run(`const pop = document.querySelector('#pop'); document.querySelector('#plA .startRow .q').click(); await nap(150);

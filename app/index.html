@@ -190,6 +190,23 @@ a.btn[hidden]{display:none}
 .th.c-hi span,.th.c-mid span,.th.c-lo span{border-radius:0 0 4px 4px;padding:1px 0 2px;font-weight:600}
 .th.c-hi span{background:var(--cov-hi);color:var(--surface)} .th.c-mid span{background:var(--cov-mid);color:var(--surface)} .th.c-lo span{background:color-mix(in srgb, var(--cov-lo) 45%, var(--surface));color:var(--ink)}
 .tourCard{z-index:2}
+.gapStrip{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px 4px;margin-bottom:10px}
+.gapHead{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center;font-size:12px;color:var(--ink-2);margin-bottom:2px}
+.gapHead b{font-size:14px;color:var(--ink)}
+.gl{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin:0 4px 0 8px} .gl.gain{background:var(--ok)} .gl.lose{background:var(--bad)}
+.gapChart{touch-action:none;cursor:crosshair} .gapChart svg{display:block}
+.gapChart .zero{stroke:var(--muted);stroke-width:1} .gapChart .tick{stroke:var(--grid);stroke-width:1}
+.gapChart .band{fill:var(--muted);opacity:.17}
+.gapChart .up{fill:var(--ok);opacity:.16} .gapChart .dn{fill:var(--bad);opacity:.13}
+.gapChart .ln{fill:none;stroke-width:2.6;stroke-linecap:round} .gapChart .ln.gain{stroke:var(--ok)} .gapChart .ln.lose{stroke:var(--bad)} .gapChart .ln.same{stroke:var(--ink-2)}
+.gapChart .lmk{stroke:var(--line);stroke-width:1} .gapChart .lmt{font:9px var(--font-num);fill:var(--muted)}
+.gapChart .ax{font:10px var(--font-num);fill:var(--muted)}
+.gapChart .off{fill:var(--ink);stroke:var(--surface);stroke-width:1.5}
+.gapChart .sec.gain{fill:var(--ok)} .gapChart .sec.lose{fill:var(--bad)} .gapChart .sec.same{fill:var(--cov-lo)}
+.gapChart .sect{font:600 10px var(--font-num);fill:#fff;pointer-events:none}
+.gapChart .cur{stroke:var(--head);stroke-width:1.5;pointer-events:none} .gapChart .curDot{fill:var(--head);stroke:var(--surface);stroke-width:1.5;pointer-events:none}
+.gapChart .curTxt{font:600 11px var(--font-num);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px;pointer-events:none}
+.gapMsg{font-size:12px;color:var(--muted);padding:8px 2px}
 .tourTag{position:fixed;z-index:1;max-width:calc(100vw - 24px);padding:6px 14px;border-radius:999px;font-size:15px;font-weight:700;line-height:1.3;color:#fff;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
 .tourTag.A{background:var(--a)} .tourTag.B{background:var(--b)} .tourTag[hidden]{display:none}
 .tourCur{position:fixed;left:0;top:0;z-index:3;width:0;height:0;pointer-events:none;transition:transform .9s cubic-bezier(.35,.1,.2,1)}
@@ -254,6 +271,10 @@ a.btn[hidden]{display:none}
 <div class="monitors" id="monitors"></div>
 
 <div class="lower">
+  <section class="gapStrip" id="gapStrip" aria-label="Gap along the course">
+    <div class="gapHead"><b id="gapTitle">Where time is won or lost</b><span><i class="gl gain"></i>gaining time<i class="gl lose"></i>losing time</span><span class="muted" id="gapNote"></span></div>
+    <div class="gapChart" id="gapChart"></div>
+  </section>
   <section class="tlPanel" aria-label="Landmark timeline">
     <div class="tlTop">
       <div><b>Landmark timeline</b> <span class="muted" style="font-size:12px">Across: each athlete's own time since the start, in seconds. Top row: pictures of the landmarks. Below: one track per athlete.</span></div>
@@ -639,7 +660,7 @@ function makePlayer(key, label) {
     const T0 = Tv == null ? startOf(run) - 2 : Tv, done = e.state === "done", src = done ? e.blobUrl : e.url;
     if (P.src !== src) P.point(src, done, T0); else P.seekT(T0);
     P.pullAt = wholeClips && e.state !== "done" && e.state !== "loading" && !e.bad ? performance.now() + 2500 : 0;
-    P.zoom = false; P.renderStatic(); renderHeads(); drawTracks();
+    P.zoom = false; P.renderStatic(); renderHeads(); drawGap(); drawTracks();
     if (key === "A") history.replaceState(null, "", "#bib=" + run.bib);
   };
   P.adopt = () => {                                  // the whole clip has arrived: move onto the in-memory copy without a visible jump
@@ -971,6 +992,89 @@ function jumpTo(k, r, P) {                           // athlete r at landmark k 
   if (selId !== k.id) { selId = k.id; renderAll(); }
 }
 
+/* ================= gap along the course ================= */
+// The gap of the left athlete to the right athlete at every place on the course: the smoothed curve that also feeds "vs" in
+// the corner of the video. Above the middle line = ahead. The line is green where the left athlete gains time and red where
+// time is lost. The dots and the bar underneath are official intermediate times, placed where each athlete was at that time.
+let gapView = null;
+function drawGap() {
+  const box = $("#gapChart"), note = $("#gapNote"); box.textContent = ""; gapView = null;
+  const a = players.A && players.A.run, b = players.B && players.B.run, two = a && b && a !== b;
+  $("#gapTitle").textContent = two ? "Where " + lab(a.bib) + " wins or loses time against " + lab(b.bib) : "Where time is won or lost";
+  const say = t => { box.appendChild(H("div", "gapMsg", t)); note.textContent = ""; };
+  if (!two) return say("Put two different athletes into the videos to see where one gains on the other.");
+  const gc = gapCurve(a, b), W = box.clientWidth; if (!W) return;
+  if (gc.n < 2) return say("These two athletes share fewer than two landmarks, so the gap along the course cannot be drawn.");
+  const e = +(LM.noise_all || 0.3), sa = startOf(a), sb = startOf(b), P = gc.pts;
+  const offs = a.splits && b.splits ? Object.keys(a.splits).filter(n => isFinite(a.splits[n]) && isFinite(b.splits[n]))
+    .map(n => ({n, x: (posOf(a, sa + a.splits[n]) + posOf(b, sb + b.splits[n])) / 2, g: a.splits[n] - b.splits[n]})).sort((p, q) => p.x - q.x) : [];
+  const fin = offs.find(o => o.n === "Fin"), xmax = fin ? fin.x + 0.6 : gc.last + 0.8;      // nothing is drawn beyond the finish line
+  let lo = -0.3, hi = 0.3;                           // the range of gaps to show: what the line and its band reach, and the official values
+  P.forEach(p => { if (p[0] <= xmax) { lo = Math.min(lo, p[1] - e); hi = Math.max(hi, p[1] + e); } }); offs.forEach(o => { lo = Math.min(lo, o.g - 0.1); hi = Math.max(hi, o.g + 0.1); });
+  const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
+  const Lp = 58, Rp = 12, top = 4, ph = 84, barY = top + ph + 3, bh = offs.length ? 13 : 0, Hh = barY + bh + 13, pw = W - Lp - Rp;
+  const x = p => Lp + p / xmax * pw, y = g => top + (g - lo) / (hi - lo) * ph, y0 = y(0), f = v => v.toFixed(1);       // ahead (a negative gap) is up
+  const svg = S(box, "svg", {width: W, height: Hh, role: "img", "aria-label": "Gap of " + who(a) + " to " + who(b) + " along the course"});
+  const defs = S(svg, "defs", {}), clip = (id, yy, hh) => S(S(defs, "clipPath", {id}), "rect", {x: Lp, y: yy, width: pw, height: hh});
+  clip("gapAll", top, ph); clip("gapUp", top, y0 - top); clip("gapDn", y0, top + ph - y0);
+  const tick = hi - lo > 4 ? 2 : hi - lo > 2 ? 1 : 0.5;
+  for (let v = Math.ceil(lo / tick) * tick; v <= hi; v += tick) { if (Math.abs(v) < 1e-9) continue;
+    S(svg, "line", {x1: Lp, x2: W - Rp, y1: y(v), y2: y(v), class: "tick"}); T(svg, Lp - 5, y(v) + 3.5, sgn(v, 1) + " s", "ax", "end"); }
+  T(svg, Lp - 5, y0 + 3.5, "0", "ax", "end");
+  const pts = P.map(p => f(x(p[0])) + " " + f(y(p[1]))), area = "M" + f(x(P[0][0])) + " " + y0 + "L" + pts.join("L") + "L" + f(x(P[P.length - 1][0])) + " " + y0 + "Z";
+  const plot = S(svg, "g", {"clip-path": "url(#gapAll)"});
+  S(plot, "path", {d: "M" + P.map(p => f(x(p[0])) + " " + f(y(p[1] - e))).join("L") + "L" + P.slice().reverse().map(p => f(x(p[0])) + " " + f(y(p[1] + e))).join("L") + "Z", class: "band"});
+  S(svg, "path", {d: area, class: "up", "clip-path": "url(#gapUp)"}); S(svg, "path", {d: area, class: "dn", "clip-path": "url(#gapDn)"});
+  let lastLab = -99;
+  marks().forEach(k => { if (k.kind !== "auto" || k.pos > xmax || !good(k.hits[a.bib]) || !good(k.hits[b.bib])) return; const xx = x(k.pos);
+    S(plot, "line", {x1: xx, x2: xx, y1: top, y2: top + ph, class: "lmk"});
+    if (xx - lastLab > 30) { T(svg, xx, Hh - 2, k.id, "lmt", "middle"); lastLab = xx; } });
+  S(svg, "line", {x1: Lp, x2: W - Rp, y1: y0, y2: y0, class: "zero"});
+  T(svg, W - Rp - 3, top + 10, "▲ ahead", "ax", "end"); T(svg, W - Rp - 3, top + ph - 3, "▼ behind", "ax", "end");
+  for (let i = 1; i < P.length; i++) { const sl = (P[i][1] - P[i - 1][1]) / (P[i][0] - P[i - 1][0]);       // gaining, losing or level over this stretch
+    S(plot, "line", {x1: f(x(P[i - 1][0])), y1: f(y(P[i - 1][1])), x2: f(x(P[i][0])), y2: f(y(P[i][1])), class: "ln " + (sl < -0.005 ? "gain" : sl > 0.005 ? "lose" : "same")}); }
+  if (offs.length) {                                 // official: one dot per intermediate time, and time won or lost per section
+    T(svg, Lp - 5, barY + 10, "official", "ax", "end"); let px = 0, pg = 0, pn = "Start";
+    offs.forEach(o => { const d = o.g - pg, cls = d < -0.02 ? "gain" : d > 0.02 ? "lose" : "same", x1 = x(px), x2 = x(Math.min(o.x, xmax));
+      const r = S(svg, "rect", {x: f(x1 + 1), y: barY, width: f(Math.max(1, x2 - x1 - 2)), height: bh, rx: 3, class: "sec " + cls});
+      S(r, "title", {}).textContent = pn + " to " + (o.n === "Fin" ? "Finish" : o.n) + ", official times: " + lab(a.bib) + (cls === "same" ? " and " + lab(b.bib) + " level" : (d < 0 ? " gained " : " lost ") + Math.abs(d).toFixed(2) + " s");
+      if (x2 - x1 > 42) { const t = T(svg, (x1 + x2) / 2, barY + 10, sgn(d), "sect", "middle"); if (cls === "same") t.style.fill = "var(--ink)"; }
+      S(S(svg, "circle", {cx: f(x2), cy: f(y(o.g)), r: 3.5, class: "off"}), "title", {}).textContent = (o.n === "Fin" ? "Finish" : o.n) + ", official: " + sgn(o.g) + " s";
+      px = o.x; pg = o.g; pn = o.n; });
+  }
+  const cur = S(svg, "line", {x1: 0, x2: 0, y1: top, y2: barY + bh, class: "cur", visibility: "hidden"}), dot = S(svg, "circle", {cx: 0, cy: 0, r: 4, class: "curDot", visibility: "hidden"}), txt = T(svg, 0, top + 11, "", "curTxt");
+  gapView = {a, b, gc, x, y, xmax, cur, dot, txt, W, n: gc.n, offs, sig: ""};
+  note.textContent = "line: estimated from the video (" + gc.n + " landmarks both athletes have), typically within ±" + e + " s (grey band)" + (offs.length ? " · dots and bar: official intermediate times" : " · no official intermediate times for this pair") + " · click to go there";
+  const tip = $("#tip"), toPos = ev => clamp((ev.clientX - svg.getBoundingClientRect().left - Lp) / pw * xmax, 0, xmax);
+  const go = ev => { const A = players.A; setActive(A); A.v.pause(); A.seekT(timeAt(a, toPos(ev))); follow(A, true); };
+  let drag = false;
+  svg.addEventListener("pointerdown", ev => { drag = true; svg.setPointerCapture(ev.pointerId); tip.classList.remove("on"); go(ev); });
+  svg.addEventListener("pointermove", ev => { if (drag) { go(ev); return; } const pos = toPos(ev), v = pos <= gc.last + 2 ? lerp(pos, P, 0, 1) : null;
+    tip.textContent = ""; tip.appendChild(H("div", "", v == null ? "No landmark both athletes have this far along the course" : lab(a.bib) + (v > 0.005 ? " behind by " : v < -0.005 ? " ahead by " : " level: ") + Math.abs(v).toFixed(2) + " s (estimate, about ±" + e + " s)"));
+    tip.appendChild(H("div", "", "Click: both videos go to this place")); tip.classList.add("on");
+    const tw = tip.offsetWidth, th = tip.offsetHeight; tip.style.left = clamp(ev.clientX + 12, 4, innerWidth - tw - 4) + "px"; tip.style.top = clamp(ev.clientY - th - 10, 4, innerHeight - th - 4) + "px"; });
+  svg.addEventListener("pointerup", () => { drag = false; }); svg.addEventListener("pointercancel", () => { drag = false; }); svg.addEventListener("pointerleave", () => tip.classList.remove("on"));
+}
+function paintGap() {                                // the marker: where the left athlete is now
+  const g = gapView, A = players.A; if (!g || A.run !== g.a || players.B.run !== g.b || A.v.readyState < 1) return;
+  const pos = clamp(posOf(g.a, A.T()), 0, g.xmax), xx = g.x(pos), val = pos <= g.gc.last + 2 ? lerp(pos, g.gc.pts, 0, 1) : null, sig = xx.toFixed(1) + "|" + (val == null ? "" : val.toFixed(2));
+  if (g.sig === sig) return; g.sig = sig; g.cur.setAttribute("x1", xx); g.cur.setAttribute("x2", xx); g.cur.setAttribute("visibility", "visible");
+  if (val == null) { g.dot.setAttribute("visibility", "hidden"); g.txt.textContent = ""; return; }
+  g.dot.setAttribute("cx", xx); g.dot.setAttribute("cy", g.y(val)); g.dot.setAttribute("visibility", "visible");
+  const right = xx > g.W - 80; g.txt.textContent = sgn(val, 2) + " s"; g.txt.setAttribute("x", right ? xx - 7 : xx + 7); g.txt.setAttribute("text-anchor", right ? "end" : "start");
+}
+function gapHelp(box) {
+  box.appendChild(H("h4", "", "How to read this chart")); const ul = H("ul", "plain");
+  ["The line is the gap of the left athlete to the right athlete at each place on the course. It is the same number as “vs” in the corner of the video, drawn for the whole run.",
+   "Above the middle line the left athlete is ahead, below it behind.",
+   "Green stretch: the left athlete is gaining time there. Red stretch: losing time.",
+   "The line comes from the video: from the landmarks both athletes have. The grey band is its typical error, about ±0.3 s. Now and then it is off by more.",
+   "The black dots and the bar underneath are official intermediate times, so they are exact. The bar says how much time was won or lost in each official section. Where a dot lies away from the line, trust the dot.",
+   "Click or drag in the chart: both videos go to that place."
+  ].forEach(t => ul.appendChild(H("li", "", t)));
+  box.appendChild(ul);
+}
+
 /* ================= detail panel ================= */
 function renderDetail() {
   const box = $("#detail"); box.textContent = ""; if (!selId) { box.hidden = true; return; } box.hidden = false;
@@ -1048,10 +1152,10 @@ function renderDetail() {
 }
 
 /* ================= wiring ================= */
-function renderAll() { players.A.renderStatic(); players.B.renderStatic(); renderHeads(); drawRuler(); drawTracks(); renderDetail(); }
+function renderAll() { players.A.renderStatic(); players.B.renderStatic(); renderHeads(); drawGap(); drawRuler(); drawTracks(); renderDetail(); }
 function loop() {
   const now = performance.now(); [players.A, players.B].forEach(P => { if (P.swap) P.swap(); P.paintLoad(now); P.paint(); });
-  paintHeads(); if (active && !active.v.paused) follow(active, false); requestAnimationFrame(loop);
+  paintHeads(); paintGap(); if (active && !active.v.paused) follow(active, false); requestAnimationFrame(loop);
 }
 const dlAll = $("#dlAll"); dlAll.checked = wholeClips;
 dlAll.addEventListener("change", () => {
@@ -1073,7 +1177,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Enter" && !e.target.closest("button")) { e.preventDefault(); saveAnn(active.run, "corrected", {start: +active.T().toFixed(3)}); }
 });
 let lastW = 0;
-new ResizeObserver(() => { const w = $("#tracks").clientWidth; if (w === lastW) return; lastW = w; drawRuler(); drawTracks(); players.A.drawScrub(); players.B.drawScrub(); }).observe($("#tracks"));
+new ResizeObserver(() => { const w = $("#tracks").clientWidth; if (w === lastW) return; lastW = w; drawGap(); drawRuler(); drawTracks(); players.A.drawScrub(); players.B.drawScrub(); }).observe($("#tracks"));
 
 /* ================= small help boxes ================= */
 // A grey "?" opens a short explanation next to it. One box at a time; a click elsewhere or Escape closes it.
@@ -1142,12 +1246,13 @@ async function curTo(el, run) {                      // the guide's own pointer 
 }
 async function curClick(run) { tCur.classList.remove("click"); tCur.getBoundingClientRect(); tCur.classList.add("click"); await nap(420); return tourRun === run; }
 const TOUR = [
-  {t: "Two runs, side by side", wide: true, sel: "#monitors", tags: true, h: "<p class='big'>Watch two athletes on the same course at the same time, and see where time is won or lost.</p><ul><li><b>Left video</b>: the athlete you choose. <b>Right video</b>: the fastest run (the winner) by default, as the benchmark.</li><li>The two videos <b>play together</b> and stay at the same place on the course.</li><li>The box in the corner of each video shows the time, the gap to the other athlete and the pace.</li></ul><p class='muted'>Ten short steps. The <b>? Guide</b> button brings this back at any time.</p>"},
+  {t: "Two runs, side by side", wide: true, sel: "#monitors", tags: true, h: "<p class='big'>Watch two athletes on the same course at the same time, and see where time is won or lost.</p><ul><li><b>Left video</b>: the athlete you choose. <b>Right video</b>: the fastest run (the winner) by default, as the benchmark.</li><li>The two videos <b>play together</b> and stay at the same place on the course.</li><li>The box in the corner of each video shows the time, the gap to the other athlete and the pace.</li></ul><p class='muted'>Eleven short steps. The <b>? Guide</b> button brings this back at any time.</p>"},
   {t: "1 · Pick two athletes", sel: "#monitors .plHead", h: "<p>Each video has its own menu at the top right. <b>Left</b> is the athlete you choose. <b>Right</b> starts with the fastest run (the winner), so there is always a benchmark; you can change it too.</p><p>More ways to choose:</p><ul><li><b>The athlete list</b> under the videos: a click on a name loads it on the left, <span class='kbd'>Shift</span>+click on the right.</li><li><b>A landmark</b>: click a landmark picture, then any athlete in the panel that opens. That athlete opens on the left <i>at that place</i>.</li><li><b>The timeline</b>: click a dot on an athlete's track. That athlete opens on the left at that landmark.</li></ul><p class='muted'>The grey <b>?</b> next to each menu repeats this list.</p>"},
   {t: "2 · Read the box in the corner", sel: "#plA .ov", h: "<ul><li><b>Time</b>: seconds since this athlete left the start gate.</li><li><b>vs Bib …</b>: the gap to the athlete in the other video <i>at this same place on the course</i>. <span class='g pos'>Red, +</span> means behind. <span class='g neg'>Green, −</span> means ahead.</li><li><b>Pace here</b>: faster or slower than the other athlete over the last few seconds of course.</li><li><b>Speed</b>: the official speed-trap value, in races that have one.</li></ul><p class='muted'>Gap and pace are estimates from the video: usually within about 0.3 s, and up to about 0.6 s where landmarks are far apart. The official time and average speed next to the name are exact.</p>"},
   {t: "3 · Play the two runs together", sel: "#linkSeg", also: "#plA .row:not(.pick):not(.startRow)", h: "<ul><li><b>Linked · same place</b> keeps both videos at the same spot on the course, so you see both athletes in the same turn.</li><li><b>Linked · same time</b> shows both at the same time after their start, so the gap shows as distance.</li><li><span class='kbd'>Space</span> plays or pauses. <span class='kbd'>←</span> <span class='kbd'>→</span> step one frame; with <span class='kbd'>Shift</span>, 0.1 s.</li><li>Drag the bar under a video to move through the run. The video you touched last leads, the other follows.</li></ul>"},
-  {t: "4 · Landmarks: places on the course", sel: ".ruler", h: "<p>A landmark is a place on the course that the program recognised in many runs. The pictures above the timeline are the landmarks, in course order. The label under each one says in how many runs it was found, for example <b>58/64</b>.</p><ul class='covL'><li><i class='cv hi'></i><b>Green</b> (solid frame, green label): found in 80% of runs or more. Comparisons here are well supported.</li><li><i class='cv mid'></i><b>Orange</b> (dashed frame, orange label): found in 40–80%. Check that both of your athletes have it.</li><li><i class='cv lo'></i><b>Grey</b>: found in fewer than 40%. Treat gaps here with care.</li></ul><p>Next: what a click on a landmark does.</p>"},
-  {t: "5 · Click a landmark", sel: ".ruler",
+  {t: "4 · See where time is won or lost", sel: "#gapStrip", h: "<p>This chart is the gap of the left athlete to the right athlete along the whole course.</p><ul><li><b>Above the middle line</b>: ahead. <b>Below</b>: behind.</li><li><span class='g neg'>Green stretch</span>: the left athlete is gaining time there. <span class='g pos'>Red stretch</span>: losing time.</li><li>The <b>black dots</b> and the <b>bar</b> underneath are official intermediate times, so they are exact. The line between them comes from the video and is typically within about 0.3 s (the grey band). Where a dot lies away from the line, trust the dot.</li><li>Click anywhere in the chart: both videos go to that place.</li></ul>"},
+  {t: "5 · Landmarks: places on the course", sel: ".ruler", h: "<p>A landmark is a place on the course that the program recognised in many runs. The pictures above the timeline are the landmarks, in course order. The label under each one says in how many runs it was found, for example <b>58/64</b>.</p><ul class='covL'><li><i class='cv hi'></i><b>Green</b> (solid frame, green label): found in 80% of runs or more. Comparisons here are well supported.</li><li><i class='cv mid'></i><b>Orange</b> (dashed frame, orange label): found in 40–80%. Check that both of your athletes have it.</li><li><i class='cv lo'></i><b>Grey</b>: found in fewer than 40%. Treat gaps here with care.</li></ul><p>Next: what a click on a landmark does.</p>"},
+  {t: "6 · Click a landmark", sel: ".ruler",
    enter: () => { const k = tourMark(); tourK = k ? k.id : null; if (selId) { selId = null; renderAll(); } $(".lower").scrollTop = 0; },
    h: () => "<p><b>Watch the pointer:</b> it clicks the picture of " + tourName() + " for you.</p><ul><li>The picture gets a blue ring.</li><li>A panel opens under the timeline. It shows <b>every athlete at that place</b>, fastest first: the time since the start, and the gap to the athlete in the right video.</li><li><i class='sw ok'></i>Green bottom: a reliable match. <i class='sw mid'></i>Orange bottom: the program is unsure, so look at the picture.</li></ul>",
    play: async run => {
@@ -1158,7 +1263,7 @@ const TOUR = [
      await nap(350); if (tourRun !== run) return;
      tCur.hidden = true; tourFocus = "#detail"; $("#detail").scrollIntoView({block: "start"}); placeTour(); requestAnimationFrame(placeTour);
    }},
-  {t: "6 · Then click an athlete", sel: "#detail", block: "start",
+  {t: "7 · Then click an athlete", sel: "#detail", block: "start",
    enter: () => { let k = tourK && markById(tourK); if (!k) { k = tourMark(); tourK = k ? k.id : null; } if (k && selId !== k.id) { selId = k.id; renderAll(); } },
    h: () => { const A = players.A.run; return "<p><b>Watch again:</b> the pointer clicks " + (A ? "<b>" + esc(lab(A.bib)) + "</b>" : "an athlete") + " in the panel of " + tourName() + ".</p><ul><li><b>Both videos jump to that place</b>: the athlete you clicked on the left, the other video at the same place.</li><li>Click any other athlete to open that athlete on the left at this place.</li><li>While a landmark is selected, a click in the athlete list does the same (<span class='kbd'>Shift</span>+click: right video). A click on a dot in an athlete's track does it in one step.</li></ul>"; },
    play: async run => {
@@ -1170,9 +1275,9 @@ const TOUR = [
      await nap(450); if (tourRun !== run) return;
      tCur.hidden = true; tourFocus = "#monitors"; placeTour(); requestAnimationFrame(placeTour);
    }},
-  {t: "7 · Add your own landmark", sel: "#plA .row:not(.pick):not(.startRow)", h: "<p>Is the place you care about not among the landmarks? Add it.</p><ol><li>Pause on the frame. Step with <span class='kbd'>←</span> <span class='kbd'>→</span> until it is exact.</li><li>Press <b>📌 Add landmark</b> and give it a name, for example <i>compression before the jump</i>.</li><li>It appears in the picture row and on <b>every athlete's track</b>: a solid mark where you set it, hollow marks for the other athletes, placed by the neighbouring landmarks. Click it like any landmark to bring both videos there.</li><li>For an exact comparison, set it for the second athlete too: select the landmark, open the athlete, step to the same place and press <b>📍 Set … here</b>. The same button corrects an automatic landmark for one athlete.</li></ol><p class='muted'>Landmarks you add or set are kept in this browser only.</p>"},
-  {t: "8 · Check a start, and correct it", sel: "#plA .startRow", h: "<p>Every time on this page counts from the start, so a wrong start shifts everything for that athlete.</p><ol><li>Press <b>⏮ Start</b>, then <b>🔍 Zoom on start</b>.</li><li>Step with <span class='kbd'>←</span> <span class='kbd'>→</span> to the frame where the athlete pushes through the gate.</li><li>Press <b>Set start here</b>. Times, gaps and the timeline update at once.</li></ol><p><b>✓ Start is right</b> confirms a start without changing it. <b>Reset</b> goes back. The small label says where a start comes from: <span class='chip ok'>clock</span> broadcast clock, <span class='chip auto'>auto</span> computed, <span class='chip warn'>estimated</span> please check, <span class='chip ok'>set by you</span>. The grey <b>?</b> next to the label explains each one.</p><p class='muted'>On this site your corrections are kept in this browser only.</p>"},
-  {t: "9 · Loading, and where the details are", sel: "#plA .ld", also: "#reportLink, #helpBtn", h: "<ul><li>The strip under each video shows the download. After <b>✓ Fully downloaded</b>, jumps and frame steps are instant. Before that the video may stutter.</li><li><b>Detailed report</b> has the method, the benchmark against official times, the known limits, and what frame-by-frame AI reading would add and cost.</li><li><b>? Guide</b> brings this guide back.</li></ul>"}
+  {t: "8 · Add your own landmark", sel: "#plA .row:not(.pick):not(.startRow)", h: "<p>Is the place you care about not among the landmarks? Add it.</p><ol><li>Pause on the frame. Step with <span class='kbd'>←</span> <span class='kbd'>→</span> until it is exact.</li><li>Press <b>📌 Add landmark</b> and give it a name, for example <i>compression before the jump</i>.</li><li>It appears in the picture row and on <b>every athlete's track</b>: a solid mark where you set it, hollow marks for the other athletes, placed by the neighbouring landmarks. Click it like any landmark to bring both videos there.</li><li>For an exact comparison, set it for the second athlete too: select the landmark, open the athlete, step to the same place and press <b>📍 Set … here</b>. The same button corrects an automatic landmark for one athlete.</li></ol><p class='muted'>Landmarks you add or set are kept in this browser only.</p>"},
+  {t: "9 · Check a start, and correct it", sel: "#plA .startRow", h: "<p>Every time on this page counts from the start, so a wrong start shifts everything for that athlete.</p><ol><li>Press <b>⏮ Start</b>, then <b>🔍 Zoom on start</b>.</li><li>Step with <span class='kbd'>←</span> <span class='kbd'>→</span> to the frame where the athlete pushes through the gate.</li><li>Press <b>Set start here</b>. Times, gaps and the timeline update at once.</li></ol><p><b>✓ Start is right</b> confirms a start without changing it. <b>Reset</b> goes back. The small label says where a start comes from: <span class='chip ok'>clock</span> broadcast clock, <span class='chip auto'>auto</span> computed, <span class='chip warn'>estimated</span> please check, <span class='chip ok'>set by you</span>. The grey <b>?</b> next to the label explains each one.</p><p class='muted'>On this site your corrections are kept in this browser only.</p>"},
+  {t: "10 · Loading, and where the details are", sel: "#plA .ld", also: "#reportLink, #helpBtn", h: "<ul><li>The strip under each video shows the download. After <b>✓ Fully downloaded</b>, jumps and frame steps are instant. Before that the video may stutter.</li><li><b>Detailed report</b> has the method, the benchmark against official times, the known limits, and what frame-by-frame AI reading would add and cost.</li><li><b>? Guide</b> brings this guide back.</li></ul>"}
 ];
 const tourTargets = st => { const sel = tourFocus || st.sel;
   return (sel ? [...document.querySelectorAll(sel)] : []).concat(!tourFocus && st.also ? [...document.querySelectorAll(st.also)] : []).filter(e => e.getClientRects().length); };
@@ -1218,6 +1323,7 @@ if (SG.races) SG.races.forEach(q => { const a = H("a", "", q.label); a.href = q.
 if (SG.report) { $("#reportLink").href = SG.report; $("#reportLink").hidden = false; }
 document.body.classList.toggle("nosv", !!SG.no_start_views);
 if (SG.notice) { $("#notice").textContent = SG.notice; $("#notice").hidden = false; }
+$(".gapHead").appendChild(qBtn("How to read this chart", gapHelp));
 { const hd = $(".rulerL span"); hd.textContent = "Athlete · result · start "; hd.appendChild(qBtn("What the start labels mean", box => startHelp(box, null))); }
 
 players.A = makePlayer("A"); players.B = makePlayer("B");
@@ -1230,7 +1336,8 @@ players.A = makePlayer("A"); players.B = makePlayer("B");
   let seen = false; try { seen = !!localStorage.getItem(SEEN); } catch (e) {}
   if (!seen && !/[#&]noguide/.test(location.hash)) showTour(0);
 })();
-window.__sg = {players, marks, startOf, BY, tour: {show: showTour, close: closeTour, steps: TOUR.length, at: () => tourAt, focus: () => tourFocus}, state: () => ({link, selId, active: active && active.key, ann, moments: moments.length, cloud}), myMarks: () => JSON.parse(JSON.stringify(myMarks)),
+window.__sg = {players, marks, startOf, BY, tour: {show: showTour, close: closeTour, steps: TOUR.length, at: () => tourAt, focus: () => tourFocus},
+  gap: () => gapView ? {a: gapView.a.bib, b: gapView.b.bib, n: gapView.n, xmax: gapView.xmax, offs: gapView.offs, pts: gapView.gc.pts} : null, state: () => ({link, selId, active: active && active.key, ann, moments: moments.length, cloud}), myMarks: () => JSON.parse(JSON.stringify(myMarks)),
   clips: () => [...CLIPS.values()].map(e => ({clip: e.url.split("/").pop(), state: e.state, got: e.got, total: e.total, rate: Math.round(e.rate), held: e.held, users: clipUsers(e).map(P => P.key).join("")})),
   whole: () => wholeClips};
 })();
