@@ -290,7 +290,7 @@ All use Python 3 + numpy + OpenCV + ffmpeg (+ tesseract for OCR), already instal
 
 ## 10. Super-G pipeline status (2026-11-15)
 
-Visual progress page (Chinese): `../sg_progress_zh.html`. Data: `data/sg_runs_and_starts.json`, `data/sg_alignment_v2_bibs10-9-28_vs_bib6.json`. Figures `12_*`–`14_*`.
+Visual progress page (Chinese): `../archive_reports_for_me/sg_progress_zh.html`. Data: `data/sg_runs_and_starts.json`, `data/sg_alignment_v2_bibs10-9-28_vs_bib6.json`. Figures `12_*`–`14_*`.
 
 1. **Index** (`index_video.py`): 256,361 frames in 10 min (3 parallel spans).
 2. **Runs** (`find_runs.py`, bib 3 as template): 32 diagonal streaks = **31 live runs** + the winner's full replay at the end of the show. The race was stopped after 31 starters (wind), so run k = bib k (start order). Checked on screen: bibs 3, 9, 25, 28 are readable; the leader box before the last group shows bibs 10, 6, 9. Three groups (1–14, 15–24, 25–31) separated by weather holds of ~28 and ~16 min. Runs 14, 27, 31 stop matching half-way (possible DNFs, unconfirmed).

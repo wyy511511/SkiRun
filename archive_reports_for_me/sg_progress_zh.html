@@ -153,7 +153,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--surface-2);padd
     <li>比赛分成三组：1–14 号，15–24 号，25–31 号。组与组之间是天气暂停，分别约 28 分钟和 16 分钟。</li>
   </ul>
   <figure>
-    <img src="analysis/figures/12_sg_start_views_runs1-8.jpg" alt="第 1 到第 8 段，出发前 4 秒到出发后 1 秒的画面，每秒一张">
+    <img src="../analysis/figures/12_sg_start_views_runs1-8.jpg" alt="第 1 到第 8 段，出发前 4 秒到出发后 1 秒的画面，每秒一张">
     <figcaption>第 1–8 段：每行是一位选手出发前 4 秒到出发后 1 秒，每秒一张。每个人的出发镜头不一样，有出发房特写、起点杆特写、侧面和后面，但几乎都有同一个"远景出发镜头"（蓝色 STIFEL 横幅）。第 ③ 步就是靠这个远景镜头。</figcaption>
   </figure>
   <div class="tablewrap">
@@ -174,7 +174,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--surface-2);padd
     <div class="box"><h4>2. 自动：其余 27 位</h4>把出发后 1–6 秒的画面（远景出发镜头 + 第一个赛道机位）和这 4 位逐帧对齐。假设大家出发后头几秒用时一样，就能把出发时刻"搬"过来。4 个参考的结果取中位数。</div>
   </div>
   <figure>
-    <img src="analysis/figures/13_sg_pushoff_bib3_wand_every2fields.jpg" alt="3 号起点杆特写，每 1/30 秒一张">
+    <img src="../analysis/figures/13_sg_pushoff_bib3_wand_every2fields.jpg" alt="3 号起点杆特写，每 1/30 秒一张">
     <figcaption>3 号的起点杆特写，每 1/30 秒一张。大约在 0:12:24.60，小腿开始推开起点杆；到 0:12:24.75，雪板已经越过起点杆。</figcaption>
   </figure>
   <div class="tablewrap">
@@ -193,7 +193,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--surface-2);padd
   <p>参考选手是 6 号 Kriechmayr（冠军，1:06.77）。对每位选手，每 0.1 秒找一次"冠军在这里时，他在哪一刻"，两者相减就是时间差。</p>
   <h3>第 1 版的问题：特写镜头会认错</h3>
   <figure>
-    <img src="analysis/figures/14_sg_alignment_v1_failure_closeups_bib10_vs_bib6.jpg" alt="冠军与 10 号的画面对比：左为冠军，中为按官方差距推算的同一位置，右为第 1 版算法选的画面">
+    <img src="../analysis/figures/14_sg_alignment_v1_failure_closeups_bib10_vs_bib6.jpg" alt="冠军与 10 号的画面对比：左为冠军，中为按官方差距推算的同一位置，右为第 1 版算法选的画面">
     <figcaption>每行左边是冠军第 t 秒的画面，中间是 10 号按官方差距推算的同一位置，右边是第 1 版算法选中的画面。14–20 秒这一段，导播给冠军用的是贴身特写（满屏白雪加一个人），给 10 号用的是远景，两边没法对上。算法就把 10 号的另一张特写当成"同一位置"，一下错了 1.5 秒。12 秒和 22 秒两边是同一个机位，就对得上。</figcaption>
   </figure>
   <h3>第 2 版做了三处修改</h3>
