@@ -4,6 +4,8 @@ Entry for the **Cloudflare × U.S. Ski & Snowboard Challenge**, Alpine Race Tele
 
 A coaching tool that turns one broadcast video of a ski race into a side-by-side comparison of any two runs: time since the start, time gained or lost at the same place on the course, and pace. It runs on Cloudflare (Workers, Static Assets, R2).
 
+⚠️ Strongly recommended: open demo in Google Chrome for the smoothest video playback.
+
 | | |
 |---|---|
 | Super-G, 31 athletes | <https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev/> |
