@@ -58,6 +58,35 @@ Known flaw seen in the output: a pass-2 candidate counts as confirmed when it li
 
 Web page: ten runs (display numbers 4, 8, 16, 23, 30, 38, 45, 52, 60, 67: the reference plus runs spread evenly over the broadcast) are published at `/dh/` of the demo site. The broadcast clock is visible in that footage, so a viewer can check the overlay against it.
 
+## Scoring against the answers (2026-11-30, afternoon)
+
+The blind result was frozen and published first (commit `3c18fd2`, 02:23). In the afternoon the project owner asked for it to be scored and allowed public sources. Scoring reads the result; it does not change it, and nothing here was fed back into the pipeline.
+
+Answers used:
+
+- The official result document of the race (public PDF on fis-ski.com): 64 starters, 63 finishers, bib 58 did not finish; four intermediate times and the finish time for every finisher. Parsed by `score/fis_official.py` into `analysis/data/official/dh_2025-12-04_official.json`.
+- The race clock shown in the broadcast. `score/clock_scan.py` crops the clock box at every keyframe (10,433 of them) and reads it with tesseract. No person and no vision-language model looked at a frame. Every keyframe with a running clock gives "frame time minus clock value"; all keyframes of one run agree on it, which gives the true start of each run to about 0.05 s.
+- 64 runs have a running clock. 63 of them were identified by intermediate times that appear on screen and equal the official values; the remaining one is bib 58, by start order. No conflict with the start order.
+
+Result (`score/score_dh.py` -> `analysis/data/score/dh_score.json`):
+
+| What | Said at the time of the blind test | Answer |
+|---|---|---|
+| Runs | 67 listed; 28, 34 and 60 doubtful; three doubled intervals where a run may be missing | 64 real runs, **all 64 found**. Three extra entries: 28 and 34 are second listings of runs 27 and 33; 67 is a full replay of the winner's run that the replay rule did not catch. 60 is real (bib 58, did not finish). The doubled intervals are the three breaks in the start list. |
+| Start time | uncertainty about 1 s | **17.5 s late** (15.6 to 19.5 s). None of the 64 is within 1 s. What the pipeline finds is the beginning of the camera sequence that all runs share, which on this broadcast is about 17.5 s after the push-off. |
+| Start time, run to run | "should be reliable" (0.13 s on Super-G) | After removing the common offset: mean absolute deviation 0.52 s (0.29 s for the 31 runs that have the first landmark, 0.74 s for the 33 that do not); 55 of 64 within 1 s. |
+| Same place on the course | timing noise 0.29 s per landmark (self-estimate) | At the official timing points, inside the landmark range: mean absolute error **0.28 s**, median 0.25 s, 90 % below 0.56 s, worst 1.17 s (276 comparisons, 62 runs against the reference). |
+| Time gap as the page shows it | "not affected by the start offset" | Mean absolute error **0.57 s**, median 0.42 s, 90 % below 1.3 s, worst 2.2 s. The run-to-run start error goes straight into the gap. Doing nothing (assuming equal elapsed time at equal place) gives 1.39 s. |
+| Fastest run | run 4, "not reliable": 4, 11 and 67 within the noise | Run 11 is the winner (bib 11, 1:29.84). Run 4 is second (bib 4, +0.30 s). Run 67 is the replay of run 11. |
+
+How the gap was scored: for a run and an official timing point, the true video time of the crossing is "true start + official time". The landmark map of that run turns it into a course position, and the map of the reference run turns the position into a time for the reference. "Alignment only" compares that time with the reference's own official time, using true starts. "As the page shows it" uses the pipeline's own start estimates on both sides. With four other reference runs the alignment error is 0.23 to 0.36 s and the shown gap error 0.56 to 0.84 s.
+
+What this changes:
+
+- The start estimate is the weak part, both in absolute terms and from run to run. Reading the clock where the broadcast shows one would give the start to about 0.05 s and bring the shown gap error down to the alignment error. That makes the clock an input, so such values must be labelled as measured. Not done yet; it needs the owner's decision.
+- The replay rule needs a second test: a candidate whose landmark times differ from an earlier run by a constant (spread 0.02 s here, against 0.3 to 0.5 s between different runs) is a replay.
+- The demo page under `/dh/` still shows the frozen blind result, including run 67 and the late start times.
+
 ## Training-video check (Super-G, answers known)
 
 `python3 -I analysis/pipeline/check_against_sg.py analysis/cache/sg_auto` -> `analysis/data/auto/sg_training_check.json`

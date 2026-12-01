@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Super-G 标注台</title>
+<title>Alpine race compare</title>
 <style>
 :root{
   --bg:#eef1f4; --surface:#ffffff; --surface-2:#f5f7f9; --ink:#0f1a26; --ink-2:#44505c; --muted:#66727e; --line:#dce2e8;
   --accent:#1c5fbf; --accent-soft:#e8f0fb; --ok:#0b7a35; --ok-soft:#e3f2e7; --warn:#9a5b00; --warn-soft:#fbf0dc;
   --bad:#c22f2f; --bad-soft:#fbe8e8; --a:#2a78d6; --b:#eb6834; --mom:#6250d6; --hit:#52667b; --grid:#e9edf1;
-  --pred:#2a78d6; --mine:#0b7a35; --head:#0f1a26; --shadow:rgba(15,26,38,.14); --buf:#c3cfdc;
+  --pred:#2a78d6; --mine:#0b7a35; --head:#0f1a26; --shadow:rgba(15,26,38,.14); --buf:#c3cfdc; --cov-hi:#0b7a35; --cov-mid:#c96a00; --cov-lo:#9aa5b1;
   --font-body:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-num:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace; color-scheme:light;
 }
@@ -18,14 +18,14 @@
     --bg:#0b1016; --surface:#131a22; --surface-2:#18212b; --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
     --accent:#70a9f5; --accent-soft:#15253a; --ok:#45c675; --ok-soft:#12281b; --warn:#e0a640; --warn-soft:#2b2210;
     --bad:#ff7373; --bad-soft:#33191b; --a:#3987e5; --b:#d95926; --mom:#9085e9; --hit:#8ea3b8; --grid:#1f2933;
-    --pred:#5b9cf0; --mine:#45c675; --head:#e6ebf0; --shadow:rgba(0,0,0,.5); --buf:#34434f; color-scheme:dark;
+    --pred:#5b9cf0; --mine:#45c675; --head:#e6ebf0; --shadow:rgba(0,0,0,.5); --buf:#34434f; --cov-hi:#45c675; --cov-mid:#f0a04a; --cov-lo:#5f6b78; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0b1016; --surface:#131a22; --surface-2:#18212b; --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
   --accent:#70a9f5; --accent-soft:#15253a; --ok:#45c675; --ok-soft:#12281b; --warn:#e0a640; --warn-soft:#2b2210;
   --bad:#ff7373; --bad-soft:#33191b; --a:#3987e5; --b:#d95926; --mom:#9085e9; --hit:#8ea3b8; --grid:#1f2933;
-  --pred:#5b9cf0; --mine:#45c675; --head:#e6ebf0; --shadow:rgba(0,0,0,.5); --buf:#34434f; color-scheme:dark;
+  --pred:#5b9cf0; --mine:#45c675; --head:#e6ebf0; --shadow:rgba(0,0,0,.5); --buf:#34434f; --cov-hi:#45c675; --cov-mid:#f0a04a; --cov-lo:#5f6b78; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -56,7 +56,7 @@ select{border:1px solid var(--line);border-radius:7px;padding:3px 6px;background
 .pl.active{border-color:var(--accent)}
 .plHead{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:4px;min-height:26px}
 .plHead .who{display:flex;gap:6px;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plHead .ctl{flex-wrap:nowrap;white-space:nowrap} .plHead select{max-width:120px}
+.plHead .ctl{flex-wrap:nowrap;white-space:nowrap} .plHead select{max-width:210px}
 .tag{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:5px;color:#fff;font-weight:700;font-size:12px;flex:0 0 auto}
 .tag.A{background:var(--a)} .tag.B{background:var(--b)}
 .vwrap{position:relative;height:min(30vh, calc((50vw - 40px) * 0.5625));background:#000;border-radius:6px;overflow:hidden}
@@ -148,6 +148,40 @@ video{position:absolute;left:0;top:0;width:100%;height:100%;display:block;backgr
 details.help{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
 details.help summary{cursor:pointer;font-weight:600} details.help li{margin:3px 0}
 .kbd{font:11px var(--font-num);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--surface-2)}
+.notice{flex:0 0 auto;padding:6px 14px;background:var(--warn-soft);color:var(--ink);font-size:13px;border-bottom:1px solid var(--line)}
+.notice[hidden]{display:none}
+.races{margin-left:10px;display:inline-flex;gap:4px;vertical-align:middle}
+.races a{font-size:12px;line-height:1.5;padding:1px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);text-decoration:none;background:var(--surface-2)}
+.races a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+a.btn{text-decoration:none;color:inherit;display:inline-block}
+a.btn[hidden]{display:none}
+.ov .s{font:600 12px var(--font-num)}
+.cloud .pickBtn{display:none}
+.nosv .sv{display:none}
+.cv{display:inline-block;width:16px;height:11px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.cv.hi{border:2.5px solid var(--cov-hi)} .cv.mid{border:2.5px dashed var(--cov-mid)} .cv.lo{border:2.5px solid var(--cov-lo)}
+.th.c-hi img{border:3px solid var(--cov-hi)} .th.c-mid img{border:3px dashed var(--cov-mid)} .th.c-lo img{border:3px solid var(--cov-lo)}
+.th.sel img,.th.sel .ph{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.tour{position:fixed;inset:0;z-index:50}
+.tour[hidden]{display:none}
+.tourHole{position:fixed;border-radius:10px;box-shadow:0 0 0 200vmax rgba(6,10,16,.74);outline:2px solid var(--accent);pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+.tourHole.none{left:50%;top:50%;width:0;height:0;outline:0}
+.tourCard{position:fixed;width:min(470px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:18px 20px 14px;font-size:14.5px;line-height:1.55;touch-action:pan-y}
+.tourCard.wide{width:min(640px,calc(100vw - 24px));padding:28px 30px 18px}
+.tourCard h2{margin:0 0 8px;font-size:20px;line-height:1.3}
+.tourCard.wide h2{font-size:30px}
+.tourCard .big{font-size:17.5px}
+.tourCard ul,.tourCard ol{padding-left:1.25em;margin:.5em 0}
+.tourCard li{margin:.38em 0}
+.tourCard p{margin:.5em 0}
+.tourCard .covL{list-style:none;padding-left:0}
+.tourCard .g.pos{color:var(--bad);font-weight:600} .tourCard .g.neg{color:var(--ok);font-weight:600}
+.tourNav{display:flex;align-items:center;gap:8px;margin-top:14px}
+.tourNav .dots{flex:1;display:flex;gap:6px;justify-content:center}
+.tourNav .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.tourNav .dots i.on{background:var(--accent)}
+.tourNav .btn[hidden]{display:none}
+@media (prefers-reduced-motion: reduce){.tourHole{transition:none}}
 @media (max-width:980px){
   html,body{height:auto} .app{height:auto} .lower{overflow:visible}
   .monitors{grid-template-columns:1fr} .vwrap{height:auto;aspect-ratio:16/9}
@@ -157,62 +191,62 @@ details.help summary{cursor:pointer;font-weight:600} details.help li{margin:3px 
 <body>
 <div class="app">
 <header class="bar">
-  <div class="ttl"><b>Super-G 标注台</b><span class="sub">Beaver Creek 2025-12-05 · 31 位选手 · 出发时刻 + 标志点</span></div>
+  <div class="ttl"><b>Alpine race compare</b><span class="sub"></span><span class="races" id="raceNav"></span></div>
   <div class="ctl">
-    <span class="muted">两个播放器</span>
-    <div class="seg" id="linkSeg" role="group" aria-label="两个播放器是否联动">
-      <button type="button" data-m="off" aria-pressed="true" title="两个播放器互不影响">各自独立</button>
-      <button type="button" data-m="pos" aria-pressed="false" title="另一个播放器跟到赛道上的同一个位置（按标志点）">联动 · 同一位置</button>
-      <button type="button" data-m="time" aria-pressed="false" title="另一个播放器跟到出发后的同一时间">联动 · 同一时间</button>
+    <div class="seg" id="linkSeg" role="group" aria-label="How the two videos are linked">
+      <button type="button" data-m="pos" aria-pressed="true" title="The other video follows to the same place on the course (by landmarks)">Linked · same place</button>
+      <button type="button" data-m="time" aria-pressed="false" title="The other video follows to the same time after the start">Linked · same time</button>
+      <button type="button" data-m="off" aria-pressed="false" title="The two videos do not affect each other">Independent</button>
     </div>
-    <label class="muted" for="speed">速度</label>
+    <label class="muted" for="speed">Playback</label>
     <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
-    <label style="font-size:12px" title="打开：每段视频在后台完整下载到内存，下完之后拖动、逐帧、联动都不用再等网络。关闭：只边播边下，省流量。"><input type="checkbox" id="dlAll" checked> 整段下载</label>
-    <button type="button" class="btn" id="sizeBtn" title="把两个播放器缩小，给下面的时间轴更多空间">▭ 小播放器</button>
-    <span id="saveState" class="save">正在连接本地服务器…</span>
+    <label style="font-size:12px" title="On: each clip is downloaded whole into memory in the background; after that, jumps, frame steps and linked playback do not wait for the network. Off: streaming only, which uses less data."><input type="checkbox" id="dlAll" checked> Download whole clips</label>
+    <button type="button" class="btn" id="sizeBtn" title="Make the two videos smaller to give the timeline more room">▭ Small videos</button>
+    <a class="btn" id="reportLink" href="report.html" hidden>Detailed report</a>
+    <button type="button" class="btn pri" id="helpBtn" title="How to use this page">? Guide</button>
+    <span id="saveState" class="save">Loading…</span>
   </div>
 </header>
+<div class="notice" id="notice" hidden></div>
 
 <div class="monitors" id="monitors"></div>
 
 <div class="lower">
-  <section class="tlPanel" aria-label="标志点时间轴">
+  <section class="tlPanel" aria-label="Landmark timeline">
     <div class="tlTop">
-      <div><b>标志点时间轴</b> <span class="muted" style="font-size:12px">横轴 = 每位选手从自己出发算起的用时（秒）。上面一排是标志点截图，下面每位选手一条轨道。</span></div>
+      <div><b>Landmark timeline</b> <span class="muted" style="font-size:12px">Across: each athlete's own time since the start, in seconds. Top row: pictures of the landmarks. Below: one track per athlete.</span></div>
       <div class="ctl">
-        <label class="muted" for="sortSel">排序</label>
-        <select id="sortSel"><option value="bib">按号码</option><option value="mark">按选中标志点的用时</option></select>
-        <label style="font-size:12px"><input type="checkbox" id="onlyCheck"> 只看出发要检查的</label>
+        <label class="muted" for="sortSel">Sort</label>
+        <select id="sortSel"><option value="bib">by bib</option><option value="result">by result</option><option value="mark">by time at the selected landmark</option></select>
+        <label style="font-size:12px"><input type="checkbox" id="onlyCheck"> Only starts to check</label>
       </div>
     </div>
     <div class="tlTop" style="padding-top:0">
       <div class="lg">
-        <span><i class="d"></i>找到（可靠）</span><span><i class="h"></i>找到（不确定）</span><span><i class="m"></i>手选时刻</span>
-        <span><i class="s1"></i>出发有特写</span><span><i class="s2"></i>出发只有远景</span><span><i class="s3"></i>出发没直播</span>
-        <span>■ 官方完赛</span><span><span class="chip ok">看帧</span> Claude 逐帧看过</span><span><span class="chip auto">自动</span> 程序推算</span><span><span class="chip warn">推算</span> 由标志点推算，请检查</span>
+        <span><i class="cv hi"></i>landmark found in 80% of runs or more</span><span><i class="cv mid"></i>in 40–80%</span><span><i class="cv lo"></i>in fewer than 40%</span>
+        <span><i class="d"></i>found (reliable)</span><span><i class="h"></i>found (unsure)</span><span><i class="m"></i>hand-picked moment</span>
+        <span class="sv"><i class="s1"></i>start close-up</span><span class="sv"><i class="s2"></i>start wide shot only</span><span class="sv"><i class="s3"></i>start not shown live</span>
+        <span>■ official finish</span>
       </div>
       <div class="muted" style="font-size:12px" id="tlNote"></div>
     </div>
     <div class="tlGrid">
-      <div class="rulerL"><span>选手 · 出发时刻（原视频）</span></div>
+      <div class="rulerL"><span>Athlete · result</span></div>
       <div class="ruler"><div class="thumbs" id="thumbs"></div></div>
       <div class="heads" id="heads"></div>
       <div class="tracks" id="tracks"></div>
     </div>
   </section>
   <section class="detail" id="detail" hidden></section>
-  <details class="help">
-    <summary>怎么用</summary>
-    <ol>
-      <li><b>两个播放器各自独立</b>：A（蓝）是你选的选手，B（橙）默认是冠军。每个都有自己的时间轴、逐帧按钮和声音开关。点一下播放器，键盘就控制它：<span class="kbd">←</span> <span class="kbd">→</span> 一帧，<span class="kbd">Shift</span>+方向键 0.1 秒，<span class="kbd">空格</span> 播放。</li>
-      <li><b>检查出发</b>：点时间轴左边的选手，A 会停在出发前 2 秒。找到小腿推开起点杆的那一帧，按 <span class="kbd">Enter</span> 或点「设为出发」。预测本来就对，点「✓ 正确」。时间轴「放大出发」可以拖得更细。</li>
-      <li><b>标志点</b>：程序自动找出的、很多选手画面里都有的地方。点上面的截图，可以看到每位选手在这个地方的画面；点轨道上的圆点，两个播放器一起跳到这个标志点。</li>
-      <li><b>📌 标记这一刻</b>：在任何一个播放器里停在你觉得重要的画面，点它，起个名字。程序会在其他选手的画面里找同一个地方。</li>
-      <li>顶部可以打开「联动」：一个播放器动，另一个自动跟到同一位置或同一时间。</li>
-      <li><b>视频加载</b>：每段视频会在后台完整下载到内存，视频下面的细条显示进度。出现「✓ 整段已下载」之后，拖动、逐帧和联动都不用再等网络；在那之前也能播放，只是可能会卡。时间轴上颜色较深的部分，是已经在本机、可以立即播放的范围。想省流量，可以关掉顶部的「整段下载」。</li>
-    </ol>
-  </details>
 </div>
+</div>
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div class="tourHole none" id="tourHole"></div>
+  <div class="tourCard" id="tourCard">
+    <h2 id="tourTitle"></h2>
+    <div id="tourBody"></div>
+    <div class="tourNav"><button type="button" class="btn" id="tourSkip">Skip</button><span class="dots" id="tourDots"></span><button type="button" class="btn" id="tourPrev">Back</button><button type="button" class="btn pri" id="tourNext">Next</button></div>
+  </div>
 </div>
 <div class="tip" id="tip"></div>
 
@@ -223,10 +257,11 @@ details.help summary{cursor:pointer;font-weight:600} details.help li{margin:3px 
 (function(){
 "use strict";
 const SG = window.SG, LM = window.SG_LM || {landmarks: [], starts: {}}, SVD = window.SG_SV || {views: {}, types: {}};
-if (!SG) { document.body.textContent = "缺少 data/runs.js"; return; }
+if (!SG) { document.body.textContent = "Missing data/runs.js"; return; }
 const RUNS = SG.runs, BY = {}; RUNS.forEach(r => { BY[r.bib] = r; });
 const REFBIB = SG.ref.bib, FPS = SG.fps, TREF = SG.ref.time, NR = RUNS.length;
-const UNIT = SG.unit || {pre: "", post: " 号"}, lab = b => UNIT.pre + b + UNIT.post;   // "6 号" (bib) or "第 6 段" (a data set without bibs)
+const UNIT = SG.unit || {pre: "Bib ", post: ""}, lab = b => UNIT.pre + b + UNIT.post;   // "Bib 6", or "Run 6" for a data set without bib numbers
+const short = r => r.short || (r.name ? r.name.split(" ").slice(-1)[0] : "");                 // family name for lists
 if (SG.title) { document.title = SG.title; document.querySelector(".ttl b").textContent = SG.title; }
 if (SG.subtitle) document.querySelector(".ttl .sub").textContent = SG.subtitle;
 const $ = s => document.querySelector(s);
@@ -236,13 +271,13 @@ const T = (p, x, y, txt, cls, anchor) => { const e = S(p, "text", {x, y, class: 
 const H = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmtV = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ":" + String(m).padStart(2, "0") + ":" + x.toFixed(2).padStart(5, "0"); };
-const sgn = (v, d) => (v > 0.0049 ? "+" : v < -0.0049 ? "−" : "±") + Math.abs(v).toFixed(d == null ? 2 : d);
+const sgn = (v, d) => { d = d == null ? 2 : d; const half = 0.5 * Math.pow(10, -d); return (v >= half ? "+" : v <= -half ? "−" : "±") + Math.abs(v).toFixed(d); };   // "±0.0" when it rounds to zero
 const mmss = t => { const m = Math.floor(t / 60), s = t - m * 60; return m ? m + ":" + s.toFixed(2).padStart(5, "0") : s.toFixed(2); };
 const who = r => lab(r.bib) + (r.name ? " " + r.name : "");
 const frameURL = (bib, t, w) => "api/frame?bib=" + bib + "&t=" + t.toFixed(3) + "&w=" + w;
-const LS = "sg-start-checks-v1";
-let ann = {}, moments = [], link = "off", selId = null, sortMode = "bib", onlyCheck = false, active = null, mapCache = {};
-try { ann = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { ann = {}; }
+const LS = "start-checks-v2:" + location.pathname.replace(/[^/]*$/, "");        // one set of corrections per race page
+let ann = {}, moments = [], link = "pos", selId = null, sortMode = "bib", onlyCheck = false, active = null, mapCache = {};
+
 
 /* ================= model ================= */
 const sug = r => LM.starts && LM.starts[r.bib];
@@ -256,10 +291,10 @@ function startInfo(r) {
   return {t: r.push, kind: r.rel};
 }
 const startOf = r => startInfo(r).t;
-const KIND = {corrected: ["已校正", "ok"], ok: ["已确认", "ok"], manual: ["看帧", "ok"], auto: ["自动", "auto"],
-              lm: ["推算", "warn"], weak: ["不确定", "bad"], unseen: ["看不到", "warn"]};
-const KIND_LONG = {corrected: "你校正过", ok: "你确认过", manual: "Claude 逐帧看出来的", auto: "程序自动推算（误差约 0.06 秒）",
-                   lm: "由标志点推算", weak: "程序不确定", unseen: "你标了看不到起点杆"};
+const KIND = {corrected: ["set by you", "ok"], ok: ["confirmed", "ok"], manual: ["frame-checked", "ok"], clock: ["clock", "ok"], auto: ["auto", "auto"],
+              lm: ["estimated", "warn"], weak: ["unsure", "bad"], unseen: ["not visible", "warn"]};
+const KIND_LONG = {corrected: "set by you", ok: "confirmed by you", manual: "checked frame by frame on a close-up", clock: "read from the broadcast clock (about ±0.05 s)",
+                   auto: "computed automatically (about ±0.06 s)", lm: "estimated from landmarks", weak: "the program is unsure", unseen: "you marked the start gate as not visible"};
 const lmDiff = r => { const s = sug(r); return s ? startOf(r) - s.t : 0; };          // start minus what the landmarks imply
 const conflict = r => { const s = sug(r); return !!s && Math.abs(lmDiff(r)) > Math.max(3, 4 * s.pm); };
 const softOff = r => { const s = sug(r); return !!s && !conflict(r) && Math.abs(lmDiff(r)) > Math.max(0.4, 2 * s.pm); };
@@ -272,7 +307,7 @@ function marks() {                                   // auto landmarks + hand-pi
   const out = LM.landmarks.map(l => ({id: l.id, kind: "auto", name: l.name || l.id, pos: l.t_med, hits: l.hits, src: l.src_bib, tsrc: l.t_src, noise: l.noise}));
   moments.forEach(m => {
     const pos = m.m != null ? m.m : (BY[m.bib] ? m.t - startOf(BY[m.bib]) : 0);
-    out.push({id: m.id, kind: "moment", name: m.label || "手选时刻", pos, hits: m.hits || {}, src: m.bib, tsrc: m.t, by: m.by, refCut: m.ref_cut, note: m.note});
+    out.push({id: m.id, kind: "moment", name: m.label || "Hand-picked moment", pos, hits: m.hits || {}, src: m.bib, tsrc: m.t, by: m.by, refCut: m.ref_cut, note: m.note});
   });
   out.forEach(k => { let a = 0, b = 0; RUNS.forEach(r => { const h = k.hits[r.bib]; if (good(h)) a++; else if (h) b++; }); k.nOk = a; k.nMaybe = b; });
   return out.sort((x, y) => x.pos - y.pos);
@@ -301,26 +336,38 @@ function gapCurve(a, b) {                            // smoothed gap a - b at sh
 }
 
 /* ================= saving ================= */
+// With the local server (app/serve.py) start corrections go into the project files. On the hosted, read-only site
+// they are kept in this browser and laid over the published ones.
+let cloud = false, published = {}, mine = {};
 function setSave(txt, cls) { const e = $("#saveState"); e.textContent = txt; e.className = "save " + (cls || ""); }
 async function loadServer() {
+  try { const c = await fetch("api/capabilities", {cache: "no-store"}); cloud = c.ok && (await c.json()).mode === "read-only"; } catch (e) { cloud = false; }
+  document.body.classList.toggle("cloud", cloud);
+  try { mine = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { mine = {}; }
   try {
-    const a = await (await fetch("api/annotations", {cache: "no-store"})).json(); ann = {};
-    Object.entries(a.starts || {}).forEach(([b, v]) => { ann[+b] = v; });
-    try { localStorage.setItem(LS, JSON.stringify(ann)); } catch (e) {}
+    const a = await (await fetch("api/annotations", {cache: "no-store"})).json(); published = {};
+    Object.entries(a.starts || {}).forEach(([b, v]) => { published[+b] = v; });
     const m = await (await fetch("api/moments", {cache: "no-store"})).json(); moments = m.moments || [];
-    setSave("已连接本地服务器：标注会保存到项目文件", "ok");
-  } catch (e) { setSave("没连上本地服务器（python3 -I app/serve.py）：标注只存在浏览器里，不能标记时刻", "warn"); }
+    if (cloud) { ann = Object.assign({}, published, mine); const n = Object.keys(mine).length; setSave(n ? n + " start correction" + (n > 1 ? "s" : "") + " of yours, kept in this browser" : "", "ok"); }
+    else { ann = published; mine = {}; try { localStorage.setItem(LS, JSON.stringify(ann)); } catch (e) {} setSave("Connected to the local server: corrections are saved to the project files", "ok"); }
+  } catch (e) { ann = mine; setSave("No server: corrections are kept in this browser only", "warn"); }
 }
 async function saveAnn(r, status, extra) {
   const rec = Object.assign({status, pred: defStart(r)}, extra || {});
+  if (cloud) {
+    if (status === "reset") delete mine[r.bib]; else mine[r.bib] = Object.assign({}, rec, {saved: new Date().toISOString()});
+    try { localStorage.setItem(LS, JSON.stringify(mine)); } catch (e) {}
+    ann = Object.assign({}, published, mine); mapCache = {}; renderAll();
+    setSave(lab(r.bib) + ": " + (status === "reset" ? "back to the published start" : "start saved in this browser"), "ok"); return;
+  }
   if (status === "reset") delete ann[r.bib]; else ann[r.bib] = Object.assign({}, rec, {saved: new Date().toISOString()});
   try { localStorage.setItem(LS, JSON.stringify(ann)); } catch (e) {}
   mapCache = {}; renderAll();
   try {
     const res = await fetch("api/annotations", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({bib: r.bib}, rec))});
     if (!res.ok) throw new Error(res.status);
-    setSave(r.bib + " 号：" + (status === "reset" ? "已恢复程序预测" : "已保存") + "（analysis/data/sg_start_annotations.json）", "ok");
-  } catch (e) { setSave(r.bib + " 号：没连上本地服务器，标注暂存在浏览器里", "warn"); }
+    setSave(lab(r.bib) + ": " + (status === "reset" ? "back to the computed start" : "saved") + " (analysis/data/sg_start_annotations.json)", "ok");
+  } catch (e) { setSave(lab(r.bib) + ": no local server, the correction is kept in this browser", "warn"); }
 }
 
 /* ================= clip loading ================= */
@@ -390,17 +437,17 @@ async function pullClip(e) {                         // download one whole clip,
           if (now - q[0][0] > 400) e.rate = (e.got - q[0][1]) / (now - q[0][0]) * 1000;
         }
       } else { const b = await res.blob(); if (!mine()) return; e.parts.push(b); e.got += b.size; }
-      if (e.total && e.got < e.total) throw new Error("连接中断");
+      if (e.total && e.got < e.total) throw new Error("connection lost");
       break;
     } catch (err) {
       if (!mine()) return;
       if (gaveWay) continue;                         // stopped on purpose: wait for a free line, then go on from the byte reached
-      if (++fails > 3) { const m = (err && err.message) || ""; e.job = null; e.state = "error"; e.err = /^HTTP |连接中断/.test(m) ? m : "网络中断"; e.got = 0; e.parts = []; return; }
+      if (++fails > 3) { const m = (err && err.message) || ""; e.job = null; e.state = "error"; e.err = /^HTTP |connection lost/.test(m) ? m : "network error"; e.got = 0; e.parts = []; return; }
       await nap(800 * fails); if (!mine()) return;
     } finally { clearInterval(watch); }
   }
   try { const blob = new Blob(e.parts, {type: "video/mp4"}); e.parts = []; e.total = e.got = blob.size; e.blobUrl = URL.createObjectURL(blob); }
-  catch (err) { e.job = null; e.state = "error"; e.err = "内存不够"; e.got = 0; e.parts = []; return; }
+  catch (err) { e.job = null; e.state = "error"; e.err = "not enough memory"; e.got = 0; e.parts = []; return; }
   e.job = null; e.state = "done"; e.used = performance.now(); clipUsers(e).forEach(P => P.adopt()); trimClips();
 }
 
@@ -410,34 +457,34 @@ function makePlayer(key, label) {
   const el = H("section", "pl"); el.id = "pl" + key; el.tabIndex = 0;
   const head = H("div", "plHead"), whoEl = H("div", "who"); head.appendChild(whoEl);
   const right = H("div", "ctl"); head.appendChild(right); el.appendChild(head);
-  let sel = null;
-  if (key === "B") {
-    sel = H("select"); sel.title = "选择对比对象"; sel.setAttribute("aria-label", "播放器 B 的选手");
-    RUNS.forEach(r => { const o = H("option", "", "对比：" + lab(r.bib) + (r.name ? " " + r.name.split(" ").slice(-1)[0] : "")); o.value = r.bib; sel.appendChild(o); });
-    right.appendChild(sel);
-  }
+  const sel = H("select"); sel.title = key === "A" ? "Choose the athlete for the left video" : "Choose the athlete to compare with (right video)"; sel.setAttribute("aria-label", "Athlete in player " + key);
+  RUNS.forEach(r => { const o = H("option", "", r.bib + " · " + (short(r) || "run " + r.bib) + (r.official ? " · " + mmss(r.official) : r.status ? " · " + r.status : "")); o.value = r.bib; sel.appendChild(o); });
+  right.appendChild(sel);
+
+
+
   const vw = H("div", "vwrap"); let v = newVideo();        // `v` is replaced when the player moves onto the downloaded copy
   const ov = H("div", "ov"), msg = H("div", "vmsg"), spin = H("div", "spin"); msg.hidden = spin.hidden = true;
-  spin.appendChild(H("i")); spin.appendChild(H("span", "", "缓冲中…"));
+  spin.appendChild(H("i")); spin.appendChild(H("span", "", "Buffering…"));
   vw.appendChild(v); vw.appendChild(ov); vw.appendChild(msg); vw.appendChild(spin); el.appendChild(vw);
   const ld = H("div", "ld off"), ldBar = H("div", "ldBar"), ldFill = H("i"), ldTxt = H("span", "ldTxt num"), ldBtn = H("button", "btn"); ldBtn.type = "button"; ldBtn.hidden = true;
-  ld.title = "整段视频下载到内存的进度。下载完之后，拖动、逐帧、联动都不用再等网络；在那之前也能播放，只是可能会卡。";
-  ldBar.setAttribute("role", "progressbar"); ldBar.setAttribute("aria-label", "播放器 " + key + " 的整段下载进度"); ldBar.setAttribute("aria-valuemin", "0"); ldBar.setAttribute("aria-valuemax", "100");
+  ld.title = "Progress of downloading the whole clip into memory. Once it is complete, jumps, frame steps and linked playback no longer wait for the network. Playback works before that too, but may stutter.";
+  ldBar.setAttribute("role", "progressbar"); ldBar.setAttribute("aria-label", "Download progress of player " + key); ldBar.setAttribute("aria-valuemin", "0"); ldBar.setAttribute("aria-valuemax", "100");
   ldBar.appendChild(ldFill); ld.appendChild(ldBar); ld.appendChild(ldTxt); ld.appendChild(ldBtn); el.appendChild(ld);
   const scrub = H("div", "scrub"); el.appendChild(scrub);
   const row = H("div", "row");
   const mk = (txt, title, cls) => { const b = H("button", "btn" + (cls ? " " + cls : ""), txt); b.type = "button"; if (title) b.title = title; row.appendChild(b); return b; };
-  const bPre = mk("⏮ 出发", "跳到出发前 2 秒"), bB01 = mk("◀◀", "后退 0.1 秒（Shift+←）"), bB1 = mk("◀", "后退 1 帧（←）"), bPlay = mk("▶ 播放", "空格"),
-        bF1 = mk("▶", "前进 1 帧（→）"), bF01 = mk("▶▶", "前进 0.1 秒（Shift+→）"), bMute = mk("🔇 静音", "打开或关闭这个播放器的声音"),
-        bZoom = mk("🔍 放大出发", "时间轴只显示出发前后几秒，方便精确拖动"), bPick = mk("📌 标记这一刻", "把当前画面存成一个标志点，并在其他选手的画面里找同一个地方");
+  const bPre = mk("⏮ Start", "Jump to 2 s before the start"), bB01 = mk("◀◀", "Back 0.1 s (Shift+←)"), bB1 = mk("◀", "Back 1 frame (←)"), bPlay = mk("▶ Play", "Space"),
+        bF1 = mk("▶", "Forward 1 frame (→)"), bF01 = mk("▶▶", "Forward 0.1 s (Shift+→)"), bMute = mk("🔇 Muted", "Turn this video's sound on or off"),
+        bZoom = mk("🔍 Zoom on start", "Show only the seconds around the start on the bar, for precise dragging"), bPick = mk("📌 Mark this moment", "Save this frame as a landmark and look for the same place in the other runs", "pickBtn");
   const read = H("span", "read num"); right.insertBefore(read, right.firstChild); el.appendChild(row);
   const pick = H("div", "row pick"); pick.hidden = true;
-  const pin = H("input"); pin.type = "text"; pin.placeholder = "给这一刻起个名字（可不填）"; pin.maxLength = 60; pin.setAttribute("aria-label", "时刻名称");
-  const pOk = H("button", "btn pri", "保存"), pNo = H("button", "btn", "取消"), pMsg = H("span", "read"); pOk.type = pNo.type = "button";
+  const pin = H("input"); pin.type = "text"; pin.placeholder = "Name this moment (optional)"; pin.maxLength = 60; pin.setAttribute("aria-label", "Moment name");
+  const pOk = H("button", "btn pri", "Save"), pNo = H("button", "btn", "Cancel"), pMsg = H("span", "read"); pOk.type = pNo.type = "button";
   pick.appendChild(pin); pick.appendChild(pOk); pick.appendChild(pNo); pick.appendChild(pMsg); el.appendChild(pick);
   const srow = H("div", "row startRow"), stxt = H("span", "txt"); srow.appendChild(stxt); srow.appendChild(H("span", "sp"));
   const mk2 = (txt, cls, title) => { const b = H("button", "btn " + (cls || ""), txt); b.type = "button"; if (title) b.title = title; srow.appendChild(b); return b; };
-  const bOk = mk2("✓ 正确", "okb", "程序给的出发时刻是对的"), bSet = mk2("设为出发", "pri", "把当前帧设为出发时刻（Enter）"), bUn = mk2("看不到", "画面里看不到起点杆"), bRe = mk2("恢复", "恢复程序预测");
+  const bOk = mk2("✓ Start is right", "okb", "The start shown here is correct"), bSet = mk2("Set start here", "pri", "Use the frame on screen as the start (Enter)"), bUn = mk2("Not visible", "", "The start gate cannot be seen in the picture"), bRe = mk2("Reset", "", "Go back to the computed start");
   el.appendChild(srow);
   const P = {key, el, v, run: null, zoom: false, sc: {}, last: {}, clip: null, src: "", onBlob: false, pendT: null, lastT: null, swap: null, swapTok: 0, seekAt: 0, seekMs: 0, busyAt: 0, fixAt: 0, pullAt: 0};
   P.frame = () => Math.floor(v.currentTime * FPS + 1e-6);
@@ -470,7 +517,7 @@ function makePlayer(key, label) {
     nv.preload = "auto"; nv.src = e.blobUrl; wire(nv); vw.insertBefore(nv, old);               // hidden under the old element until it shows the same frame
     P.swap = () => {                                 // called every animation frame until the two elements agree
       if (P.swapTok !== tok || v !== old) { P.swap = null; nv.remove(); nv.removeAttribute("src"); nv.load(); return; }
-      if (nv.error) { P.swap = null; nv.remove(); e.bad = true; e.state = "error"; e.err = "下载的视频打不开"; return; }
+      if (nv.error) { P.swap = null; nv.remove(); e.bad = true; e.state = "error"; e.err = "the downloaded video cannot be opened"; return; }
       const still = old.paused || old.seeking || old.readyState < 3, now = performance.now();
       if (now - last > 400) began += now - last; last = now;     // frames stop while the tab is hidden: that time does not count
       if (!still && !old.muted) { began = now; return; }   // playing with sound: wait for a pause, a fresh element may not be allowed to start with sound
@@ -491,37 +538,41 @@ function makePlayer(key, label) {
       const playing = !old.paused; P.swap = null;
       nv.muted = old.muted; nv.volume = old.volume; nv.playbackRate = old.playbackRate;
       v = P.v = nv; P.src = e.blobUrl; P.onBlob = true; P.last.buf = null;
-      if (playing) nv.play().catch(() => { bPlay.textContent = "▶ 播放"; });
+      if (playing) nv.play().catch(() => { bPlay.textContent = "▶ Play"; });
       old.remove(); old.pause(); old.removeAttribute("src"); old.load();
     };
   };
   P.renderStatic = () => {
     whoEl.textContent = "";
     whoEl.appendChild(H("span", "tag " + key, key));
-    if (!P.run) { whoEl.appendChild(H("span", "muted", "点下面的选手")); return; }
+    if (!P.run) { whoEl.appendChild(H("span", "muted", "Pick an athlete")); return; }
     const r = P.run, si = startInfo(r);
     whoEl.appendChild(H("b", "", who(r)));
-    if (r.bib === REFBIB) whoEl.appendChild(H("span", "chip ref", SG.ref.label || "冠军 1:06.77"));
-    else if (r.official) whoEl.appendChild(H("span", "chip ref", "官方 " + sgn(r.official - TREF)));
-    const [lab, cls] = KIND[si.kind]; const view = viewOf(r);
+    if (r.bib === REFBIB) whoEl.appendChild(H("span", "chip ref", SG.ref.label || "Fastest"));
+    if (r.official) { const c = H("span", "chip ref", (r.rank ? "#" + r.rank + " · " : "") + mmss(r.official) + (r.bib !== REFBIB && TREF ? " (" + sgn(r.official - TREF) + ")" : "")); c.title = "Official result"; whoEl.appendChild(c); }
+    else if (r.status) whoEl.appendChild(H("span", "chip warn", r.status));
+    if (r.avg_kmh) { const c = H("span", "chip ref", "avg " + r.avg_kmh.toFixed(1) + " km/h");
+      c.title = "Official average speed: course length / time" + (r.traps && r.traps.length ? ". Speed traps: " + r.traps.map(q => q[1].toFixed(1) + " km/h at " + q[0].toFixed(1) + " s").join(", ") : ""); whoEl.appendChild(c); }
+
+    const [lab, cls] = KIND[si.kind]; const view = SG.no_start_views ? "auto" : viewOf(r);
     stxt.textContent = "";
-    stxt.appendChild(document.createTextNode("出发 "));
+    stxt.appendChild(document.createTextNode("Start "));
     stxt.appendChild(H("b", "num", fmtV(si.t))); stxt.appendChild(document.createTextNode(" "));
     stxt.appendChild(H("span", "chip " + cls, lab)); stxt.appendChild(document.createTextNode(" "));
-    const vt = {wand: "起点杆特写，可精确标", side: "侧面镜头，可精确标", behind: "后方镜头，可精确标", wide: "只有远景", none: "没拍到出发", auto: "",
-                replay: "真实出发没有直播，画面里的出发是延迟重播"}[view];
+    const vt = {wand: "start gate close-up: can be set precisely", side: "side camera: can be set precisely", behind: "camera behind the gate: can be set precisely", wide: "wide shot only", none: "start not shown", auto: "",
+                replay: "the real start was not broadcast live; what you see is a delayed replay"}[view];
     let extra = vt || "";
-    if (si.kind === "lm") extra += (extra ? " · " : "") + (SG.start_note || "真实出发靠标志点推算") + "，误差约 ±" + sug(r).pm.toFixed(1) + " 秒";
-    stxt.appendChild(H("span", "", extra)); stxt.title = "出发时刻来源：" + KIND_LONG[si.kind];
+    if (si.kind === "lm") extra += (extra ? " · " : "") + (SG.start_note || "estimated from landmarks") + (SG.hide_start_pm ? "" : ", about ±" + sug(r).pm.toFixed(1) + " s");
+    stxt.appendChild(H("span", "", extra)); stxt.title = "Where this start comes from: " + KIND_LONG[si.kind];
     const dlm = lmDiff(r);
     if (conflict(r)) {
-      let msg = " ⚠ 冲突：比标志点推算" + (dlm > 0 ? "晚 " : "早 ") + Math.abs(dlm).toFixed(1) + " 秒";
+      let msg = " ⚠ Conflict: " + Math.abs(dlm).toFixed(1) + " s " + (dlm > 0 ? "later" : "earlier") + " than the landmarks suggest";
       const last = LM.landmarks.slice().reverse().find(l => good(l.hits[r.bib])), hc = last && last.hits[REFBIB];
-      if (last) msg += "。按这个出发时刻，到「" + last.name + "」只用了 " + (last.hits[r.bib].t - si.t).toFixed(1) + " 秒" + (hc ? "（冠军 " + (hc.t - startOf(BY[REFBIB])).toFixed(1) + " 秒）" : "");
-      msg += "。这里看到的很可能是延迟重播的出发，建议点「恢复」。";
+      if (last) msg += ". With this start, " + last.id + " is reached after only " + (last.hits[r.bib].t - si.t).toFixed(1) + " s" + (hc ? " (fastest run: " + (hc.t - startOf(BY[REFBIB])).toFixed(1) + " s)" : "");
+      msg += ". What you see is probably a delayed replay of the start. Press Reset.";
       stxt.appendChild(H("span", "warnTxt", msg));
-    } else if (softOff(r)) stxt.appendChild(H("span", "softTxt", " ⚠ 比标志点推算" + (dlm > 0 ? "晚 " : "早 ") + Math.abs(dlm).toFixed(1) + " 秒"));
-    bZoom.className = "btn" + (P.zoom ? " on" : ""); bMute.textContent = v.muted ? "🔇 静音" : "🔊 有声"; bMute.className = "btn" + (v.muted ? "" : " on");
+    } else if (softOff(r)) stxt.appendChild(H("span", "softTxt", " ⚠ " + Math.abs(dlm).toFixed(1) + " s " + (dlm > 0 ? "later" : "earlier") + " than the landmarks suggest"));
+    bZoom.className = "btn" + (P.zoom ? " on" : ""); bMute.textContent = v.muted ? "🔇 Muted" : "🔊 Sound on"; bMute.className = "btn" + (v.muted ? "" : " on");
     P.drawScrub();
   };
   P.range = () => { const r = P.run; if (!P.zoom) return [r.clip_start, r.clip_start + r.clip_dur];
@@ -529,7 +580,7 @@ function makePlayer(key, label) {
   P.drawScrub = () => {
     scrub.textContent = ""; P.sc = {}; if (!P.run) return;
     const r = P.run, W = scrub.clientWidth || 300, Hh = 40, [a, b] = P.range(), x = t => 6 + (t - a) / (b - a) * (W - 12);
-    const svg = S(scrub, "svg", {width: W, height: Hh, role: "img", "aria-label": "播放器 " + key + " 的时间轴"});
+    const svg = S(scrub, "svg", {width: W, height: Hh, role: "img", "aria-label": "Time bar of player " + key});
     S(svg, "rect", {x: 6, y: 12, width: W - 12, height: 16, rx: 4, class: "bar"});
     const buf = S(svg, "g", {}); P.last.buf = null;   // darker band: what is already on this machine (filled in by paint)
     const st = startOf(r), span = b - a, step = P.zoom ? (span > 14 ? 2 : 1) : 10;
@@ -538,10 +589,10 @@ function makePlayer(key, label) {
       if (k.kind === "moment") { const xx = x(h.t); S(svg, "path", {d: "M" + xx + " 8l4 4l-4 4l-4-4z", class: "mo"}); }
       else S(svg, "line", {x1: x(h.t), x2: x(h.t), y1: 12, y2: 28, class: "lm" + (k.id === selId ? " sel" : ""), "stroke-dasharray": good(h) ? "" : "2 2"}); });
     const d = defStart(r);
-    if (d >= a && d <= b) { S(svg, "line", {x1: x(d), x2: x(d), y1: 6, y2: 30, class: "pred"}); if (P.zoom) T(svg, x(d), 8, "程序", "lab p", "middle"); }
+    if (d >= a && d <= b) { S(svg, "line", {x1: x(d), x2: x(d), y1: 6, y2: 30, class: "pred"}); if (P.zoom) T(svg, x(d), 8, "computed", "lab p", "middle"); }
     const rp = replayAt(r);
-    if (rp && rp >= a && rp <= b && Math.abs(rp - st) > 0.05) { S(svg, "line", {x1: x(rp), x2: x(rp), y1: 8, y2: 30, class: "rep"}); T(svg, x(rp) + 3, 9, "重播的出发", "lab r"); }
-    if (startInfo(r).kind === "corrected" && st >= a && st <= b) { S(svg, "line", {x1: x(st), x2: x(st), y1: 8, y2: 30, class: "mine"}); if (P.zoom) T(svg, x(st) + 3, 9, "你的", "lab m"); }
+    if (rp && rp >= a && rp <= b && Math.abs(rp - st) > 0.05) { S(svg, "line", {x1: x(rp), x2: x(rp), y1: 8, y2: 30, class: "rep"}); T(svg, x(rp) + 3, 9, "replayed start", "lab r"); }
+    if (startInfo(r).kind === "corrected" && st >= a && st <= b) { S(svg, "line", {x1: x(st), x2: x(st), y1: 8, y2: 30, class: "mine"}); if (P.zoom) T(svg, x(st) + 3, 9, "yours", "lab m"); }
     const head = S(svg, "line", {x1: x(a), x2: x(a), y1: 8, y2: 30, class: "head"}), knob = S(svg, "circle", {cx: x(a), cy: 30, r: 4, class: "knob"});
     P.sc = {a, b, x, head, knob, buf};
     const toT = ev => { const rc = svg.getBoundingClientRect(); return clamp(a + (ev.clientX - rc.left - 6) / (W - 12) * span, a, b); };
@@ -558,17 +609,17 @@ function makePlayer(key, label) {
     if (P.pullAt && (v.readyState >= 2 || now > P.pullAt)) { P.pullAt = 0; if (wholeClips) pullClip(e); }   // the first picture goes first
     if (e && e.state === "done" && !P.onBlob && !P.swap) P.adopt();
     if (!e) txt = "";
-    else if (P.pullAt) { cls = "run"; txt = "整段下载：等第一帧画面出来就开始"; }
-    else if (P.onBlob) { cls = "done"; f = 1; txt = "✓ 整段已下载（" + mb(e.total) + " MB）：拖动和逐帧不用再等"; }
-    else if (e.state === "done") { cls = "done"; f = 1; txt = "✓ 整段已下载，" + (!v.paused && !v.muted ? "暂停后切换过去" : "正在切换"); }
+    else if (P.pullAt) { cls = "run"; txt = "Full download starts once the first picture is up"; }
+    else if (P.onBlob) { cls = "done"; f = 1; txt = "✓ Fully downloaded (" + mb(e.total) + " MB): jumps and frame steps are instant"; }
+    else if (e.state === "done") { cls = "done"; f = 1; txt = "✓ Fully downloaded, " + (!v.paused && !v.muted ? "switching at the next pause" : "switching…"); }
     else if (e.state === "loading") {
       cls = "run"; f = e.total ? e.got / e.total : 0; const left = e.total && e.rate > 0 ? (e.total - e.got) / e.rate : -1;
-      txt = !e.total ? "整段下载：正在连接…" : "整段下载中 " + Math.floor(f * 100) + "% · " + mb(e.got) + " / " + mb(e.total) + " MB"
-          + (e.held ? " · 暂停，先让正在看的画面用网络" : left < 0 ? "" : " · 约 " + (left < 90 ? Math.max(1, Math.ceil(left)) + " 秒" : Math.ceil(left / 60) + " 分钟"));
+      txt = !e.total ? "Full download: connecting…" : "Downloading " + Math.floor(f * 100) + "% · " + mb(e.got) + " / " + mb(e.total) + " MB"
+          + (e.held ? " · paused while the picture on screen needs the line" : left < 0 ? "" : " · about " + (left < 90 ? Math.max(1, Math.ceil(left)) + " s" : Math.ceil(left / 60) + " min"));
     }
-    else if (e.state === "error") { cls = "err"; txt = "整段下载没成功（" + e.err + "），现在边播边下"; btn = e.bad ? "" : "重试"; }
+    else if (e.state === "error") { cls = "err"; txt = "Full download failed (" + e.err + "), streaming instead"; btn = e.bad ? "" : "Retry"; }
     else { let ahead = 0; const bf = v.buffered, t = v.currentTime; for (let i = 0; i < bf.length; i++) if (bf.start(i) <= t + 0.05 && bf.end(i) > t) ahead = bf.end(i) - t;
-      txt = "边播边下 · 播放位置后面已缓冲 " + ahead.toFixed(0) + " 秒"; btn = "下载整段"; }
+      txt = "Streaming · " + ahead.toFixed(0) + " s buffered ahead"; btn = "Download whole clip"; }
     const sig = cls + "|" + txt + "|" + btn + "|" + Math.round(f * 400);
     if (P.last.ld !== sig) { P.last.ld = sig; ld.className = "ld " + cls; ldFill.style.width = (f * 100).toFixed(2) + "%"; ldTxt.textContent = txt;
       ldBar.setAttribute("aria-valuenow", String(Math.round(f * 100))); ldBtn.hidden = !btn; ldBtn.textContent = btn; }
@@ -576,14 +627,21 @@ function makePlayer(key, label) {
   P.paint = () => {
     if (!P.run || v.readyState < 1) return;
     const r = P.run, Tv = P.lastT = P.T(), e = Tv - startOf(r), o = other(P);
-    let l1 = who(r), l2 = e < 0 ? "出发前 " + (-e).toFixed(2) : (r.official && e > r.official ? "完赛 " + mmss(r.official) : "用时 " + mmss(e)), l3 = "", cls = "";
+    let l1 = who(r), l2 = e < 0 ? "Start in " + (-e).toFixed(2) + " s" : (r.official && e > r.official ? "Finish " + mmss(r.official) : "Time " + mmss(e)), l3 = "", l4 = "", l5 = "", cls = "";
     if (o && o.run && o.run !== r && e >= 0) {
       const m = posOf(r, Tv), gc = gapCurve(r, o.run);
-      if (gc.n >= 2 && m <= gc.last + 2) { const g = lerp(m, gc.pts, 0, 1); l3 = "比 " + lab(o.run.bib) + " ≈ " + sgn(g, 1) + " 秒"; cls = g > 0.05 ? "pos" : g < -0.05 ? "neg" : ""; }
+      if (gc.n >= 2 && m <= gc.last + 2) {
+        const g = lerp(m, gc.pts, 0, 1); l3 = "vs " + lab(o.run.bib) + " ≈ " + sgn(g, 1) + " s"; cls = g > 0.05 ? "pos" : g < -0.05 ? "neg" : "";
+        const p0 = Math.max(0, m - 5), p1 = Math.min(gc.last, m + 5);        // pace: how the gap changes over about 10 s of course around this place
+        if (gc.n >= 3 && p1 - p0 >= 6) { const pc = (lerp(p1, gc.pts, 0, 1) - lerp(p0, gc.pts, 0, 1)) / (p1 - p0) * 100;
+          l4 = "Pace here ≈ " + (Math.abs(pc) < 0.5 ? "the same" : Math.abs(pc).toFixed(0) + "% " + (pc > 0 ? "slower" : "faster")); }
+      }
     }
-    const sig = l1 + "|" + l2 + "|" + l3;
-    if (P.last.ov !== sig) { P.last.ov = sig; ov.textContent = ""; ov.appendChild(H("div", "", l1)); ov.appendChild(H("div", "t", l2)); if (l3) ov.appendChild(H("div", "g " + cls, l3)); }
-    const rd = fmtV(Tv) + " · 出发 " + sgn(e, 2) + " 秒";
+    if (r.traps && e >= 0) { const q = r.traps.filter(x => x[0] <= e).pop(); if (q) l5 = "Speed " + q[1].toFixed(1) + " km/h (official trap)"; }
+    const sig = [l1, l2, l3, l4, l5].join("|");
+    if (P.last.ov !== sig) { P.last.ov = sig; ov.textContent = ""; ov.appendChild(H("div", "", l1)); ov.appendChild(H("div", "t", l2)); if (l3) ov.appendChild(H("div", "g " + cls, l3));
+      if (l4) ov.appendChild(H("div", "s", l4)); if (l5) ov.appendChild(H("div", "s", l5)); }
+    const rd = fmtV(Tv) + " · start " + sgn(e, 2) + " s";
     if (P.last.rd !== rd) { P.last.rd = rd; read.textContent = rd; }
     if (P.sc.head) { const xx = P.sc.x(clamp(Tv, P.sc.a, P.sc.b)); P.sc.head.setAttribute("x1", xx); P.sc.head.setAttribute("x2", xx); P.sc.knob.setAttribute("cx", xx); }
     if (P.sc.buf) {                                  // which parts of the clip can be shown without waiting for the network
@@ -608,13 +666,13 @@ function makePlayer(key, label) {
   pNo.addEventListener("click", () => { pick.hidden = true; });
   pin.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); pOk.click(); } if (ev.key === "Escape") pNo.click(); ev.stopPropagation(); });
   pOk.addEventListener("click", async () => {
-    pMsg.textContent = "正在其他选手的画面里找同一个地方…"; pOk.disabled = true;
+    pMsg.textContent = "Looking for the same place in the other runs…"; pOk.disabled = true;
     try {
       const res = await fetch("api/moments", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({bib: P.run.bib, t: +P.T().toFixed(3), label: pin.value.trim(), by: "user"})});
       const d = await res.json(); if (!res.ok || !d.moment) throw new Error(d.error || res.status);
       moments.push(d.moment); pick.hidden = true; selId = d.moment.id; renderAll();
-      const k = markById(selId); setSave("已保存时刻 " + d.moment.id + "：在 " + k.nOk + " 位选手的画面里找到" + (k.nMaybe ? "，另有 " + k.nMaybe + " 位不确定" : ""), "ok");
-    } catch (e) { pMsg.textContent = "没保存成功：" + e.message; }
+      const k = markById(selId); setSave("Saved moment " + d.moment.id + ": found in " + k.nOk + " runs" + (k.nMaybe ? ", " + k.nMaybe + " more unsure" : ""), "ok");
+    } catch (e) { pMsg.textContent = "Not saved: " + e.message; }
     pOk.disabled = false;
   });
   bOk.addEventListener("click", () => { const r = P.run; if (startInfo(r).kind === "lm") saveAnn(r, "corrected", {start: +defStart(r).toFixed(3), note: "confirmed landmark estimate"}); else saveAnn(r, "ok"); });
@@ -625,13 +683,13 @@ function makePlayer(key, label) {
   function wire(x) {                                 // media events count only while `x` is the element on screen
     const on = (name, f) => x.addEventListener(name, () => { if (x === v) f(); });
     on("loadedmetadata", () => { if (P.pendT != null) { const t = P.pendT; P.pendT = null; P.seekT(t); } });
-    on("play", () => { bPlay.textContent = "⏸ 暂停"; const o = other(P); if (link !== "off" && active === P && o && o.run) o.v.play().catch(() => {}); });
-    on("pause", () => { bPlay.textContent = "▶ 播放"; const o = other(P); if (link !== "off" && active === P && o && o.run) { o.v.pause(); follow(P, true); } });
+    on("play", () => { bPlay.textContent = "⏸ Pause"; const o = other(P); if (link !== "off" && active === P && o && o.run) o.v.play().catch(() => {}); });
+    on("pause", () => { bPlay.textContent = "▶ Play"; const o = other(P); if (link !== "off" && active === P && o && o.run) { o.v.pause(); follow(P, true); } });
     on("seeking", () => { P.seekAt = performance.now(); });
     on("seeked", () => { if (P.seekAt) { const ms = performance.now() - P.seekAt; P.seekAt = 0; P.seekMs = P.seekMs ? 0.5 * P.seekMs + 0.5 * ms : ms; } if (active === P) follow(P, true); });
     on("error", () => {
-      if (P.onBlob && P.clip) { const e = P.clip; e.bad = true; e.state = "error"; e.err = "下载的视频打不开"; P.point(e.url, false, P.lastT == null ? startOf(P.run) - 2 : P.lastT); return; }   // back to streaming
-      msg.hidden = false; msg.textContent = "这段视频打不开（app/clips/ 里没有这个文件，或服务器没启动）。"; });
+      if (P.onBlob && P.clip) { const e = P.clip; e.bad = true; e.state = "error"; e.err = "the downloaded video cannot be opened"; P.point(e.url, false, P.lastT == null ? startOf(P.run) - 2 : P.lastT); return; }   // back to streaming
+      msg.hidden = false; msg.textContent = "This video cannot be opened. Reload the page; if it still fails, the clip is missing on the server."; });
   }
   wire(v);
   [bPre, bB01, bB1, bPlay, bF1, bF01, bMute, bZoom, bOk, bSet, bUn, bRe].forEach(b => b.addEventListener("pointerup", () => b.blur()));
@@ -668,19 +726,20 @@ let tl = {};
 function rowsNow() {
   let rs = RUNS.filter(r => !onlyCheck || needsCheck(r));
   if (sortMode === "mark" && selId) { const k = markById(selId); if (k) { const key = r => { const h = k.hits[r.bib]; return h ? h.t - startOf(r) : 1e9 + r.bib; }; rs = rs.slice().sort((a, b) => key(a) - key(b)); } }
+  if (sortMode === "result") { const key = r => r.official || 1e6 + r.bib; rs = rs.slice().sort((a, b) => key(a) - key(b)); }
   return rs;
 }
 function renderHeads() {
   const box = $("#heads"); box.textContent = "";
   rowsNow().forEach(r => {
     const b = H("button", "rh" + (players.A && players.A.run === r ? " A" : "") + (players.B && players.B.run === r ? " B" : "")); b.type = "button";
-    const si = startInfo(r), [lab, cls] = conflict(r) ? ["冲突", "bad"] : softOff(r) ? [KIND[si.kind][0] + " ⚠", "warn"] : KIND[si.kind];
-    b.title = who(r) + " · 出发时刻：" + KIND_LONG[si.kind] + (conflict(r) || softOff(r) ? "；和标志点推算差 " + sgn(lmDiff(r), 1) + " 秒" : "") + " · 点一下放到播放器 A";
+    const si = startInfo(r), [lab, cls] = conflict(r) ? ["conflict", "bad"] : softOff(r) ? [KIND[si.kind][0] + " ⚠", "warn"] : KIND[si.kind];
+    b.title = who(r) + " · start: " + KIND_LONG[si.kind] + (conflict(r) || softOff(r) ? "; " + sgn(lmDiff(r), 1) + " s from the landmark estimate" : "") + " · click: left video, Shift+click: right video";
     b.appendChild(H("span", "bib", String(r.bib)));
-    b.appendChild(H("span", "nm", r.name ? r.name.split(" ").slice(-1)[0] + (r.official ? " " + (r.bib === REFBIB ? "冠军" : sgn(r.official - TREF)) : "") : (r.note != null ? r.note : (r.score_full < 0.5 ? "可能未完赛" : ""))));
-    b.appendChild(H("span", "st", fmtV(si.t).slice(0, -1)));
+    b.appendChild(H("span", "nm", (short(r) || (r.note != null ? r.note : (r.score_full < 0.5 ? "may not have finished" : ""))) + (r.nsa ? " " + r.nsa : "")));
+    b.appendChild(H("span", "st", r.official ? (r.bib === REFBIB || !TREF ? mmss(r.official) : sgn(r.official - TREF)) : r.status ? r.status : fmtV(si.t).slice(0, -1)));
     b.appendChild(H("span", "chip " + cls, lab));
-    b.addEventListener("click", () => { setActive(players.A); players.A.load(r); });
+    b.addEventListener("click", ev => { const P = ev.shiftKey ? players.B : players.A; setActive(P); P.load(r); });
     box.appendChild(b);
   });
 }
@@ -694,12 +753,13 @@ function drawRuler() {
   items.forEach((k, i) => { const row = i % 2; let px = clamp(x(k.pos) - TW / 2, 0, W - TW); const prev = rowsX[row][rowsX[row].length - 1]; if (prev && px < prev.px + TW + 3) px = prev.px + TW + 3; rowsX[row].push({k, px}); });
   rowsX.forEach(row => { for (let i = row.length - 1; i >= 0; i--) { const lim = (i === row.length - 1 ? W : row[i + 1].px) - TW - (i === row.length - 1 ? 0 : 3); if (row[i].px > lim) row[i].px = lim; } });
   rowsX.forEach((row, ri) => row.forEach(({k, px}) => {
-    const top = ri === 0 ? 2 : 52, b = H("button", "th" + (k.id === selId ? " sel" : "") + (k.kind === "moment" ? " mom" : "")); b.type = "button";
+    const cv = k.start ? "" : k.nOk / NR >= 0.8 ? " c-hi" : k.nOk / NR >= 0.4 ? " c-mid" : " c-lo";       // how many runs have this landmark: green / orange dashed / grey frame
+    const top = ri === 0 ? 2 : 52, b = H("button", "th" + cv + (k.id === selId ? " sel" : "") + (k.kind === "moment" ? " mom" : "")); b.type = "button";
     b.style.left = px + "px"; b.style.top = top + "px";
     if (k.start) { const nClose = RUNS.filter(r => ["wand", "side", "behind"].indexOf(viewOf(r)) >= 0).length;
-      b.appendChild(H("div", "ph", "出发")); b.appendChild(H("span", "", "特写 " + nClose + "/" + NR)); b.title = "出发镜头：哪些选手的出发有特写"; }
+      b.appendChild(H("div", "ph", "Start")); b.appendChild(H("span", "", "close-up " + nClose + "/" + NR)); b.title = "Start cameras: which athletes have a close-up of their start"; }
     else { const im = H("img"); im.loading = "lazy"; im.alt = k.name; im.src = frameURL(k.src, k.tsrc, 160); b.appendChild(im);
-      b.appendChild(H("span", "", (k.kind === "moment" ? "📌" : "") + k.id + " " + k.nOk + "/" + NR)); b.title = k.name + " · 在 " + k.nOk + "/" + NR + " 位选手的画面里找到"; }
+      b.appendChild(H("span", "", (k.kind === "moment" ? "📌" : "") + k.id + " " + k.nOk + "/" + NR)); b.title = k.id + (k.name && k.name !== k.id ? " " + k.name : "") + " · found in " + k.nOk + " of " + NR + " runs"; }
     b.addEventListener("click", () => { selId = selId === k.id ? null : k.id; renderAll(); if (selId) $("#detail").scrollIntoView({block: "nearest", behavior: "smooth"}); });
     box.appendChild(b);
     S(svg, "path", {d: "M" + (px + TW / 2) + " " + (top + 47) + "L" + x(k.pos) + " 117", stroke: k.id === selId ? "var(--accent)" : "var(--line)", "stroke-width": k.id === selId ? 2 : 1, fill: "none"});
@@ -708,8 +768,8 @@ function drawRuler() {
 function drawTracks() {
   const box = $("#tracks"); box.textContent = ""; tl = {}; const W = box.clientWidth; if (!W) return;
   const rs = rowsNow(), Hh = rs.length * RH + 20, x = t => (t - X0) / (X1 - X0) * W, ks = marks();
-  const svg = S(box, "svg", {width: W, height: Hh, role: "img", "aria-label": "31 位选手的标志点轨道"});
-  for (let t = 0; t <= 70; t += 10) { S(svg, "line", {x1: x(t), x2: x(t), y1: 0, y2: rs.length * RH, class: "gridv"}); T(svg, x(t), rs.length * RH + 14, t + " 秒", "axis", "middle"); }
+  const svg = S(box, "svg", {width: W, height: Hh, role: "img", "aria-label": "Landmark tracks of " + NR + " runs"});
+  for (let t = 0; t <= X1 - 2; t += 10) { S(svg, "line", {x1: x(t), x2: x(t), y1: 0, y2: rs.length * RH, class: "gridv"}); T(svg, x(t), rs.length * RH + 14, t + " s", "axis", "middle"); }
   const iso = [], tip = $("#tip");
   const showTip = (ev, lines) => { tip.textContent = ""; lines.forEach(l => tip.appendChild(H("div", "", l))); tip.classList.add("on");
     const tw = tip.offsetWidth, th = tip.offsetHeight; tip.style.left = clamp(ev.clientX + 12, 4, innerWidth - tw - 4) + "px"; tip.style.top = clamp(ev.clientY - th - 10, 4, innerHeight - th - 4) + "px"; };
@@ -727,8 +787,8 @@ function drawTracks() {
       const cls = (k.kind === "moment" ? "mo" : "hit") + (good(h) ? "" : " maybe") + (sel ? " sel" : "");
       const node = k.kind === "moment" ? S(svg, "path", {d: "M" + xx + " " + (y - 5) + "l5 5l-5 5l-5-5z", class: cls}) : S(svg, "circle", {cx: xx, cy: y, r: sel ? 5 : 3.5, class: cls});
       if (sel) iso.push(xx.toFixed(1) + "," + y);
-      node.addEventListener("pointerenter", ev => { const o = players.B.run, ho = o && k.hits[o.bib]; const lines = [k.id + " " + k.name, who(r) + "：用时 " + e.toFixed(2) + " 秒" + (good(h) ? "" : "（不确定）")];
-        if (o && o !== r && ho) lines.push("比 " + lab(o.bib) + " " + sgn(e - (ho.t - startOf(o))) + " 秒（单个标志点误差约 ±0.3）"); lines.push("点一下：两个播放器跳到这里"); showTip(ev, lines); });
+      node.addEventListener("pointerenter", ev => { const o = players.B.run, ho = o && k.hits[o.bib]; const lines = [k.id + (k.name && k.name !== k.id ? " " + k.name : ""), who(r) + ": " + e.toFixed(2) + " s" + (good(h) ? "" : " (unsure)")];
+        if (o && o !== r && ho) lines.push("vs " + lab(o.bib) + " " + sgn(e - (ho.t - startOf(o))) + " s (one landmark: about ±0.3 s)"); lines.push("Click: both videos jump here"); showTip(ev, lines); });
       node.addEventListener("pointerleave", () => tip.classList.remove("on"));
       node.addEventListener("click", () => jumpTo(k, r));
     });
@@ -736,8 +796,8 @@ function drawTracks() {
   if (iso.length > 1 && sortMode === "bib") S(svg, "polyline", {points: iso.join(" "), class: "iso", "pointer-events": "none"});
   const mkPh = cls => S(svg, "line", {x1: 0, x2: 0, y1: 0, y2: 0, class: cls, visibility: "hidden", "pointer-events": "none"});
   tl = {x, rs, phA: mkPh("phA"), phB: mkPh("phB")};
-  const cov = LM.landmarks.length ? "程序自动找到 " + LM.landmarks.length + " 个标志点；单个标志点的时间误差约 ±" + (LM.noise_all || 0.3) + " 秒" : "";
-  $("#tlNote").textContent = cov + (moments.length ? " · 手选时刻 " + moments.length + " 个" : "");
+  const cov = LM.landmarks.length ? LM.landmarks.length + " landmarks found automatically; timing error about ±" + (LM.noise_all || 0.3) + " s per landmark" : "";
+  $("#tlNote").textContent = cov + (moments.length ? " · " + moments.length + " hand-picked moment" + (moments.length > 1 ? "s" : "") : "");
 }
 function paintHeads() {
   [["A", "phA"], ["B", "phB"]].forEach(([k, ph]) => { const P = players[k], el = tl[ph]; if (!el) return; const i = P.run ? tl.rs.indexOf(P.run) : -1;
@@ -761,27 +821,27 @@ function renderDetail() {
     const d = H("div"); d.appendChild(H("b", "", lab(r.bib) + " ")); d.appendChild(document.createTextNode(txt + " ")); if (gapTxt) d.appendChild(H("span", "g num " + gcls, gapTxt)); c.appendChild(d);
     c.addEventListener("click", onClick); return c; };
   if (selId === "S") {
-    const head = H("div", "dHead"), info = H("div"); info.appendChild(H("h3", "", "出发镜头：转播给每位选手的出发用了哪个机位"));
-    info.appendChild(H("p", "", "这一项是 Claude 逐个看图分类的（出发前 2 秒到出发后 0.4 秒）。有特写的选手，出发时刻可以精确到 1–2 帧；只有远景的约 ±0.1–0.2 秒。"));
-    info.appendChild(H("p", "", "注意最后一组：这 3 位真实出发时，转播还在放上一位选手。过了 14–21 秒，转播才补放他们的出发（延迟重播），然后用一个白色闪光转场跳回现场。所以画面里看到的出发不是真实出发时刻，真实出发只能用后面的标志点推算（误差约 ±0.6 秒）。"));
+    const head = H("div", "dHead"), info = H("div"); info.appendChild(H("h3", "", "Start cameras: which shot the broadcast used for each start"));
+    info.appendChild(H("p", "", "These groups were made by looking at the frames from 2 s before to 0.4 s after each start. With a close-up the start can be set to 1–2 frames; with a wide shot only to about ±0.1–0.2 s."));
+    info.appendChild(H("p", "", "Mind the last group: when these athletes really started, the broadcast was still showing the previous run. It showed their start 14–21 s later, as a replay. The start in the picture is therefore not the real one; the real start is estimated from the landmarks (about ±0.6 s)."));
     head.appendChild(info); box.appendChild(head);
-    [["wand", "起点杆 / 小腿特写"], ["side", "出发台侧面"], ["behind", "出发房后方"], ["wide", "只有远景"], ["replay", "出发没直播，画面里是延迟重播"], ["none", "没拍到出发"]].forEach(([t, name]) => {
+    [["wand", "Start gate / lower-leg close-up"], ["side", "Side of the start platform"], ["behind", "Behind the start house"], ["wide", "Wide shot only"], ["replay", "Start not shown live (delayed replay)"], ["none", "Start not shown"]].forEach(([t, name]) => {
       const rs = RUNS.filter(r => viewOf(r) === t); if (!rs.length) return;
-      box.appendChild(H("div", "grp", name + "：" + rs.length + "/" + NR));
+      box.appendChild(H("div", "grp", name + ": " + rs.length + "/" + NR));
       const g = H("div", "cards"); rs.forEach(r => { const rp = t === "replay" && replayAt(r), s2 = sug(r);
-        g.appendChild(card(r, rp ? rp - 0.15 : startOf(r) - 0.15, rp && s2 ? "重播比真实出发晚约 " + (rp - s2.t).toFixed(0) + " 秒" : KIND[startInfo(r).kind][0], "", "", false, () => { setActive(players.A); players.A.load(r, rp ? rp - 2 : null); })); }); box.appendChild(g); });
+        g.appendChild(card(r, rp ? rp - 0.15 : startOf(r) - 0.15, rp && s2 ? "replay about " + (rp - s2.t).toFixed(0) + " s after the real start" : KIND[startInfo(r).kind][0], "", "", false, () => { setActive(players.A); players.A.load(r, rp ? rp - 2 : null); })); }); box.appendChild(g); });
     return;
   }
   const k = markById(selId); if (!k) { selId = null; box.hidden = true; return; }
   const head = H("div", "dHead"), im = H("img"); im.alt = k.name; im.src = frameURL(k.src, k.tsrc, 480); head.appendChild(im);
   const info = H("div"); info.appendChild(H("h3", "", (k.kind === "moment" ? "📌 " : "") + k.id + " · " + k.name));
-  info.appendChild(H("p", "", (k.kind === "moment" ? "手选时刻（" + (k.by === "claude" ? "Claude 选的示例" : "你标记的") + "），取自 " : "程序自动找到，参考画面取自 ") + lab(k.src) + "。"));
-  info.appendChild(H("p", "", "在 " + k.nOk + "/" + NR + " 位选手的画面里找到" + (k.nMaybe ? "，另有 " + k.nMaybe + " 位不确定（虚线框）" : "") + "。大约在出发后 " + k.pos.toFixed(1) + " 秒。" + (k.noise ? "这个标志点的时间误差约 ±" + k.noise + " 秒。" : "")));
-  if (k.refCut) info.appendChild(H("p", "", "⚠ 这一刻正好在镜头切换上，找到的位置不可靠。"));
+  info.appendChild(H("p", "", (k.kind === "moment" ? "Hand-picked moment (" + (k.by === "claude" ? "an example" : "marked by you") + "), taken from " : "Found automatically; the reference picture is from ") + lab(k.src) + "."));
+  info.appendChild(H("p", "", "Found in " + k.nOk + " of " + NR + " runs" + (k.nMaybe ? ", plus " + k.nMaybe + " unsure (dashed frame)" : "") + ". About " + k.pos.toFixed(1) + " s after the start." + (k.noise ? " Timing error of this landmark: about ±" + k.noise + " s." : "")));
+  if (k.refCut) info.appendChild(H("p", "", "⚠ This moment sits on a camera cut, so the matches are not reliable."));
   if (k.note) info.appendChild(H("p", "", "⚠ " + k.note));
   const ref = players.B.run || BY[REFBIB], hr = k.hits[ref.bib];
-  info.appendChild(H("p", "muted", hr ? "下面按用时排序；差距是和播放器 B 的 " + lab(ref.bib) + "比（正数 = 更慢）。" : "播放器 B 的 " + lab(ref.bib) + "没有这个画面，所以不显示差距。"));
-  if (k.kind === "moment") { const del = H("button", "btn", "删除这个时刻"); del.type = "button"; del.addEventListener("click", async () => {
+  info.appendChild(H("p", "muted", hr ? "Sorted by time. The gap is against " + lab(ref.bib) + " in the right video (positive = slower)." : lab(ref.bib) + " in the right video has no picture of this place, so no gap is shown."));
+  if (k.kind === "moment") { const del = H("button", "btn", "Delete this moment"); del.type = "button"; del.addEventListener("click", async () => {
       try { await fetch("api/moments", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({delete: k.id})}); } catch (e) {}
       moments = moments.filter(m => m.id !== k.id); selId = null; renderAll(); }); info.appendChild(del); }
   head.appendChild(info); box.appendChild(head);
@@ -789,10 +849,10 @@ function renderDetail() {
   const g = H("div", "cards");
   found.forEach(r => { const h = k.hits[r.bib], e = h.t - startOf(r); let gt = "", gc = "";
     if (hr && r !== ref) { const d = e - (hr.t - startOf(ref)); gt = sgn(d); gc = d > 0.05 ? "pos" : d < -0.05 ? "neg" : ""; }
-    g.appendChild(card(r, h.t, e.toFixed(2) + " 秒", gt, gc, !good(h), () => jumpTo(k, r))); });
+    g.appendChild(card(r, h.t, e.toFixed(2) + " s", gt, gc, !good(h), () => jumpTo(k, r))); });
   box.appendChild(g);
   const miss = RUNS.filter(r => !k.hits[r.bib]).map(r => r.bib);
-  if (miss.length) box.appendChild(H("p", "muted", "没找到（转播用了别的镜头，或者没滑到这里）：" + miss.map(lab).join("、")));
+  if (miss.length) box.appendChild(H("p", "muted", "Not found (the broadcast used another camera, or the athlete did not get this far): " + miss.map(lab).join(", ")));
 }
 
 /* ================= wiring ================= */
@@ -814,6 +874,7 @@ $("#speed").addEventListener("change", setSpeed);
 $("#sortSel").addEventListener("change", e => { sortMode = e.target.value; renderHeads(); drawTracks(); });
 $("#onlyCheck").addEventListener("change", e => { onlyCheck = e.target.checked; renderHeads(); drawTracks(); });
 document.addEventListener("keydown", e => {
+  if (!tourEl.hidden) return;
   if (!active || !active.run || e.target.closest("input,select,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); active.step((e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 6 : 1)); }
   else if (e.key === " ") { if (e.target.closest("button")) return; e.preventDefault(); if (active.v.paused) active.v.play().catch(() => {}); else active.v.pause(); }
@@ -822,6 +883,57 @@ document.addEventListener("keydown", e => {
 let lastW = 0;
 new ResizeObserver(() => { const w = $("#tracks").clientWidth; if (w === lastW) return; lastW = w; drawRuler(); drawTracks(); players.A.drawScrub(); players.B.drawScrub(); }).observe($("#tracks"));
 
+/* ================= guide ================= */
+// A short tour over the real page: each step lights up the part it talks about. It opens on the first visit;
+// the "? Guide" button brings it back. Arrow keys and a sideways swipe move between steps.
+const TOUR = [
+  {t: "Compare two runs, side by side", wide: true, h: "<p class='big'>Pick two athletes, play their runs together, and see where time is won or lost.</p><ul><li><b>Right video</b>: the fastest run. <b>Left video</b>: the athlete you choose.</li><li>The box in the corner of each video shows the time, the gap to the other athlete and the pace.</li><li>Every number says where it comes from: the official results, or an estimate from the video.</li></ul><p class='muted'>This guide takes about a minute. The <b>? Guide</b> button brings it back at any time.</p>"},
+  {t: "1 · Pick two athletes", sel: "#monitors .plHead", h: "<p>Each video has its own menu at the top right. Choose the athlete there.</p><ul><li><b>Right</b> starts with the fastest run, so there is always a benchmark.</li><li><b>Left</b> is your athlete.</li><li>Or click a name in the list at the bottom: a click loads it on the left, <span class='kbd'>Shift</span>+click on the right.</li></ul>"},
+  {t: "2 · Read the box in the corner", sel: "#plA .ov", h: "<ul><li><b>Time</b>: seconds since this athlete left the start gate.</li><li><b>vs Bib …</b>: the gap to the athlete in the other video <i>at this same place on the course</i>. <span class='g pos'>Red, +</span> means behind. <span class='g neg'>Green, −</span> means ahead.</li><li><b>Pace here</b>: faster or slower than the other athlete over the last few seconds of course.</li><li><b>Speed</b>: the official speed-trap value, in races that have one.</li></ul><p class='muted'>Gap and pace are estimates from the video: usually within about 0.3 s, and up to about 0.6 s where landmarks are far apart. The official time and average speed next to the name are exact.</p>"},
+  {t: "3 · Play the two runs together", sel: "#linkSeg", also: "#plA .row:not(.pick):not(.startRow)", h: "<ul><li><b>Linked · same place</b> keeps both videos at the same spot on the course, so you see both athletes in the same turn.</li><li><b>Linked · same time</b> shows both at the same time after their start, so the gap shows as distance.</li><li><span class='kbd'>Space</span> plays or pauses. <span class='kbd'>←</span> <span class='kbd'>→</span> step one frame; with <span class='kbd'>Shift</span>, 0.1 s.</li><li>Drag the bar under a video to move through the run. The video you touched last leads, the other follows.</li></ul>"},
+  {t: "4 · Landmarks, and how far to trust them", sel: ".ruler", h: "<p>A landmark is a place on the course that the program recognised in many runs. The pictures above the timeline are the landmarks. The number under each one says in how many runs it was found, for example <b>58/64</b>.</p><ul class='covL'><li><i class='cv hi'></i><b>Green, solid frame</b>: found in 80% of runs or more. Comparisons here are well supported.</li><li><i class='cv mid'></i><b>Orange, dashed frame</b>: found in 40–80%. Check that both of your athletes have it.</li><li><i class='cv lo'></i><b>Grey frame</b>: found in fewer than 40%. Treat gaps here with care.</li></ul><p>Click a picture to see every athlete at that place, sorted by time. Click a dot on an athlete's track to jump both videos there.</p>"},
+  {t: "5 · Check a start, and correct it", sel: "#plA .startRow", h: "<p>Every time on this page counts from the start, so a wrong start shifts everything for that athlete.</p><ol><li>Press <b>⏮ Start</b>, then <b>🔍 Zoom on start</b>.</li><li>Step with <span class='kbd'>←</span> <span class='kbd'>→</span> to the frame where the athlete pushes through the gate.</li><li>Press <b>Set start here</b>. Times, gaps and the timeline update at once.</li></ol><p><b>✓ Start is right</b> confirms a start without changing it. <b>Reset</b> goes back. The small label says where a start comes from: <span class='chip ok'>clock</span> broadcast clock, <span class='chip auto'>auto</span> computed, <span class='chip warn'>estimated</span> please check, <span class='chip ok'>set by you</span>.</p><p class='muted'>On this site your corrections are kept in this browser only.</p>"},
+  {t: "6 · Loading, and where the details are", sel: "#plA .ld", also: "#reportLink, #helpBtn", h: "<ul><li>The strip under each video shows the download. After <b>✓ Fully downloaded</b>, jumps and frame steps are instant. Before that the video may stutter.</li><li><b>Detailed report</b> has the method, the benchmark against official times, the known limits, and what frame-by-frame AI reading would add and cost.</li><li><b>? Guide</b> brings this guide back.</li></ul>"}
+];
+const tourEl = $("#tour"), tHole = $("#tourHole"), tCard = $("#tourCard"), SEEN = "guide-seen-v1";
+let tourAt = 0, swipeX = null;
+const tourTargets = st => (st.sel ? [...document.querySelectorAll(st.sel)] : []).concat(st.also ? [...document.querySelectorAll(st.also)] : []).filter(e => e.getClientRects().length);
+function placeTour() {
+  if (tourEl.hidden) return; const st = TOUR[tourAt], els = tourTargets(st);
+  if (!els.length) { tHole.classList.add("none"); tHole.removeAttribute("style"); tCard.style.left = Math.max(12, (innerWidth - tCard.offsetWidth) / 2) + "px"; tCard.style.top = Math.max(12, (innerHeight - tCard.offsetHeight) / 2) + "px"; return; }
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  els.forEach(e => { const q = e.getBoundingClientRect(); x0 = Math.min(x0, q.left); y0 = Math.min(y0, q.top); x1 = Math.max(x1, q.right); y1 = Math.max(y1, q.bottom); });
+  x0 = Math.max(4, x0 - 6); y0 = Math.max(4, y0 - 6); x1 = Math.min(innerWidth - 4, x1 + 6); y1 = Math.min(innerHeight - 4, y1 + 6);
+  tHole.classList.remove("none"); tHole.style.left = x0 + "px"; tHole.style.top = y0 + "px"; tHole.style.width = (x1 - x0) + "px"; tHole.style.height = (y1 - y0) + "px";
+  const cw = tCard.offsetWidth, ch = tCard.offsetHeight;
+  const top = innerHeight - y1 >= ch + 16 ? y1 + 10 : y0 >= ch + 16 ? y0 - ch - 10 : Math.max(12, innerHeight - ch - 12);
+  tCard.style.left = clamp(x0, 12, Math.max(12, innerWidth - cw - 12)) + "px"; tCard.style.top = top + "px";
+}
+function showTour(i) {
+  tourAt = clamp(i, 0, TOUR.length - 1); const st = TOUR[tourAt], last = tourAt === TOUR.length - 1; tourEl.hidden = false;
+  tCard.classList.toggle("wide", !!st.wide); $("#tourTitle").textContent = st.t; $("#tourBody").innerHTML = st.h;
+  const dots = $("#tourDots"); dots.textContent = ""; TOUR.forEach((_, k) => dots.appendChild(H("i", k === tourAt ? "on" : "")));
+  $("#tourPrev").hidden = tourAt === 0; $("#tourSkip").hidden = last; $("#tourNext").textContent = tourAt === 0 ? "Show me" : last ? "Start comparing" : "Next";
+  const els = tourTargets(st); if (els.length) els[0].scrollIntoView({block: "center", inline: "nearest"});
+  placeTour(); requestAnimationFrame(placeTour); $("#tourNext").focus();
+}
+function closeTour() { tourEl.hidden = true; try { localStorage.setItem(SEEN, "1"); } catch (e) {} }
+$("#tourNext").addEventListener("click", () => { if (tourAt === TOUR.length - 1) closeTour(); else showTour(tourAt + 1); });
+$("#tourPrev").addEventListener("click", () => showTour(tourAt - 1));
+$("#tourSkip").addEventListener("click", closeTour);
+$("#helpBtn").addEventListener("click", () => showTour(0));
+tourEl.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeTour(); else if (e.key === "ArrowRight") { if (tourAt < TOUR.length - 1) showTour(tourAt + 1); } else if (e.key === "ArrowLeft") { if (tourAt > 0) showTour(tourAt - 1); } else return;
+  e.preventDefault(); e.stopPropagation(); });
+tCard.addEventListener("pointerdown", e => { swipeX = e.clientX; });
+tCard.addEventListener("pointerup", e => { if (swipeX == null) return; const d = e.clientX - swipeX; swipeX = null;
+  if (d < -60 && tourAt < TOUR.length - 1) showTour(tourAt + 1); else if (d > 60 && tourAt > 0) showTour(tourAt - 1); });
+addEventListener("resize", placeTour); addEventListener("scroll", placeTour, true);
+if (SG.races) SG.races.forEach(q => { const a = H("a", "", q.label); a.href = q.href; if (q.current) a.setAttribute("aria-current", "page"); $("#raceNav").appendChild(a); });
+if (SG.report) { $("#reportLink").href = SG.report; $("#reportLink").hidden = false; }
+document.body.classList.toggle("nosv", !!SG.no_start_views);
+if (SG.notice) { $("#notice").textContent = SG.notice; $("#notice").hidden = false; }
+
 players.A = makePlayer("A"); players.B = makePlayer("B");
 (async () => {
   await loadServer();
@@ -829,8 +941,10 @@ players.A = makePlayer("A"); players.B = makePlayer("B");
   const a = BY[hb] || BY[SG.first || 10] || RUNS[0];
   players.B.load(BY[REFBIB]); players.A.load(a, ht == null ? null : startOf(a) + (+ht)); setActive(players.A);
   renderAll(); requestAnimationFrame(loop);
+  let seen = false; try { seen = !!localStorage.getItem(SEEN); } catch (e) {}
+  if (!seen && !/[#&]noguide/.test(location.hash)) showTour(0);
 })();
-window.__sg = {players, marks, startOf, BY, state: () => ({link, selId, active: active && active.key, ann, moments: moments.length}),
+window.__sg = {players, marks, startOf, BY, tour: {show: showTour, close: closeTour, steps: TOUR.length}, state: () => ({link, selId, active: active && active.key, ann, moments: moments.length}),
   clips: () => [...CLIPS.values()].map(e => ({clip: e.url.split("/").pop(), state: e.state, got: e.got, total: e.total, rate: Math.round(e.rate), held: e.held, users: clipUsers(e).map(P => P.key).join("")})),
   whole: () => wholeClips};
 })();

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Build a read-only Cloudflare demo, without modifying app/ or uploading anything.
+"""Build the hosted site, without modifying app/ or uploading anything.
 
-Two data sets can be packaged into one site:
-  /      Super-G: the annotated data in app/data (runs picked with --bibs)
-  /dh/   blind test: the automatic pipeline's output in app/dh/data (runs listed in app/dh/data/publish.json),
-         included when that folder exists
+One copy of the player (app/index.html) serves three pages:
+  /            Super-G: app/data, with names, times and average speeds from the official result document
+  /downhill/   Downhill: app/downhill/data (written by analysis/pipeline/export_coach.py)
+  /dh/         the automatic pipeline's frozen blind-test output on the Downhill video, shown as it was (ten runs)
+plus /report.html (report_en.html: method, benchmark, limits) and /findings.html (an earlier research memo).
+
+The page itself decides what it can do: on this read-only site it keeps start corrections in the visitor's browser.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -13,11 +16,20 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / '.generated'
 FPS = 60000 / 1001
+sys.path.insert(0, str(ROOT / 'analysis/pipeline'))
+from export_coach import enrich  # names, official time, average speed  (noqa: E402)
+
+ICON = '<head>\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+RACES = [('Super-G', '/'), ('Downhill', '/downhill/')]
+BLIND_NOTICE = ('Frozen blind-test output, shown as the program produced it. Scoring against the official results later showed: '
+                'the start times on this page are about 17.5 s late, run 67 is a replay of the winner\'s run, and gaps between runs are off by about 0.6 s on average. '
+                'The corrected page is "Downhill"; the numbers are in the detailed report.')
 
 
 def read_js(folder, name):
@@ -30,50 +42,36 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
-def patch_once(text, old, new):
-    if text.count(old) != 1:
-        raise RuntimeError('Frontend changed; review read-only patch: ' + old[:100])
-    return text.replace(old, new, 1)
-
-
-ICON = '<head>\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
-
-
-def readonly_page(n_runs, banner):
-    """app/index.html with every editing control switched off, plus a banner."""
+def page():
     html = (ROOT / 'app/index.html').read_text()
-    html = patch_once(html, 'async function saveAnn(r, status, extra) {', 'async function saveAnn(r, status, extra) {\n  setSave("只读演示：标注编辑暂未开放", "warn"); return;')
-    html = patch_once(html, 'pOk.addEventListener("click", async () => {', 'pOk.addEventListener("click", async () => {\n    return; // Cloud demo has no compute or write backend.')
-    html = patch_once(html, 'if (k.kind === "moment") { const del', 'if (false) { const del')
-    html = patch_once(html, '  el.appendChild(srow);', '  [bPick, pOk, bOk, bSet, bUn, bRe].forEach(b => { b.disabled = true; b.title = "只读演示：暂不支持修改"; });\n  el.appendChild(srow);')
-    html = patch_once(html, 'try { ann = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { ann = {}; }', '// Read-only demo always loads the published snapshot.')
-    html = html.replace('try { localStorage.setItem(LS, JSON.stringify(ann)); } catch (e) {}', '// No local annotation writes in the cloud demo.')
-    html = patch_once(html, '已连接本地服务器：标注会保存到项目文件', '只读演示：已加载发布时的标注，可播放、步进和同步对比')
-    html = patch_once(html, '没连上本地服务器（python3 -I app/serve.py）：标注只存在浏览器里，不能标记时刻', '未能加载发布的标注，请刷新重试；此演示不接受编辑')
-    html = html.replace('正在连接本地服务器…', '正在加载演示数据…').replace('31 位选手', str(n_runs) + ' 位选手')
-    # The edit buttons are disabled above; make them look disabled too.
-    html = patch_once(html, '</style>', 'button:disabled{opacity:.45;cursor:not-allowed}\n</style>')
-    html = html.replace('for="speed">速度</label>', 'for="speed">播放速度</label>')
-    html = re.sub(r'<li><b>检查出发</b>.*?</li>', '<li><b>检查出发</b>：选择选手后可逐帧检查起点。「放大出发」提供更细的时间轴。本演示暂不保存修改。</li>', html)
-    html = re.sub(r'<li><b>📌 标记这一刻</b>.*?</li>', '<li><b>已有时刻</b>：可以查看已发布的标记及对应画面。新标记、编辑与重新搜索暂未开放。</li>', html)
-    html = html.replace('这段视频打不开（app/clips/ 里没有这个文件，或服务器没启动）。', '这段视频暂时无法加载，请刷新重试。')
-    html = patch_once(html, '<body>', '<body>\n<div style="padding:12px 20px;background:#e8f0ff;color:#153762;font:14px system-ui">' + banner + '</div>')
-    html = patch_once(html, 'async function loadServer() {', 'async function getSnapshot(path) { const res = await fetch(path, {cache: "no-store"}); if (!res.ok) throw new Error(res.status); return res.json(); }\nasync function loadServer() {')
-    html = html.replace('(await fetch("api/annotations", {cache: "no-store"})).json()', 'getSnapshot("api/annotations")').replace('(await fetch("api/moments", {cache: "no-store"})).json()', 'getSnapshot("api/moments")')
-    # A site icon, so browsers do not log a 404 for /favicon.ico on every visit.
-    return patch_once(html, '<head>', ICON)
+    if html.count('<head>') != 1:
+        raise RuntimeError('app/index.html: expected exactly one <head>')
+    return html.replace('<head>', ICON, 1)        # a site icon, so browsers do not log a 404 for /favicon.ico
 
 
-def build_dataset(*, data_dir, media_root, public, keys, bibs, ann, mom, banner, thumb_cache, make_thumbs):
-    """One data set: subset the data to `bibs`, write its page and data, list its media (clips + thumbnails)."""
+def nav(current):
+    return [{'label': label, 'href': href, **({'current': True} if href == current else {})} for label, href in RACES]
+
+
+def build_dataset(*, data_dir, media_root, public, keys, bibs, ann, mom, overrides, official=None, thumb_cache, make_thumbs):
+    """One data set: pick the runs, add what the page should say about itself, write page and data, list the media."""
     sg, lm, sv = [read_js(data_dir, x) for x in ['runs', 'landmarks', 'start_views']]
-    wanted = set(bibs)
+    ref_over = overrides.pop('ref', {})
+    sg.update(overrides); sg['ref'].update(ref_over); sg['sections'] = []
+    if official:                                     # names, results and average speed from the official document
+        doc = json.loads(official.read_text()); by_bib = {q['bib']: q for q in doc['racers']}
+        for r in sg['runs']:
+            if r['bib'] in by_bib:
+                enrich(r, by_bib[r['bib']], doc.get('course_length_m'))
+        sg['course_length_m'] = doc.get('course_length_m')
+    wanted = set(bibs) if bibs else {r['bib'] for r in sg['runs']}
     if sg['ref']['bib'] not in wanted:
         raise ValueError('Include the reference run so position alignment retains its reference.')
     runs = {r['bib']: r for r in sg['runs'] if r['bib'] in wanted}
     if set(runs) != wanted:
         raise ValueError('Unknown bib in selection')
     sg['runs'] = list(runs.values())
+    sg['subtitle'] = sg.get('subtitle', '').replace('{n}', str(len(runs)))
     keep = lambda d: {k: v for k, v in d.items() if int(k) in wanted}
     ann['starts'] = keep(ann['starts'])
     lm['starts'] = keep(lm.get('starts', {}))
@@ -101,7 +99,7 @@ def build_dataset(*, data_dir, media_root, public, keys, bibs, ann, mom, banner,
         (public / 'data' / (name + '.js')).write_text('window.' + var + ' = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     write_json(public / 'data/initial-annotations.json', ann)
     write_json(public / 'data/initial-moments.json', mom)
-    (public / 'index.html').write_text(readonly_page(len(runs), banner))
+    (public / 'index.html').write_text(page())
 
     requests = {}
     def frame(bib, time, width):
@@ -152,9 +150,9 @@ def build_dataset(*, data_dir, media_root, public, keys, bibs, ann, mom, banner,
             else:
                 raise RuntimeError('Install ffmpeg to generate uncached thumbnails')
         return {'key': key, 'file': str(dest.relative_to(ROOT)), 'size': dest.stat().st_size if dest.exists() else None, 'content_type': 'image/jpeg'}
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=6) as pool:
         media.extend(pool.map(thumbnail, sorted(requests.items())))
-    return media, len(requests), len(runs)
+    return media, len(requests), sorted(runs)
 
 
 def build(bibs, make_thumbs):
@@ -162,49 +160,71 @@ def build(bibs, make_thumbs):
     if public.exists():
         shutil.rmtree(public)  # This directory contains only this builder's output.
     public.mkdir(parents=True, exist_ok=True)
-    dh_dir = ROOT / 'app/dh/data'
-    with_dh = (dh_dir / 'publish.json').is_file()
-    sg_banner = ('只读演示 · ' + ' / '.join(map(str, bibs)) + ' 号选手 · 支持播放、逐帧与同步对比；标注编辑和新时刻搜索暂未开放。 '
-                 '<a href="/findings.html">研究路线报告（含未实现功能）</a>'
-                 + (' · <a href="/dh/">另一段视频的盲测（滑降，全自动）</a>' if with_dh else ''))
-    media, n_thumbs, _ = build_dataset(
+    report = ROOT / 'report_en.html'
+    common = {'report': '/report.html'} if report.is_file() else {}
+    datasets = {}
+
+    media, n_thumbs, sg_bibs = build_dataset(
         data_dir=ROOT / 'app/data', media_root=ROOT / 'app', public=public, keys='', bibs=bibs,
         ann=json.loads((ROOT / 'analysis/data/sg_start_annotations.json').read_text()),
         mom=json.loads((ROOT / 'analysis/data/sg_moments.json').read_text()),
-        banner=sg_banner, thumb_cache=ROOT / 'analysis/cache/thumbs', make_thumbs=make_thumbs)
-    datasets = {}
-    if with_dh:
-        pub = json.loads((dh_dir / 'publish.json').read_text())
-        dh_banner = ('<b>盲测 · 滑降视频</b>：这一页的全部内容由程序自动算出。程序只拿到视频文件，没有人工校对，没有读取画面上的计时和测速，'
-                     '也没有用人或 AI 看图。画面上的官方计时可以用来检验左上角程序给出的用时。 '
-                     f'发布了 {len(pub["publish"])} 段（程序在整段转播里共认出更多，见下方说明）。 <a href="/">回到 Super-G</a>')
-        dh_media, dh_thumbs, dh_runs = build_dataset(
-            data_dir=dh_dir, media_root=ROOT / 'app/dh', public=public / 'dh', keys='dh/', bibs=pub['publish'],
+        overrides={**common, 'title': 'Super-G · Beaver Creek, 5 Dec 2025', 'races': nav('/'), 'ref': {'label': 'Fastest'},
+                   'subtitle': '{n} athletes · starts checked on video · landmarks found automatically'},
+        official=ROOT / 'analysis/data/official/sg_2025-12-05_official.json',
+        thumb_cache=ROOT / 'analysis/cache/thumbs', make_thumbs=make_thumbs)
+
+    coach = ROOT / 'app/downhill'
+    if (coach / 'data/runs.js').is_file() and not all((coach / r['clip']).is_file() for r in read_js(coach / 'data', 'runs')['runs']):
+        print('Downhill page skipped: clips are missing in app/downhill/clips (cut them with analysis/prototypes/make_clips.py)')
+    elif (coach / 'data/runs.js').is_file():
+        m, t, b = build_dataset(
+            data_dir=coach / 'data', media_root=coach, public=public / 'downhill', keys='downhill/', bibs=None,
+            ann={'note': 'No published corrections: starts come from the broadcast clock.', 'starts': {}}, mom={'moments': []},
+            overrides={**common, 'races': nav('/downhill/')}, thumb_cache=None, make_thumbs=make_thumbs)
+        media += m; datasets['downhill'] = {'bibs': b, 'thumbnail_count': t}
+
+    blind = ROOT / 'app/dh/data'
+    if (blind / 'publish.json').is_file():
+        pub = json.loads((blind / 'publish.json').read_text())
+        m, t, b = build_dataset(
+            data_dir=blind, media_root=ROOT / 'app/dh', public=public / 'dh', keys='dh/', bibs=pub['publish'],
             ann={'note': 'Blind test: no manual annotation.', 'starts': {}}, mom={'moments': []},
-            banner=dh_banner, thumb_cache=None, make_thumbs=make_thumbs)
-        media += dh_media
-        datasets['dh'] = {'bibs': pub['publish'], 'thumbnail_count': dh_thumbs}
+            overrides={**common, 'title': 'Blind-test snapshot · Downhill', 'notice': BLIND_NOTICE, 'unit': {'pre': 'Run ', 'post': ''},
+                       'subtitle': f'frozen automatic output, {len(pub["publish"])} of the 67 runs it listed, not corrected',
+                       'start_note': 'estimated automatically; scoring later showed it is about 17.5 s late', 'hide_start_pm': True,
+                       'ref': {'label': 'Fastest by the program\'s own estimate'},
+                       'races': nav('') + [{'label': 'Blind test', 'href': '/dh/', 'current': True}]},
+            thumb_cache=None, make_thumbs=make_thumbs)
+        for path in [public / 'dh/data/runs.js']:    # the frozen file carries a few Chinese notes; the page is English
+            path.write_text(path.read_text().replace('"弱候选"', '"weak candidate"'))
+        media += m; datasets['dh'] = {'bibs': b, 'thumbnail_count': t}
+
     (public / 'favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1f5fbf"/>'
                                         '<path d="M9 6c8 3 10 7 5 11s-3 8 9 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>\n')
-    report = patch_once((ROOT / 'astra_ultra_findings.html').read_text(), '<head>', ICON)
+    if report.is_file():
+        shutil.copy2(report, public / 'report.html')
+    memo = (ROOT / 'astra_ultra_findings.html').read_text()
+    if memo.count('<head>') == 1:
+        memo = memo.replace('<head>', ICON, 1)
     # Keep citations on the web and in-page anchors; workspace references are not deployed.
-    report = re.sub(r'<a\b([^>]*?)href="([^\"]+)"([^>]*)>(.*?)</a>',
-                    lambda m: m.group(0) if m.group(2).startswith(('https://', 'http://', '#')) else '<span title="本地工作区资料，未随演示发布">' + m.group(4) + '（本地资料）</span>', report, flags=re.S)
-    (public / 'findings.html').write_text(report)
+    memo = re.sub(r'<a\b([^>]*?)href="([^\"]+)"([^>]*)>(.*?)</a>',
+                  lambda m: m.group(0) if m.group(2).startswith(('https://', 'http://', '#')) else '<span title="local workspace file, not published">' + m.group(4) + '</span>', memo, flags=re.S)
+    (public / 'findings.html').write_text(memo)
     (public / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
     assets = list(p for p in public.rglob('*') if p.is_file())
     if any(p.stat().st_size > 25 * 1024**2 for p in assets):
         raise ValueError('An asset exceeds the Workers 25 MiB limit')
-    manifest = {'bibs': bibs, 'mode': 'read-only', 'assets_bytes': sum(p.stat().st_size for p in assets), 'media_bytes': sum(p['size'] or 0 for p in media),
+    manifest = {'bibs': sg_bibs, 'mode': 'read-only', 'assets_bytes': sum(p.stat().st_size for p in assets), 'media_bytes': sum(p['size'] or 0 for p in media),
                 'thumbnail_count': n_thumbs, 'datasets': datasets, 'complete': all(p['size'] for p in media), 'objects': media}
     write_json(OUT / 'manifest.json', manifest)
-    print(json.dumps({k: v for k, v in manifest.items() if k != 'objects'}, ensure_ascii=False, indent=2))
+    print(json.dumps({k: (v if k != 'datasets' else {n: {'runs': len(d['bibs']), 'thumbnails': d['thumbnail_count']} for n, d in v.items()})
+                      for k, v in manifest.items() if k not in ('objects', 'bibs')} | {'super_g_runs': len(sg_bibs)}, ensure_ascii=False, indent=2))
     print('Prepared locally. No upload or deployment has taken place.')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--bibs', default='6,10', help='Comma-separated Super-G bibs; include 6')
+    parser.add_argument('--bibs', default='all', help='Super-G bibs to publish, comma-separated, or "all"; include the reference (6)')
     parser.add_argument('--thumbnails', action='store_true', help='Copy cached frames or generate missing JPEGs with ffmpeg')
     args = parser.parse_args()
-    build(list(dict.fromkeys(int(x) for x in args.bibs.split(','))), args.thumbnails)
+    build(None if args.bibs == 'all' else list(dict.fromkeys(int(x) for x in args.bibs.split(','))), args.thumbnails)

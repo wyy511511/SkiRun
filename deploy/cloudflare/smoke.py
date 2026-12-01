@@ -26,7 +26,7 @@ def require(condition, detail):
     print('PASS: ' + detail)
 
 s, h, body = request('/')
-require(s == 200 and '只读演示'.encode() in body, 'read-only homepage')
+require(s == 200 and b'Alpine race compare' in body, 'read-only homepage')
 s, h, body = request('/api/capabilities')
 caps = json.loads(body)
 require(s == 200 and caps['mode'] == 'read-only' and not caps['annotations']['write'], 'capabilities')

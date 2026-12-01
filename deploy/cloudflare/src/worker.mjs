@@ -8,9 +8,9 @@ const SNAPSHOTS = {
   '/api/annotations': ['/data/initial-annotations.json', 'starts'],
   '/api/moments': ['/data/initial-moments.json', 'moments'],
 };
-const STATIC_PATHS = new Set(['/', '/index.html', '/findings.html', '/robots.txt', '/data/runs.js', '/data/landmarks.js', '/data/start_views.js']);
+const STATIC_PATHS = new Set(['/', '/index.html', '/report.html', '/findings.html', '/robots.txt', '/data/runs.js', '/data/landmarks.js', '/data/start_views.js']);
 // A second data set lives under its own path prefix: /dh/... -> assets /dh/..., R2 keys dh/...
-const DATASETS = new Set(['dh']);
+const DATASETS = new Set(['downhill', 'dh']);   // downhill = the Downhill page; dh = the frozen blind-test snapshot
 
 function json(data, status = 200, extra = {}, head = false) {
   return new Response(head ? null : JSON.stringify(data), {status, headers: {

@@ -105,25 +105,33 @@ td.k{color:var(--ink-2);white-space:nowrap}
 .steps p{margin:0;grid-column:2 / -1;font-size:15px;color:var(--ink-2)}
 .steps b.h{font-size:16px}
 @media (max-width:560px){.steps li{grid-template-columns:1fr}.steps p{grid-column:1}}
+.bars{display:grid;gap:10px;margin:8px 4px 6px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(60px,1fr) 4.6em;gap:4px 12px;align-items:center;font-size:14px}
+.bar .bl{color:var(--ink-2);min-width:0}
+.bar .bt{display:block;height:14px;background:var(--band);border-radius:4px}
+.bar .bt i{display:block;height:100%;min-width:2px;background:var(--s1);border-radius:0 4px 4px 0}
+.bar .bv{text-align:right;color:var(--ink)}
+@media (max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4.6em}.bar .bl{grid-column:1 / -1}}
 pre{font:13.5px/1.7 var(--font-num);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:1em 0}
 footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 <header class="top wrap">
-  <div class="eyebrow">Cloudflare × U.S. Ski &amp; Snowboard 挑战赛 · 高山滑雪比赛遥测 · 2026-11-30 凌晨</div>
+  <div class="eyebrow">Cloudflare × U.S. Ski &amp; Snowboard 挑战赛 · 高山滑雪比赛遥测 · 2026-11-30 凌晨盲测，下午对答案</div>
   <h1>滑降盲测报告</h1>
   <p class="lede">把只在 Super-G（SG）上开发的流程，原样拿到另一段视频（滑降 DH）上跑一遍。全程不看答案，不用人或 AI 看图。</p>
   <div class="meta">
     <span class="chip">测试视频 <b>DH，2 小时 41 分</b></span>
     <span class="chip">处理时间 <b>约 15 分钟</b></span>
+    <span class="chip">对答案 <b>11 月 30 日下午</b></span>
     <span class="chip">提交截止 <b>今天，11 月 30 日</b></span>
   </div>
   <div class="summary">
     <div class="row"><div class="k">做了什么</div><p>把流程里原来靠我看图完成的步骤全部换成程序，冻结参数并推送到 GitHub，然后在 DH 视频上运行。结果已经上线：<a href="https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev/dh/">打开 DH 盲测页</a>。</p></div>
     <div class="row"><div class="k">结果</div><p>程序在整段转播里认出 <b>67 段滑行</b>，找到 <b>25 个标志点</b>。它自己估计的时间噪声是每个标志点 <b>0.29 秒</b>，和 SG 上的 0.30 秒同一水平。</p></div>
     <div class="row"><div class="k">出过的问题</div><p>第一次运行失败了一步：程序把“一段滑行有多长”算成了 481 秒。我没有看答案，只根据相似度统计换了这一步的规则，第二次才跑通。两次都留了记录。</p></div>
-    <div class="row"><div class="k">还不知道的</div><p>上面的数字都是程序对自己的估计，<b>还没有和真实答案对过</b>。出发时刻的整体偏差是我最没把握的一项。</p></div>
-    <div class="row"><div class="k">你要做的</div><p>打开盲测页，用画面里的官方计时检验 5 件事（<a href="#check">第 4 部分</a>），大约 20 分钟。然后看<a href="#next">第 6 部分</a>的今日安排。</p></div>
+    <div class="row"><div class="k">对答案</div><p>下午你同意后，我用官方成绩和画面计时打了分。真实的 <b>64 段滑行全部找到</b>，多列了 3 段。程序给的出发时刻<b>比真实晚 17.5 秒</b>，我原来说的 ±1 秒是错的。时间差的平均误差是 <b>0.57 秒</b>，其中位置对齐本身是 0.28 秒。详见<a href="#check">第 4 部分</a>。</p></div>
+    <div class="row"><div class="k">你要做的</div><p>看<a href="#check">第 4 部分</a>的成绩单，然后定一件事：画面带计时的视频，要不要让程序直接读计时来定出发时刻。今天的安排在<a href="#next">第 6 部分</a>。</p></div>
   </div>
 </header>
 
@@ -132,7 +140,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
     <a href="#rules"><span>1</span>怎么保证没看答案</a>
     <a href="#pipeline"><span>2</span>程序做了什么</a>
     <a href="#results"><span>3</span>结果</a>
-    <a href="#check"><span>4</span>你来检验</a>
+    <a href="#check"><span>4</span>对答案</a>
     <a href="#vlm"><span>5</span>要不要逐帧</a>
     <a href="#next"><span>6</span>今天的安排</a>
     <a href="#repro"><span>7</span>复现</a>
@@ -216,7 +224,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
       <tr><td class="k">标志点</td><td class="num">25</td><td>每段滑行找到 4–18 个，中位数 13 个。</td></tr>
       <tr><td class="k">时间噪声</td><td class="num">0.29 秒</td><td>单个标志点，程序自估。</td></tr>
       <tr><td class="k">上半段没有标志点的滑行</td><td class="num">11</td><td>它们的第一个标志点在出发 20 秒之后，很可能是转播没有拍到上半段。</td></tr>
-      <tr><td class="k">出发时刻的误差</td><td class="num">±1 秒</td><td>这是我给的估计，不是量出来的。见下面的说明。</td></tr>
+      <tr><td class="k">出发时刻的误差</td><td class="num">±1 秒</td><td>这是我给的估计，不是量出来的。<span class="st no">对答案后：错</span> 实际晚 17.5 秒，见第 4 部分。</td></tr>
     </tbody>
   </table></div>
 
@@ -247,6 +255,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
     <li><b>绝对值</b>需要知道“推杆”发生在哪一帧。程序看不到推杆，只能找起点镜头从静止变成跟拍的时刻。DH 上有 34 段滑行能用，它们之间的离散是 1.5 秒，SG 是 0.6 秒。</li>
     <li>再减去的 1.1 秒是 SG 的摄影师的反应时间，DH 的机位和摄影师都不一样。</li>
     <li>所以页面上的“用时”可能整体偏早或偏晚约 1 秒。<b>两位选手之间的时间差不受影响</b>，因为偏差对所有人相同。</li>
+    <li><span class="st no">对答案后</span> 这一段的两个判断都不成立：整体晚了 17.5 秒；各段的出发时刻之间还有约 0.5 秒的相对误差，它会进入时间差。见第 4 部分。</li>
   </ul>
 
   <h3>参考滑行：程序认为第 4 段最快</h3>
@@ -262,22 +271,60 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
 </section>
 
 <section id="check">
-  <h2><span class="n">4</span>你来检验（约 20 分钟）</h2>
-  <p>打开 <a href="https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev/dh/">DH 盲测页</a>。画面上的官方计时是答案，左上角黑底的数字是程序算的。请检验这 5 件事：</p>
+  <h2><span class="n">4</span>对答案（11 月 30 日下午）</h2>
+  <p>你同意之后，我拿两份答案给盲测结果打了分：国际雪联公布的官方成绩文件，和转播画面上的计时。盲测结果在这之前已经冻结（提交 <code>3c18fd2</code>）。打分没有改动它，也不会用来回头调参数。</p>
+
+  <h3>当时请你检验的 5 件事，现在的答案</h3>
   <div class="tbl"><table>
-    <thead><tr><th>#</th><th>检验什么</th><th>怎么做</th><th>程序的说法</th></tr></thead>
+    <thead><tr><th>#</th><th>检验什么</th><th>盲测时的说法</th><th>答案</th><th>结论</th></tr></thead>
     <tbody>
-      <tr><td class="num">1</td><td><b>出发时刻</b></td><td>播放任意一段，比较左上角“用时”和画面上的官方计时。</td><td>每段的差应该差不多，整体可能偏 ±1 秒。</td></tr>
-      <tr><td class="num">2</td><td><b>同一位置</b></td><td>点“联动 · 同一位置”，拖动左边的时间轴。</td><td>右边应该显示赛道上同一个地方。</td></tr>
-      <tr><td class="num">3</td><td><b>时间差</b></td><td>联动时，两边官方计时相减，和左上角“比第 4 段 ≈”比较。</td><td>单个位置的误差约 ±0.3 秒。</td></tr>
-      <tr><td class="num">4</td><td><b>滑行数量</b></td><td>对照出发名单。</td><td>67 段，其中第 28、34、60 段可疑，可能漏了 3 段。</td></tr>
-      <tr><td class="num">5</td><td><b>谁最快</b></td><td>看第 4 段是哪位选手。</td><td>第 4、11、67 段最快，三者分不出先后。</td></tr>
+      <tr><td class="num">1</td><td><b>滑行数量</b></td><td>67 段。第 28、34、60 段可疑，可能漏了 3 段。</td><td>真实滑行 64 段，<b>全部找到，没有漏</b>。多列了 3 段：第 28、34 段是重复，第 67 段是冠军滑行的整段重播。第 60 段是真的滑行（58 号，没滑完）。</td><td><span class="st part">大部分对</span></td></tr>
+      <tr><td class="num">2</td><td><b>出发时刻</b></td><td>各段之间差不多，整体可能偏 ±1 秒。</td><td>整体<b>晚 17.5 秒</b>，各段在 15.6–19.5 秒之间。64 段里没有一段在 ±1 秒以内。</td><td><span class="st no">错</span></td></tr>
+      <tr><td class="num">3</td><td><b>同一位置</b></td><td>联动时两边显示赛道上同一个地方，单个位置的误差约 ±0.3 秒。</td><td>在官方计时点上核对了 276 次，平均差 <b>0.28 秒</b>，九成在 0.56 秒以内，最大 1.17 秒。</td><td><span class="st ok">对</span></td></tr>
+      <tr><td class="num">4</td><td><b>时间差</b></td><td>两位选手之间的时间差不受出发偏差影响。</td><td>页面上显示的时间差平均差 <b>0.57 秒</b>，九成在 1.3 秒以内，最大 2.2 秒。各段出发时刻之间约 0.5 秒的相对误差直接进了时间差。</td><td><span class="st wn">说得太满</span></td></tr>
+      <tr><td class="num">5</td><td><b>谁最快</b></td><td>第 4、11、67 段最快，三者分不出先后。</td><td>第 11 段是冠军（11 号，1:29.84）。第 4 段是第 2 名（4 号，慢 0.30 秒），程序把它排在了前面。第 67 段就是第 11 段的重播。</td><td><span class="st part">“分不出”是对的</span></td></tr>
     </tbody>
   </table></div>
-  <p>看完把结果告诉我，例如“出发整体晚 0.8 秒，联动基本对，第 34 段确实重复”。</p>
-  <div class="note plain">
-    <span class="lbl">另一个办法</span>
-    <p>你同意的话，我可以用文字识别读出画面计时，自动给全部 67 段打分，大约 30 分钟。那一步才算“看答案”，会在报告里单独标明，不会用来回头调参数。</p>
+
+  <div class="chart">
+    <p class="ch">时间差的误差：三种算法</p>
+    <p class="cs">在 4 个官方分段点和终点上，把算出来的时间差和官方时间差相减，取绝对值再平均。共 276 次比较（62 段滑行，参考是第 4 段）。条越短越好。</p>
+    <div class="bars" role="img" aria-label="时间差的平均误差：不做对齐 1.39 秒，页面上显示的 0.57 秒，只看对齐 0.28 秒">
+      <div class="bar" title="中位数 1.25 秒，九成在 2.71 秒以内"><span class="bl">不做对齐：假设两人同一时刻在同一位置</span><span class="bt"><i style="width:100%"></i></span><span class="bv num">1.39 秒</span></div>
+      <div class="bar" title="中位数 0.42 秒，九成在 1.32 秒以内"><span class="bl">页面上显示的时间差：含出发时刻的误差</span><span class="bt"><i style="width:41.2%"></i></span><span class="bv num">0.57 秒</span></div>
+      <div class="bar" title="中位数 0.25 秒，九成在 0.56 秒以内"><span class="bl">只看对齐：出发时刻换成画面计时</span><span class="bt"><i style="width:20.4%"></i></span><span class="bv num">0.28 秒</span></div>
+    </div>
+  </div>
+
+  <h3>说错的地方和原因</h3>
+  <ul>
+    <li><b>出发时刻。</b>程序找的是“各段滑行共有的镜头序列从哪里开始”。在这段转播里，那是出发后约 17.5 秒的地方，不是推杆。我把它当成了出发，又套用了 SG 的 1.1 秒镜头延迟，给出 ±1 秒，这个估计没有依据。后果是盲测页左上角的“用时”比画面上的官方计时少约 17.5 秒。</li>
+    <li><b>“时间差不受影响”。</b>共同的偏差确实会抵消。但每段的出发时刻还各有误差：有第一个标志点的 31 段平均 0.29 秒，没有的 33 段平均 0.74 秒。它直接进了页面显示的时间差，所以显示值的误差是对齐本身的两倍。</li>
+    <li><b>重播没认出来。</b>第 67 段是转播结尾重放的冠军滑行。它和第 11 段有 15 个共同标志点，时间差的离散只有 0.02 秒，本来很容易查出来。程序的重播规则只比较画面相似度，漏掉了。这一段还被选进了盲测页的 10 段里。</li>
+  </ul>
+  <h3>说对的地方</h3>
+  <ul>
+    <li>64 段真实滑行一段没漏。那 3 处加倍的间隔不是漏，是出发名单上写明的 3 次休息。</li>
+    <li>程序自己估计的单个标志点噪声是 0.29 秒，实测的对齐误差是 0.28 秒。</li>
+    <li>程序自己标出的可疑段里，第 28、34 段确实是重复。</li>
+  </ul>
+
+  <h3>答案怎么来的</h3>
+  <ul>
+    <li><b>官方成绩文件</b>：国际雪联网站上公开的 PDF。64 人出发，63 人完赛，58 号没滑完。每位完赛选手有 4 个分段时间和终点时间。</li>
+    <li><b>画面计时</b>：脚本在整段视频的 10,433 个关键帧上只裁出右下角的计时框，用文字识别读数。出发时刻 = 画面时间 − 计时读数，精度约 0.05 秒。64 段里有 63 段靠屏幕上出现的分段时间和官方数字对上了号，剩下 1 段就是没滑完的 58 号。</li>
+    <li><b>没有人或 AI 看画面。</b>读计时的是确定性脚本，裁剪位置和阈值沿用 11 月 14 日那一版。</li>
+    <li>换 4 位别的选手当参考重算：对齐误差 0.23–0.36 秒，页面显示值的误差 0.56–0.84 秒，结论不变。</li>
+  </ul>
+
+  <div class="note">
+    <span class="lbl">这对产品意味着什么</span>
+    <p>认滑行和对齐位置已经够用，最大的短板是出发时刻。</p>
+    <ul>
+      <li><b>画面带计时的视频（像 DH）</b>：让程序直接读计时，出发时刻能准到约 0.05 秒，页面显示的时间差误差会从 0.57 秒降到 0.28 秒（上图第三条就是这样算的）。这等于把答案当输入，页面上要标成“测量”，需要你点头。</li>
+      <li><b>画面不带计时的视频（像 SG）</b>：每段滑行人工点一次推杆那一帧；或者保留约 0.5 秒的误差，在页面上写明。</li>
+      <li><b>重播</b>：补一条规则，标志点时间差和前面某一段完全一致的就是重播。</li>
+    </ul>
   </div>
 </section>
 
@@ -287,6 +334,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
     <thead><tr><th>哪里</th><th>靠看图的步骤</th></tr></thead>
     <tbody>
       <tr><td class="k">这次 DH 盲测</td><td><span class="st ok">0 处</span> 没有用 AI 看图，没有人看图，没有文字识别。</td></tr>
+      <tr><td class="k">下午对答案</td><td><span class="st ok">0 处</span> 没有用 AI 看图，没有人看图。用了文字识别读画面计时，是确定性脚本，只用于打分。</td></tr>
       <tr><td class="k">之前的 SG 页面</td><td><span class="st wn">5 处</span> 参考滑行的选择；3、6、11、28 号的出发时刻；31 位选手的出发机位分类；22 个标志点的名字；检查结果时看的截图。另外 4 位选手的姓名和成绩来自新闻。</td></tr>
     </tbody>
   </table></div>
@@ -306,7 +354,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
   <h2><span class="n">6</span>今天的安排（提交截止是今天）</h2>
   <p>具体几点截止以主办方的提交页面为准，建议不要拖到最后一小时。下面按“先保证能交，再加分”排。时间是我的估计。</p>
   <ol class="steps">
-    <li><span class="w you">你 20 分钟</span><b class="h">检验 DH 盲测页</b><span class="t">第 1 步</span><p>按第 4 部分的 5 项看一遍，把结果告诉我。或者回复“用文字识别打分”。</p></li>
+    <li><span class="w">已完成</span><b class="h">对答案</b><span class="t">第 1 步</span><p>下午用官方成绩和画面计时打了分，结果在第 4 部分。</p></li>
     <li><span class="w">我 1 小时</span><b class="h">英文方法说明和 README</b><span class="t">必须交</span><p>主办方要求写明：用了哪些视频，两种比赛是否都能用，是否用了 SG 表格，速度和时间差怎么估计，假设，局限，复现步骤，不确定性。盲测的过程和失败记录直接写进去。</p></li>
     <li><span class="w">我 1 小时</span><b class="h">英文界面</b><span class="t">必须有</span><p>评委看英文。给两个页面加中英文切换，主页放一段英文说明和“从这里开始看”的路径。</p></li>
     <li><span class="w you">你 10 分钟</span><b class="h">仓库公开，提交</b><span class="t">必须做</span><p>把 GitHub 仓库改成公开，或者邀请评委。填提交表单：网址、仓库、说明。我建议这一步在下午就做，后面有改进再更新。</p></li>
@@ -316,7 +364,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
   <div class="note">
     <span class="lbl">需要你定的三件事</span>
     <ol>
-      <li><b>允许我用文字识别读 DH 的画面计时吗？</b>允许的话可以自动打分，也能给 DH 加真实的计时和时速。我建议允许，但只在提交盲测结果之后做，并且在页面上标成“测量”。</li>
+      <li><b>让程序把画面计时当作输入吗？</b>打分这一半你已经同意并做完了。剩下的是要不要用它来定出发时刻，并给 DH 加真实的计时和时速。我建议用，在页面上标成“测量”。</li>
       <li><b>仓库今天几点公开？</b>公开后，提交记录里的邮箱和演示网址都能被看到。</li>
       <li><b>如果时间不够，先砍哪个？</b>我建议先砍“速度”，再砍“教练对比视图”，不砍英文说明。</li>
     </ol>
@@ -328,7 +376,14 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
   <pre>python3 -I analysis/pipeline/auto_pipeline.py index "视频.mp4" 工作目录   # 2 小时 41 分的视频约 11 分钟
 python3 -I analysis/pipeline/auto_pipeline.py runs 工作目录              # 约 10 秒
 python3 -I analysis/pipeline/auto_pipeline.py landmarks 工作目录         # 约 4 分钟
-python3 -I analysis/pipeline/export_web.py 工作目录 "视频.mp4" app/dh --prefix dh --publish 10</pre>
+python3 -I analysis/pipeline/export_web.py 工作目录 "视频.mp4" app/dh --prefix dh --publish 10
+
+# 对答案（不属于流程，只读不改）
+pdftotext -layout 官方成绩.pdf 官方成绩.txt
+python3 -I analysis/pipeline/score/fis_official.py 官方成绩.txt analysis/data/official/dh_2025-12-04_official.json
+python3 -I analysis/pipeline/score/clock_scan.py "视频.mp4" analysis/data/score/dh_clock_scan.csv     # 约 5 分钟
+python3 -I analysis/pipeline/score/score_dh.py app/dh/data analysis/data/official/dh_2025-12-04_official.json \
+    analysis/data/score/dh_clock_scan.csv analysis/data/score/dh_score.json</pre>
   <div class="tbl"><table>
     <thead><tr><th>文件</th><th>内容</th></tr></thead>
     <tbody>
@@ -337,13 +392,15 @@ python3 -I analysis/pipeline/export_web.py 工作目录 "视频.mp4" app/dh --pr
       <tr><td><code>analysis/data/auto/dh_*.json</code></td><td>DH 的输出：滑行名单、标志点、处理时间；第一次失败的输出也在</td></tr>
       <tr><td><code>analysis/data/auto/sg_training_check.json</code></td><td>SG 上的成绩单</td></tr>
       <tr><td><code>app/dh/data/</code></td><td>盲测页用的数据，10 段视频的选取规则在 <code>publish.json</code></td></tr>
+      <tr><td><code>analysis/pipeline/score/</code></td><td>对答案用的三个脚本：解析官方成绩、读画面计时、打分</td></tr>
+      <tr><td><code>analysis/data/score/dh_score.json</code></td><td>成绩单的全部数字，包括每段滑行和每个计时点的明细</td></tr>
     </tbody>
   </table></div>
 </section>
 
 </main>
 
-<footer class="wrap">由 Claude Code 生成 · 2026-11-30 · DH 一节的所有数字都是程序的输出，没有和官方计时核对过。</footer>
+<footer class="wrap">由 Claude Code 生成 · 2026-11-30 · 第 3 部分的 DH 数字是程序自己的输出；第 4 部分是下午和官方成绩、画面计时核对的结果。</footer>
 
 <script>
 (() => {

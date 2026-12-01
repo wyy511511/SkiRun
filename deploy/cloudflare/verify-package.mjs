@@ -97,7 +97,7 @@ async function checkDataset(base, keys, bibs, thumbnailCount) {
   const moments = JSON.parse(await readFile(path.join(dir, 'data/initial-moments.json'), 'utf8'));
   assert.deepEqual(SG.runs.map(r => r.bib).sort((a, b) => a - b), [...bibs].sort((a, b) => a - b));
   assert.ok(SG.runs.some(r => r.bib === SG.ref.bib), 'Selected runs must contain the reference');
-  assert.match(await compilePage(dir, 'index.html'), /只读演示|盲测/);
+  assert.match(await compilePage(dir, 'index.html'), /Alpine race compare/);
   for (const pathname of ['/data/runs.js', '/data/landmarks.js', '/data/start_views.js'])
     assert.equal((await fetchLocal(base + pathname)).status, 200, `Static route ${base}${pathname}`);
   assert.deepEqual(await (await fetchLocal(base + '/api/annotations')).json(), annotations);

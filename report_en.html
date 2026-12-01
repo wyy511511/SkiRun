@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpine Race Compare: method and benchmark</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  /* Layout: one reading column (max 940px) under a sticky section bar; tables for the benchmark, one bar chart for the three ways of computing a gap. */
+  --bg:#f3f5f7; --surface:#ffffff; --surface-2:#f6f8fa;
+  --ink:#0f1a26; --ink-2:#44505c; --muted:#66727e; --line:#dce2e8;
+  --accent:#1c5fbf; --accent-soft:#e8f0fb; --on-accent:#ffffff;
+  --gain:#0b7a35; --gain-soft:#e3f2e7; --loss:#c22f2f; --loss-soft:#fbe8e8; --warn:#8a5a00; --warn-soft:#fbf1dc;
+  --s1:#2a78d6; --s2:#eb6834; --base:#8b949c; --grid:#e9edf1; --axis:#bfc7cf; --band:#eef2f6;
+  --shadow:rgba(15,26,38,.14);
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-num:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1016; --surface:#131a22; --surface-2:#18212b;
+    --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
+    --accent:#70a9f5; --accent-soft:#15253a; --on-accent:#0b1016;
+    --gain:#45c675; --gain-soft:#12281b; --loss:#ff7373; --loss-soft:#33191b; --warn:#e8b34a; --warn-soft:#2e2412;
+    --s1:#3987e5; --s2:#d95926; --base:#7f8a95; --grid:#1f2933; --axis:#3a4652; --band:#151d26;
+    --shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1016; --surface:#131a22; --surface-2:#18212b;
+  --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
+  --accent:#70a9f5; --accent-soft:#15253a; --on-accent:#0b1016;
+  --gain:#45c675; --gain-soft:#12281b; --loss:#ff7373; --loss-soft:#33191b; --warn:#e8b34a; --warn-soft:#2e2412;
+  --s1:#3987e5; --s2:#d95926; --base:#7f8a95; --grid:#1f2933; --axis:#3a4652; --band:#151d26;
+  --shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--font-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:940px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+a.chip{text-decoration:none}
+a.chip:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+p,li{max-width:46em}
+p{margin:.6em 0}
+ul,ol{padding-left:1.3em;margin:.6em 0}
+li{margin:.3em 0}
+code{font-family:var(--font-num);font-size:.86em;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.small{font-size:13px;color:var(--muted)}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+header.top{padding-block:40px 28px}
+.eyebrow{font-size:13px;letter-spacing:.04em;color:var(--muted)}
+h1{font-size:clamp(26px,4.4vw,36px);line-height:1.3;margin:.35em 0 .45em;text-wrap:balance;letter-spacing:.01em}
+.lede{color:var(--ink-2);font-size:17px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-block;font-size:13px;line-height:1.6;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+.chip b{color:var(--ink);font-weight:600}
+.summary{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 20px}
+.summary .row{display:grid;grid-template-columns:5.5em 1fr;gap:14px;padding-block:12px;border-bottom:1px solid var(--line)}
+.summary .row:last-child{border-bottom:0}
+.summary .k{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.05em;padding-top:2px}
+.summary p{margin:0}
+@media (max-width:520px){.summary .row{grid-template-columns:1fr;gap:2px}}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding-block:5px}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;font-size:14px;color:var(--ink-2);text-decoration:none;padding:6px 10px;border-radius:6px}
+nav.toc a:hover{background:var(--accent-soft);color:var(--ink)}
+nav.toc a.on{color:var(--accent);font-weight:600}
+nav.toc a span{font-family:var(--font-num);font-size:12px;margin-right:4px;color:var(--muted)}
+main section{padding-block:44px 8px;scroll-margin-top:52px}
+h2{font-size:25px;line-height:1.35;margin:0 0 .5em;text-wrap:balance;display:flex;align-items:baseline;gap:12px}
+h2 .n{flex:none;font:600 14px/1.6 var(--font-num);color:var(--accent);border:1.5px solid currentColor;border-radius:6px;padding:0 7px;transform:translateY(-3px)}
+h3{font-size:18.5px;line-height:1.45;margin:1.9em 0 .5em;text-wrap:balance;scroll-margin-top:60px}
+.note{background:var(--accent-soft);border-radius:12px;padding:14px 18px;margin:1.1em 0}
+.note .lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent);margin-bottom:2px}
+.note.plain{background:var(--surface-2);border:1px solid var(--line)}
+.note.plain .lbl{color:var(--ink-2)}
+.note.warn{background:var(--warn-soft)} .note.warn .lbl{color:var(--warn)}
+.note p{margin:.3em 0}
+.tbl{overflow-x:auto;margin:1em 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--surface-2);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.k{color:var(--ink-2);white-space:nowrap}
+.st{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.6;padding:0 9px;border-radius:999px;white-space:nowrap}
+.st.ok{background:var(--gain-soft);color:var(--gain)} .st.part{background:var(--accent-soft);color:var(--accent)} .st.no{background:var(--loss-soft);color:var(--loss)} .st.wn{background:var(--warn-soft);color:var(--warn)}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px;margin:1.1em 0;min-width:0}
+.chart .ch{font-weight:600;font-size:15.5px;margin:0 4px 2px}
+.chart .cs{font-size:13px;color:var(--muted);margin:0 4px 8px;max-width:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2);margin:4px 4px 6px}
+.legend>span{display:inline-flex;align-items:center;gap:7px}
+.plot{position:relative}
+.plot svg{display:block;max-width:100%;height:auto;overflow:visible}
+.tick{fill:var(--muted);font-size:12px;font-family:var(--font-num)}
+.lab{fill:var(--ink-2);font-size:12.5px}
+.axis{stroke:var(--axis);stroke-width:1}
+.grid{stroke:var(--grid);stroke-width:1}
+.tip{position:absolute;pointer-events:none;min-width:150px;max-width:260px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px var(--shadow);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.5;z-index:3}
+.tip b{font-family:var(--font-num)}
+.steps{list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0;max-width:none}
+.steps .w{font:600 12px/1.6 var(--font-body);padding:0 8px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.steps .w.you{color:var(--s2);border-color:var(--s2)}
+.steps .t{font:600 13px var(--font-num);color:var(--ink-2);white-space:nowrap}
+.steps p{margin:0;grid-column:2 / -1;font-size:15px;color:var(--ink-2)}
+.steps b.h{font-size:16px}
+@media (max-width:560px){.steps li{grid-template-columns:1fr}.steps p{grid-column:1}}
+.bars{display:grid;gap:10px;margin:8px 4px 6px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(60px,1fr) 4.6em;gap:4px 12px;align-items:center;font-size:14px}
+.bar .bl{color:var(--ink-2);min-width:0}
+.bar .bt{display:block;height:14px;background:var(--band);border-radius:4px}
+.bar .bt i{display:block;height:100%;min-width:2px;background:var(--s1);border-radius:0 4px 4px 0}
+.bar .bv{text-align:right;color:var(--ink)}
+@media (max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4.6em}.bar .bl{grid-column:1 / -1}}
+pre{font:13.5px/1.7 var(--font-num);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:1em 0}
+footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <div class="eyebrow">Cloudflare × U.S. Ski &amp; Snowboard Challenge · Alpine Race Telemetry · 30 Nov 2026</div>
+  <h1>Alpine Race Compare: method and benchmark</h1>
+  <p class="lede">A tool that turns one broadcast video of a ski race into a side-by-side comparison of any two runs: time since the start, time gained or lost at the same place on the course, and pace. This page says how it works, how close its numbers are to the official ones, and where it is still weak.</p>
+  <div class="meta">
+    <a class="chip" href="/">Open <b>Super-G</b> (31 athletes)</a>
+    <a class="chip" href="/downhill/">Open <b>Downhill</b> (64 athletes)</a>
+    <a class="chip" href="/dh/">Blind-test snapshot</a>
+  </div>
+  <div class="summary">
+    <div class="row"><div class="k">What it does</div><p>From the video alone it finds every run, recognises places that many runs pass (landmarks), and lines the runs up on them. A coach picks two athletes and sees both videos at the same place on the course, with the gap between them.</p></div>
+    <div class="row"><div class="k">How good</div><p>Checked against the official intermediate times of the Downhill: the two videos are matched to the same place within <b>0.28 s</b> on average. Without any matching the error is 1.39 s. On a second video that the method had never seen, it found <b>all 64 runs</b>.</p></div>
+    <div class="row"><div class="k">Weak points</div><p>The start time. On a broadcast without an on-screen clock it is estimated and can be off by about half a second from run to run; one click per run fixes it. Video loading is slow until a clip has been downloaded. Absolute speed is not estimated from the video yet.</p></div>
+    <div class="row"><div class="k">Honesty rule</div><p>Every number on the pages is labelled: <b>official</b> (result document), <b>measured</b> (read from the broadcast clock), or <b>estimated</b> (computed from the picture, with its error).</p></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#how"><span>1</span>How it works</a>
+    <a href="#bench"><span>2</span>Benchmark</a>
+    <a href="#cal"><span>3</span>Calibration</a>
+    <a href="#speed"><span>4</span>Speed</a>
+    <a href="#ai"><span>5</span>AI frame reading</a>
+    <a href="#limits"><span>6</span>Limits</a>
+    <a href="#repro"><span>7</span>Reproduce</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="how">
+  <h2><span class="n">1</span>How it works</h2>
+  <p>The input is one broadcast file of a race, two to three hours long. No course map, no start list and no timing data are needed. A television director cuts between the same cameras in the same order for every athlete, so every run shows the same sequence of views. The method uses that repetition.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Step</th><th>What happens</th><th>Time for a 2 h 41 min video</th></tr></thead>
+    <tbody>
+      <tr><td class="k">① Index</td><td>The video is decoded once. Every frame is reduced to a 48×27 grey thumbnail and a "how much did the picture change" number.</td><td class="num">about 11 min</td></tr>
+      <tr><td class="k">② Find the runs</td><td>The 30 seconds that repeat most often in the broadcast must belong to a run. Sliding them over the video finds the other runs. Replays are dropped.</td><td class="num">10 s</td></tr>
+      <tr><td class="k">③ Landmarks</td><td>A view that appears in many runs is a landmark: the same place on the course, seen by the same camera. For each run the moment it passes each landmark is recorded.</td><td class="num">about 4 min</td></tr>
+      <tr><td class="k">④ Start</td><td>Estimated from the first landmarks of a run. Where the broadcast shows a race clock, the clock is read instead, which is exact.</td><td class="num">5 min (clock)</td></tr>
+      <tr><td class="k">⑤ Compare</td><td>Between two landmarks the position is interpolated. For any frame of athlete A the page finds the frame where athlete B is at the same place, and the difference in time since the start is the gap.</td><td>in the browser</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Times are for an 8-core laptop. Everything runs as plain scripts with fixed thresholds: the same video always gives the same result. The same code handles Super-G and Downhill; nothing in it is specific to a course.</p>
+  <h3>Where each number on the pages comes from</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Number</th><th>Super-G page</th><th>Downhill page</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Name, result, average speed</td><td><span class="st ok">official</span> result document</td><td><span class="st ok">official</span> result document</td></tr>
+      <tr><td class="k">Start time</td><td><span class="st part">estimated</span> from the video, 4 starts checked frame by frame</td><td><span class="st ok">measured</span> from the on-screen clock, about ±0.05 s</td></tr>
+      <tr><td class="k">Landmarks</td><td><span class="st part">estimated</span> 22 found, names added by hand</td><td><span class="st part">estimated</span> 25 found, no names</td></tr>
+      <tr><td class="k">Gap and pace</td><td><span class="st part">estimated</span></td><td><span class="st part">estimated</span> and checked against the official times below</td></tr>
+      <tr><td class="k">Speed-trap values</td><td>not shown (trap positions unknown)</td><td><span class="st ok">official</span> three traps per run</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="bench">
+  <h2><span class="n">2</span>Benchmark against official times</h2>
+  <p>The method was developed on the Super-G video. Then the code and all thresholds were frozen in a commit and run on the Downhill video, without reading its on-screen clock and without anyone looking at its frames. The first attempt failed at one step (it could not tell how long a run is); that one rule was replaced using only the similarity statistics, and the second attempt is the result below. Only afterwards was it scored, against the official result document and the broadcast clock.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Question</th><th>Result on the unseen video (Downhill)</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Did it find the runs?</td><td>All <b>64 of 64</b> real runs. It listed 67: two runs twice, and one full replay of the winner's run that the replay rule missed.</td><td><span class="st ok">good</span></td></tr>
+      <tr><td class="k">Same place on the course?</td><td>At the five official timing points the matched frames are off by <b>0.28 s</b> on average (median 0.25 s, nine in ten under 0.56 s, worst 1.17 s; 276 comparisons).</td><td><span class="st ok">good</span></td></tr>
+      <tr><td class="k">Gap between two athletes?</td><td>With the automatic start estimate: <b>0.57 s</b> average error. With the start from the clock: <b>0.28 s</b>. With no matching at all: 1.39 s.</td><td><span class="st part">start-limited</span></td></tr>
+      <tr><td class="k">Start time?</td><td>The automatic estimate was <b>17.5 s late</b> on this broadcast: it found where the shared camera sequence begins, not the push-off. From run to run it varied by 0.5 s on average.</td><td><span class="st no">wrong</span></td></tr>
+      <tr><td class="k">Who is fastest?</td><td>It ranked the official runner-up first and the winner second. They are 0.30 s apart, inside its own error.</td><td><span class="st wn">not reliable</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="chart">
+    <p class="ch">Error of the time gap between two athletes, three ways of computing it</p>
+    <p class="cs">Mean absolute difference from the official gap at the four intermediate times and the finish. 62 runs, each against the reference run, 276 comparisons. Shorter is better.</p>
+    <div class="bars" role="img" aria-label="Mean error of the time gap: no alignment 1.39 s, automatic start estimate 0.57 s, start from the clock or a manual mark 0.28 s">
+      <div class="bar" title="median 1.25 s, nine in ten under 2.71 s"><span class="bl">No alignment: both athletes assumed at the same place at the same time</span><span class="bt"><i style="width:100%"></i></span><span class="bv num">1.39 s</span></div>
+      <div class="bar" title="median 0.42 s, nine in ten under 1.32 s"><span class="bl">Landmarks + automatic start estimate</span><span class="bt"><i style="width:41.2%"></i></span><span class="bv num">0.57 s</span></div>
+      <div class="bar" title="median 0.25 s, nine in ten under 0.56 s"><span class="bl">Landmarks + exact start (clock, or a manual mark)</span><span class="bt"><i style="width:20.4%"></i></span><span class="bv num">0.28 s</span></div>
+    </div>
+  </div>
+  <p>With four other athletes as the reference the picture is the same: 0.23 to 0.36 s with an exact start, 0.56 to 0.84 s with the automatic one. The program's own estimate of its landmark noise before scoring was 0.29 s, which matches.</p>
+
+  <h3>What the Downhill page shows now</h3>
+  <p>The Downhill page uses the landmarks exactly as the frozen run produced them, the start times from the broadcast clock, and the official names and results. The three extra entries are removed. So the gaps on that page are in the 0.28 s class. The frozen, uncorrected output is kept on the <a href="/dh/">blind-test snapshot</a> page.</p>
+
+  <h3>Super-G, the development video</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Measure</th><th>Fully automatic</th><th>With the manual steps used on the Super-G page</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Runs found</td><td class="num">28 of 31</td><td class="num">31 of 31</td></tr>
+      <tr><td class="k">False runs</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td class="k">Start, spread between runs</td><td class="num">0.13 s</td><td class="num">0.06 s</td></tr>
+      <tr><td class="k">Landmarks</td><td class="num">22</td><td class="num">22</td></tr>
+      <tr><td class="k">Timing noise per landmark</td><td class="num">0.30 s</td><td class="num">0.27 s</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">The three runs the automatic version misses are bibs 14, 29 and 31; the result document lists all three as did-not-finish. The Super-G broadcast has no on-screen clock, so its gaps could not be scored the way the Downhill ones were. The official document has three intermediate times per athlete, but where those points lie in the picture is not known yet.</p>
+</section>
+
+<section id="cal">
+  <h2><span class="n">3</span>What calibration buys <span class="st wn">work in progress</span></h2>
+  <p>A coach can correct any start on the page: step to the frame where the athlete pushes through the gate and press <b>Set start here</b>. Everything for that athlete is recomputed at once in the browser.</p>
+  <div class="note">
+    <span class="lbl">Measured so far</span>
+    <p>On the Downhill, replacing the automatic start estimates with exact starts cuts the average gap error from <b>0.57 s to 0.28 s</b>, and removes the 17.5 s offset of the displayed time. That is the most a perfect manual calibration of the starts can achieve with the current landmarks.</p>
+  </div>
+  <p>What is not done yet, and why this section is marked work in progress:</p>
+  <ul>
+    <li>The 0.28 s figure uses starts read from the broadcast clock as a stand-in for manual marks. A person clicking the frame will be a little less exact: one or two frames (0.03–0.07 s) when the start gate is seen close up, 0.1–0.2 s when only a wide shot exists. This has not been measured with real users.</li>
+    <li>On the hosted pages a correction is kept in the visitor's browser only. Sharing corrections between coaches needs a small database, which is the next step on Cloudflare (D1).</li>
+    <li>The scoring script takes the published data set as it is. Feeding it a set of manual corrections and reporting the error before and after is a small extension that is not written yet.</li>
+    <li>Calibration of landmarks themselves (confirming or rejecting a match) is not offered yet; only starts can be corrected.</li>
+  </ul>
+</section>
+
+<section id="speed">
+  <h2><span class="n">4</span>Speed</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Shown on the page</th><th>Source</th><th>How far to trust it</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Average speed of the run</td><td>Official course length divided by the official time (Downhill 2,280 m, Super-G 1,675 m).</td><td><span class="st ok">official</span></td></tr>
+      <tr><td class="k">Speed-trap values (Downhill)</td><td>Official document. The three traps sit at the first, third and fourth intermediate time; the box in the video shows the last one passed.</td><td><span class="st ok">official</span></td></tr>
+      <tr><td class="k">Pace here, in % against the other athlete</td><td>How the gap changes over about ten seconds of course around the current place.</td><td><span class="st part">estimated</span> roughly ±2 percentage points; not benchmarked</td></tr>
+    </tbody>
+  </table></div>
+  <p>What is missing is a speed in km/h for every moment, estimated from the video. The landmark method knows <i>when</i> two athletes are at the same place, but not how many metres lie between two landmarks, so it gives relative pace and not absolute speed. Two ways to close this, neither done yet: place the official speed traps and intermediate points on the landmark scale and scale the pace between them; or read the "live speed" graphic where a broadcast shows one (about a fifth of each Downhill run).</p>
+</section>
+
+<section id="ai">
+  <h2><span class="n">5</span>What frame-by-frame AI reading would add, and what it costs</h2>
+  <p>Nothing on the Downhill page was produced by a vision-language model, and nobody looked at its frames. The question for a coach is whether sending frames to such a model would make the numbers better, and what the bill would be. The short answer: a little reading in the right places helps a lot; reading everything costs much more and adds little.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>How much is read</th><th>What it can improve</th><th>Expected gain</th></tr></thead>
+    <tbody>
+      <tr><td class="k">One frame per second, all runs</td><td>Labels, not timing: which athlete, live or replay, did the run finish. One second is far coarser than the 0.3 s the landmarks already reach.</td><td>Would have removed the replay and the two double listings (67 → 64). No change to gaps.</td></tr>
+      <tr><td class="k">Every frame, 2 s either side of each start</td><td>The start frame on broadcasts without a clock.</td><td>Up to the calibration gain above: gap error from about 0.57 s towards 0.28 s. Not yet measured.</td></tr>
+      <tr><td class="k">Every frame of every run</td><td>Many more reference points, for example each gate passage, between the landmarks.</td><td>Could bring the 0.28 s down towards one or two frames. Unproven; a non-AI dense alignment prototype reached 0.04 s on one pair of runs at no API cost.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Approximate API cost</h3>
+  <p>An image is billed as input tokens: one token per 28×28-pixel patch, so a 1280×720 frame is 1,196 tokens and a 640×360 frame 299. The table uses the list prices of 30 Nov 2026 per million input tokens (Claude Haiku 5.5 $0.10, Sonnet 5.5 $2, Opus 5.5 $4), about 30 output tokens per frame, a 64-run Downhill and 95 s per run. The batch interface halves every figure. Haiku's price holds for requests under 100,000 tokens, which is about 80 frames of 720p per request.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>What is read</th><th>Frames</th><th>Haiku 5.5, 720p</th><th>Sonnet 5.5, 720p</th><th>Opus 5.5, 720p</th><th>Opus 5.5, 360p</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Start windows only, every frame</td><td class="num">7,700</td><td class="num">$1</td><td class="num">$21</td><td class="num">$41</td><td class="num">$14</td></tr>
+      <tr><td class="k">All runs, 1 frame per second</td><td class="num">6,100</td><td class="num">$1</td><td class="num">$16</td><td class="num">$33</td><td class="num">$11</td></tr>
+      <tr><td class="k">One run, every frame</td><td class="num">2,850</td><td class="num">$0.40</td><td class="num">$8</td><td class="num">$15</td><td class="num">$5</td></tr>
+      <tr><td class="k">All runs, 10 frames per second</td><td class="num">60,800</td><td class="num">$8</td><td class="num">$164</td><td class="num">$327</td><td class="num">$109</td></tr>
+      <tr><td class="k">All runs, every frame</td><td class="num">182,000</td><td class="num">$25</td><td class="num">$491</td><td class="num">$981</td><td class="num">$327</td></tr>
+      <tr><td class="k">Whole broadcast, every frame</td><td class="num">290,000</td><td class="num">$39</td><td class="num">$780</td><td class="num">$1,561</td><td class="num">$521</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>These are computed from the documented token formula and prices, not from a bill. Which model is accurate enough for which task has not been tested here.</li>
+    <li>Cost is not the only price. Answers from such a model are not exactly repeatable, so each one needs a check, and the frames leave the machine. That is why the pipeline does not depend on one.</li>
+    <li>Where a broadcast shows a clock, a plain text-recognition script reads the start to about 0.05 s for free. AI reading is worth its cost mainly on clean feeds, for the start windows.</li>
+  </ul>
+</section>
+
+<section id="limits">
+  <h2><span class="n">6</span>Known limits</h2>
+  <ul>
+    <li><b>Two races, one venue, one broadcaster.</b> The method relies on the director repeating the same camera sequence. It has not been tried on another venue.</li>
+    <li><b>Start on a clean feed.</b> Without a clock the start is an estimate. On the Super-G page it is good to one or two frames where a close-up of the gate exists, to 0.1–0.2 s with a wide shot only, and to about ±0.6 s for three athletes whose start was only shown as a delayed replay.</li>
+    <li><b>Top of the Downhill course.</b> The first landmark that many runs share comes 20 s after the start, so gaps in the first 20 s are interpolated from the start and not measured.</li>
+    <li><b>Replays.</b> One full replay was not recognised in the blind test. The fix is known (a replay passes every landmark at exactly the same interval as the original run) and is not yet in the automatic pipeline.</li>
+    <li><b>Video loading is slow.</b> While a clip is still streaming, a jump waits 0.2–0.5 s on a fast line and 0.7–2 s at 10 Mbps. The page downloads each clip whole in the background and shows the progress; after that, jumps take about 0.01 s. Clips are served through a Worker from R2 without edge caching or adaptive bitrate.</li>
+    <li><b>Browsers.</b> Checked in desktop Chrome. Safari and phones are untested.</li>
+    <li><b>Corrections are local.</b> On the hosted pages they stay in the visitor's browser.</li>
+  </ul>
+</section>
+
+<section id="repro">
+  <h2><span class="n">7</span>Reproduce</h2>
+  <pre># the automatic pipeline: a video file in, runs + landmarks + start estimates out
+python3 -I analysis/pipeline/auto_pipeline.py index "VIDEO.mp4" WORK
+python3 -I analysis/pipeline/auto_pipeline.py runs WORK
+python3 -I analysis/pipeline/auto_pipeline.py landmarks WORK
+
+# scoring against the answers (not part of the pipeline)
+python3 -I analysis/pipeline/score/fis_official.py RESULT.txt analysis/data/official/dh_2025-12-04_official.json
+python3 -I analysis/pipeline/score/clock_scan.py "VIDEO.mp4" analysis/data/score/dh_clock_scan.csv
+python3 -I analysis/pipeline/score/score_dh.py app/dh/data analysis/data/official/dh_2025-12-04_official.json \
+    analysis/data/score/dh_clock_scan.csv analysis/data/score/dh_score.json</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>In the repository</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>analysis/pipeline/BLIND_TEST.md</code></td><td>The blind-test protocol, both attempts (the first one failed at one step), and the scoring</td></tr>
+      <tr><td><code>analysis/data/score/dh_score.json</code></td><td>Every number of the benchmark, per run and per timing point</td></tr>
+      <tr><td><code>analysis/pipeline/export_coach.py</code></td><td>Builds the Downhill page data: frozen landmarks + clock starts + official results</td></tr>
+      <tr><td><code>app/index.html</code></td><td>The player page; one file, no build step</td></tr>
+      <tr><td><code>deploy/cloudflare/</code></td><td>Workers + R2 deployment, tests, and the deployment record</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Who looked at what</h3>
+  <ul>
+    <li><b>Downhill:</b> no person and no AI model looked at frames. The clock was read by a text-recognition script, after the blind result was frozen.</li>
+    <li><b>Super-G:</b> during development an AI assistant looked at frames to name the 22 landmarks, to sort the 31 starts by camera type, and to set four starts frame by frame. These are labelled on the page.</li>
+    <li><b>Code:</b> written with an AI coding assistant (Claude Code) under the project owner's direction. Names, results and speeds come from the public result documents on fis-ski.com.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="wrap">Alpine Race Compare · 30 Nov 2026 · Benchmark numbers are from one Downhill race (Beaver Creek, 4 Dec 2025); see section 6 for what has not been tested.</footer>
+
+<script>
+(function(){
+  var links = [].slice.call(document.querySelectorAll('nav.toc a')), secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function mark(){ var y = window.scrollY + 80, on = 0; secs.forEach(function(s, i){ if (s && s.offsetTop <= y) on = i; }); links.forEach(function(a, i){ a.classList.toggle('on', i === on); }); }
+  addEventListener('scroll', mark, {passive: true}); mark();
+})();
+</script>
+</body>
+</html>

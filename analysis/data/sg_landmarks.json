@@ -290,7 +290,7 @@
 }
 },
 "id": "L01",
-"name": "出发远景（STIFEL 横幅）",
+"name": "Start, wide shot (STIFEL banner)",
 "noise": null
 },
 {
@@ -464,7 +464,7 @@
 }
 },
 "id": "L02",
-"name": "红色安全网 · 第一个弯",
+"name": "Red safety net · first turn",
 "noise": 0.12
 },
 {
@@ -608,7 +608,7 @@
 }
 },
 "id": "L03",
-"name": "蓝色围挡前的蓝门和橙门",
+"name": "Blue and orange gates in front of the blue boards",
 "noise": 0.21
 },
 {
@@ -776,7 +776,7 @@
 }
 },
 "id": "L04",
-"name": "蓝围栏旁的橙色旗门",
+"name": "Orange gate beside the blue fence",
 "noise": 0.24
 },
 {
@@ -914,7 +914,7 @@
 }
 },
 "id": "L05",
-"name": "远景：蓝色横幅和红网",
+"name": "Wide: blue banner and red net",
 "noise": 0.44
 },
 {
@@ -1034,7 +1034,7 @@
 }
 },
 "id": "L06",
-"name": "特写：橙色旗门",
+"name": "Close-up: orange gate",
 "noise": 0.33
 },
 {
@@ -1154,7 +1154,7 @@
 }
 },
 "id": "L07",
-"name": "远景：大蓝门",
+"name": "Wide: big blue gate",
 "noise": 0.51
 },
 {
@@ -1286,7 +1286,7 @@
 }
 },
 "id": "L08",
-"name": "蓝线弯里的橙色旗门",
+"name": "Orange gate in the blue-line turn",
 "noise": 0.22
 },
 {
@@ -1376,7 +1376,7 @@
 }
 },
 "id": "L09",
-"name": "特写：蓝线弯",
+"name": "Close-up: blue-line turn",
 "noise": 0.38
 },
 {
@@ -1502,7 +1502,7 @@
 }
 },
 "id": "L10",
-"name": "红色安全网（快速摇镜）",
+"name": "Red safety net (fast pan)",
 "noise": 0.39
 },
 {
@@ -1568,7 +1568,7 @@
 }
 },
 "id": "L11",
-"name": "俯视：S 形蓝线",
+"name": "From above: S-shaped blue line",
 "noise": null
 },
 {
@@ -1682,7 +1682,7 @@
 }
 },
 "id": "L12",
-"name": "橙色横幅下的蓝门",
+"name": "Blue gate under the orange banner",
 "noise": 0.42
 },
 {
@@ -1778,7 +1778,7 @@
 }
 },
 "id": "L13",
-"name": "远景：橙色横幅和蓝门",
+"name": "Wide: orange banner and blue gate",
 "noise": null
 },
 {
@@ -1850,7 +1850,7 @@
 }
 },
 "id": "L14",
-"name": "远景：LONGINES 横幅",
+"name": "Wide: LONGINES banner",
 "noise": 0.42
 },
 {
@@ -1958,7 +1958,7 @@
 }
 },
 "id": "L15",
-"name": "特写：蓝线",
+"name": "Close-up: blue line",
 "noise": null
 },
 {
@@ -2072,7 +2072,7 @@
 }
 },
 "id": "L16",
-"name": "蓝线 S 弯",
+"name": "Blue-line S turn",
 "noise": 0.28
 },
 {
@@ -2234,7 +2234,7 @@
 }
 },
 "id": "L17",
-"name": "红网前的蓝门",
+"name": "Blue gate in front of the red net",
 "noise": 0.43
 },
 {
@@ -2378,7 +2378,7 @@
 }
 },
 "id": "L18",
-"name": "远景：STIFEL 横幅和树林通道",
+"name": "Wide: STIFEL banner and the lane through the trees",
 "noise": 0.41
 },
 {
@@ -2528,7 +2528,7 @@
 }
 },
 "id": "L19",
-"name": "树林前的平缓段",
+"name": "Flat section before the trees",
 "noise": 0.31
 },
 {
@@ -2684,7 +2684,7 @@
 }
 },
 "id": "L20",
-"name": "蓝色围栏斜坡",
+"name": "Slope with the blue fence",
 "noise": 0.22
 },
 {
@@ -2828,7 +2828,7 @@
 }
 },
 "id": "L21",
-"name": "蓝围栏前的下蹲滑行",
+"name": "Tuck in front of the blue fence",
 "noise": 0.22
 },
 {
@@ -2984,7 +2984,7 @@
 }
 },
 "id": "L22",
-"name": "终点区远景（冲线后）",
+"name": "Finish area, wide (after the line)",
 "noise": null
 }
 ],

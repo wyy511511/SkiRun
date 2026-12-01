@@ -1,0 +1,1207 @@
+{
+ "race": "Beaver Creek (USA), Men's Downhill, 2025-12-04",
+ "source": "https://www.fis-ski.com/DB/v2/download/competition-attachment/c34ae372-64da-11f1-b635-1866da7ef77e.pdf",
+ "note": "Parsed from the public FIS/LONGINES result document; times in seconds.",
+ "course_length_m": 2280,
+ "n_start_list": 64,
+ "n_finished": 63,
+ "not_finished": [
+  {
+   "bib": 58,
+   "name": "AZNOH Rok",
+   "status": "DID NOT FINISH"
+  }
+ ],
+ "split_names": [
+  "Int1",
+  "Int2",
+  "Int3",
+  "Int4",
+  "Fin"
+ ],
+ "racers": [
+  {
+   "bib": 1,
+   "name": "HINTERMANN Niels",
+   "nsa": "SUI",
+   "rank": 20,
+   "time": 91.63,
+   "splits": {
+    "Int1": 26.13,
+    "Int2": 52.35,
+    "Int3": 66.39,
+    "Int4": 81.87,
+    "Fin": 91.63
+   },
+   "speeds_kmh": {
+    "Sp1": 88.13,
+    "Sp2": 120.71,
+    "Sp3": 97.2
+   }
+  },
+  {
+   "bib": 2,
+   "name": "SEJERSTED Adrian Smiseth",
+   "nsa": "NOR",
+   "rank": 3,
+   "time": 90.53,
+   "splits": {
+    "Int1": 25.82,
+    "Int2": 51.14,
+    "Int3": 65.08,
+    "Int4": 80.75,
+    "Fin": 90.53
+   },
+   "speeds_kmh": {
+    "Sp1": 88.45,
+    "Sp2": 119.56,
+    "Sp3": 96.35
+   }
+  },
+  {
+   "bib": 3,
+   "name": "KILDE Aleksander Aamodt",
+   "nsa": "NOR",
+   "rank": 11,
+   "time": 91.21,
+   "splits": {
+    "Int1": 25.86,
+    "Int2": 51.69,
+    "Int3": 65.66,
+    "Int4": 81.32,
+    "Fin": 91.21
+   },
+   "speeds_kmh": {
+    "Sp1": 88.05,
+    "Sp2": 116.7,
+    "Sp3": 95.62
+   }
+  },
+  {
+   "bib": 4,
+   "name": "COCHRAN-SIEGLE Ryan",
+   "nsa": "USA",
+   "rank": 2,
+   "time": 90.14,
+   "splits": {
+    "Int1": 25.68,
+    "Int2": 51.27,
+    "Int3": 65.12,
+    "Int4": 80.54,
+    "Fin": 90.14
+   },
+   "speeds_kmh": {
+    "Sp1": 90.53,
+    "Sp2": 118.81,
+    "Sp3": 99.01
+   }
+  },
+  {
+   "bib": 5,
+   "name": "HEMETSBERGER Daniel",
+   "nsa": "AUT",
+   "rank": 25,
+   "time": 91.84,
+   "splits": {
+    "Int1": 26.11,
+    "Int2": 52.02,
+    "Int3": 66.18,
+    "Int4": 81.86,
+    "Fin": 91.84
+   },
+   "speeds_kmh": {
+    "Sp1": 86.34,
+    "Sp2": 117.17,
+    "Sp3": 92.59
+   }
+  },
+  {
+   "bib": 6,
+   "name": "MONNEY Alexis",
+   "nsa": "SUI",
+   "rank": 9,
+   "time": 90.99,
+   "splits": {
+    "Int1": 25.95,
+    "Int2": 51.59,
+    "Int3": 65.95,
+    "Int4": 81.29,
+    "Fin": 90.99
+   },
+   "speeds_kmh": {
+    "Sp1": 88.77,
+    "Sp2": 117.91,
+    "Sp3": 98.37
+   }
+  },
+  {
+   "bib": 7,
+   "name": "ROGENTIN Stefan",
+   "nsa": "SUI",
+   "rank": 8,
+   "time": 90.91,
+   "splits": {
+    "Int1": 25.79,
+    "Int2": 51.62,
+    "Int3": 65.62,
+    "Int4": 81.12,
+    "Fin": 90.91
+   },
+   "speeds_kmh": {
+    "Sp1": 88.02,
+    "Sp2": 120.03,
+    "Sp3": 97.01
+   }
+  },
+  {
+   "bib": 8,
+   "name": "KRIECHMAYR Vincent",
+   "nsa": "AUT",
+   "rank": 5,
+   "time": 90.71,
+   "splits": {
+    "Int1": 25.95,
+    "Int2": 51.37,
+    "Int3": 65.17,
+    "Int4": 80.85,
+    "Fin": 90.71
+   },
+   "speeds_kmh": {
+    "Sp1": 89.1,
+    "Sp2": 120.78,
+    "Sp3": 94.15
+   }
+  },
+  {
+   "bib": 9,
+   "name": "HROBAT Miha",
+   "nsa": "SLO",
+   "rank": 16,
+   "time": 91.44,
+   "splits": {
+    "Int1": 25.96,
+    "Int2": 51.41,
+    "Int3": 65.74,
+    "Int4": 81.52,
+    "Fin": 91.44
+   },
+   "speeds_kmh": {
+    "Sp1": 86.63,
+    "Sp2": 114.0,
+    "Sp3": 94.45
+   }
+  },
+  {
+   "bib": 10,
+   "name": "ALLEGRE Nils",
+   "nsa": "FRA",
+   "rank": 12,
+   "time": 91.27,
+   "splits": {
+    "Int1": 25.86,
+    "Int2": 51.55,
+    "Int3": 65.63,
+    "Int4": 81.34,
+    "Fin": 91.27
+   },
+   "speeds_kmh": {
+    "Sp1": 89.02,
+    "Sp2": 117.89,
+    "Sp3": 92.74
+   }
+  },
+  {
+   "bib": 11,
+   "name": "ODERMATT Marco",
+   "nsa": "SUI",
+   "rank": 1,
+   "time": 89.84,
+   "splits": {
+    "Int1": 25.77,
+    "Int2": 50.71,
+    "Int3": 64.72,
+    "Int4": 80.11,
+    "Fin": 89.84
+   },
+   "speeds_kmh": {
+    "Sp1": 89.15,
+    "Sp2": 119.77,
+    "Sp3": 95.69
+   }
+  },
+  {
+   "bib": 12,
+   "name": "CRAWFORD James",
+   "nsa": "CAN",
+   "rank": 31,
+   "time": 92.26,
+   "splits": {
+    "Int1": 26.24,
+    "Int2": 52.32,
+    "Int3": 66.63,
+    "Int4": 82.32,
+    "Fin": 92.26
+   },
+   "speeds_kmh": {
+    "Sp1": 87.38,
+    "Sp2": 116.67,
+    "Sp3": 95.22
+   }
+  },
+  {
+   "bib": 13,
+   "name": "MURISIER Justin",
+   "nsa": "SUI",
+   "rank": 21,
+   "time": 91.64,
+   "splits": {
+    "Int1": 25.88,
+    "Int2": 51.46,
+    "Int3": 65.68,
+    "Int4": 81.7,
+    "Fin": 91.64
+   },
+   "speeds_kmh": {
+    "Sp1": 89.63,
+    "Sp2": 116.75,
+    "Sp3": 92.51
+   }
+  },
+  {
+   "bib": 14,
+   "name": "VON ALLMEN Franjo",
+   "nsa": "SUI",
+   "rank": 4,
+   "time": 90.69,
+   "splits": {
+    "Int1": 25.8,
+    "Int2": 51.28,
+    "Int3": 65.41,
+    "Int4": 81.01,
+    "Fin": 90.69
+   },
+   "speeds_kmh": {
+    "Sp1": 89.27,
+    "Sp2": 116.64,
+    "Sp3": 96.25
+   }
+  },
+  {
+   "bib": 15,
+   "name": "PARIS Dominik",
+   "nsa": "ITA",
+   "rank": 6,
+   "time": 90.76,
+   "splits": {
+    "Int1": 25.96,
+    "Int2": 51.73,
+    "Int3": 65.65,
+    "Int4": 81.08,
+    "Fin": 90.76
+   },
+   "speeds_kmh": {
+    "Sp1": 87.81,
+    "Sp2": 119.72,
+    "Sp3": 96.64
+   }
+  },
+  {
+   "bib": 16,
+   "name": "SCHIEDER Florian",
+   "nsa": "ITA",
+   "rank": 14,
+   "time": 91.31,
+   "splits": {
+    "Int1": 26.06,
+    "Int2": 51.57,
+    "Int3": 65.88,
+    "Int4": 81.6,
+    "Fin": 91.31
+   },
+   "speeds_kmh": {
+    "Sp1": 88.28,
+    "Sp2": 113.67,
+    "Sp3": 97.71
+   }
+  },
+  {
+   "bib": 17,
+   "name": "ALEXANDER Cameron",
+   "nsa": "CAN",
+   "rank": 10,
+   "time": 91.11,
+   "splits": {
+    "Int1": 25.83,
+    "Int2": 51.7,
+    "Int3": 65.81,
+    "Int4": 81.43,
+    "Fin": 91.11
+   },
+   "speeds_kmh": {
+    "Sp1": 89.95,
+    "Sp2": 119.83,
+    "Sp3": 98.14
+   }
+  },
+  {
+   "bib": 18,
+   "name": "BABINSKY Stefan",
+   "nsa": "AUT",
+   "rank": 18,
+   "time": 91.5,
+   "splits": {
+    "Int1": 26.03,
+    "Int2": 51.87,
+    "Int3": 65.97,
+    "Int4": 81.63,
+    "Fin": 91.5
+   },
+   "speeds_kmh": {
+    "Sp1": 86.68,
+    "Sp2": 118.39,
+    "Sp3": 96.35
+   }
+  },
+  {
+   "bib": 19,
+   "name": "BENNETT Bryce",
+   "nsa": "USA",
+   "rank": 28,
+   "time": 92.04,
+   "splits": {
+    "Int1": 25.89,
+    "Int2": 51.94,
+    "Int3": 66.35,
+    "Int4": 82.15,
+    "Fin": 92.04
+   },
+   "speeds_kmh": {
+    "Sp1": 88.25,
+    "Sp2": 117.41,
+    "Sp3": 94.47
+   }
+  },
+  {
+   "bib": 20,
+   "name": "EICHBERGER Stefan",
+   "nsa": "AUT",
+   "rank": 7,
+   "time": 90.8,
+   "splits": {
+    "Int1": 25.78,
+    "Int2": 51.33,
+    "Int3": 65.37,
+    "Int4": 81.02,
+    "Fin": 90.8
+   },
+   "speeds_kmh": {
+    "Sp1": 88.16,
+    "Sp2": 117.83,
+    "Sp3": 95.87
+   }
+  },
+  {
+   "bib": 21,
+   "name": "LEHTO Elian",
+   "nsa": "FIN",
+   "rank": 17,
+   "time": 91.46,
+   "splits": {
+    "Int1": 25.92,
+    "Int2": 51.56,
+    "Int3": 65.97,
+    "Int4": 81.64,
+    "Fin": 91.46
+   },
+   "speeds_kmh": {
+    "Sp1": 88.12,
+    "Sp2": 118.48,
+    "Sp3": 97.15
+   }
+  },
+  {
+   "bib": 22,
+   "name": "KOHLER Marco",
+   "nsa": "SUI",
+   "rank": 24,
+   "time": 91.74,
+   "splits": {
+    "Int1": 26.01,
+    "Int2": 52.01,
+    "Int3": 66.22,
+    "Int4": 81.92,
+    "Fin": 91.74
+   },
+   "speeds_kmh": {
+    "Sp1": 86.97,
+    "Sp2": 116.37,
+    "Sp3": 96.02
+   }
+  },
+  {
+   "bib": 23,
+   "name": "NARALOCNIK Nejc",
+   "nsa": "SLO",
+   "rank": 27,
+   "time": 91.91,
+   "splits": {
+    "Int1": 25.74,
+    "Int2": 51.92,
+    "Int3": 66.25,
+    "Int4": 82.11,
+    "Fin": 91.91
+   },
+   "speeds_kmh": {
+    "Sp1": 88.98,
+    "Sp2": 118.92,
+    "Sp3": 95.99
+   }
+  },
+  {
+   "bib": 24,
+   "name": "ROESTI Lars",
+   "nsa": "SUI",
+   "rank": 53,
+   "time": 93.04,
+   "splits": {
+    "Int1": 26.01,
+    "Int2": 52.11,
+    "Int3": 66.84,
+    "Int4": 83.04,
+    "Fin": 93.04
+   },
+   "speeds_kmh": {
+    "Sp1": 87.95,
+    "Sp2": 112.58,
+    "Sp3": 94.65
+   }
+  },
+  {
+   "bib": 25,
+   "name": "MUZATON Maxence",
+   "nsa": "FRA",
+   "rank": 13,
+   "time": 91.28,
+   "splits": {
+    "Int1": 25.81,
+    "Int2": 51.65,
+    "Int3": 65.81,
+    "Int4": 81.5,
+    "Fin": 91.28
+   },
+   "speeds_kmh": {
+    "Sp1": 87.95,
+    "Sp2": 116.58,
+    "Sp3": 95.5
+   }
+  },
+  {
+   "bib": 26,
+   "name": "GIEZENDANNER Blaise",
+   "nsa": "FRA",
+   "rank": 33,
+   "time": 92.34,
+   "splits": {
+    "Int1": 26.28,
+    "Int2": 52.15,
+    "Int3": 66.51,
+    "Int4": 82.44,
+    "Fin": 92.34
+   },
+   "speeds_kmh": {
+    "Sp1": 85.72,
+    "Sp2": 116.13,
+    "Sp3": 93.69
+   }
+  },
+  {
+   "bib": 27,
+   "name": "BAUMANN Romed",
+   "nsa": "GER",
+   "rank": 22,
+   "time": 91.69,
+   "splits": {
+    "Int1": 25.7,
+    "Int2": 51.91,
+    "Int3": 66.15,
+    "Int4": 81.82,
+    "Fin": 91.69
+   },
+   "speeds_kmh": {
+    "Sp1": 88.82,
+    "Sp2": 116.72,
+    "Sp3": 94.51
+   }
+  },
+  {
+   "bib": 28,
+   "name": "STRIEDINGER Otmar",
+   "nsa": "AUT",
+   "rank": 42,
+   "time": 92.59,
+   "splits": {
+    "Int1": 26.0,
+    "Int2": 52.19,
+    "Int3": 66.81,
+    "Int4": 82.69,
+    "Fin": 92.59
+   },
+   "speeds_kmh": {
+    "Sp1": 87.53,
+    "Sp2": 117.41,
+    "Sp3": 93.91
+   }
+  },
+  {
+   "bib": 29,
+   "name": "SEGER Brodie",
+   "nsa": "CAN",
+   "rank": 15,
+   "time": 91.32,
+   "splits": {
+    "Int1": 26.1,
+    "Int2": 51.65,
+    "Int3": 65.68,
+    "Int4": 81.41,
+    "Fin": 91.32
+   },
+   "speeds_kmh": {
+    "Sp1": 86.81,
+    "Sp2": 117.34,
+    "Sp3": 95.31
+   }
+  },
+  {
+   "bib": 30,
+   "name": "CASSE Mattia",
+   "nsa": "ITA",
+   "rank": 23,
+   "time": 91.73,
+   "splits": {
+    "Int1": 25.94,
+    "Int2": 51.89,
+    "Int3": 66.29,
+    "Int4": 81.93,
+    "Fin": 91.73
+   },
+   "speeds_kmh": {
+    "Sp1": 88.12,
+    "Sp2": 115.49,
+    "Sp3": 96.8
+   }
+  },
+  {
+   "bib": 31,
+   "name": "HAASER Raphael",
+   "nsa": "AUT",
+   "rank": 19,
+   "time": 91.57,
+   "splits": {
+    "Int1": 26.41,
+    "Int2": 51.88,
+    "Int3": 65.86,
+    "Int4": 81.66,
+    "Fin": 91.57
+   },
+   "speeds_kmh": {
+    "Sp1": 84.24,
+    "Sp2": 114.9,
+    "Sp3": 95.63
+   }
+  },
+  {
+   "bib": 32,
+   "name": "BOSCA Guglielmo",
+   "nsa": "ITA",
+   "rank": 32,
+   "time": 92.28,
+   "splits": {
+    "Int2": 52.6,
+    "Int3": 66.89,
+    "Int4": 82.52,
+    "Fin": 92.28
+   },
+   "speeds_kmh": {
+    "Sp2": 117.36,
+    "Sp3": 97.78
+   }
+  },
+  {
+   "bib": 33,
+   "name": "THEAUX Adrien",
+   "nsa": "FRA",
+   "rank": 39,
+   "time": 92.51,
+   "splits": {
+    "Int1": 25.97,
+    "Int2": 52.29,
+    "Int3": 66.68,
+    "Int4": 82.66,
+    "Fin": 92.51
+   },
+   "speeds_kmh": {
+    "Sp1": 87.04,
+    "Sp2": 116.8,
+    "Sp3": 93.54
+   }
+  },
+  {
+   "bib": 34,
+   "name": "HILTBRAND Livio",
+   "nsa": "SUI",
+   "rank": 45,
+   "time": 92.69,
+   "splits": {
+    "Int1": 26.58,
+    "Int2": 52.48,
+    "Int3": 67.02,
+    "Int4": 82.87,
+    "Fin": 92.69
+   },
+   "speeds_kmh": {
+    "Sp1": 86.91,
+    "Sp2": 115.08,
+    "Sp3": 95.93
+   }
+  },
+  {
+   "bib": 35,
+   "name": "MONSEN Felix",
+   "nsa": "SWE",
+   "rank": 37,
+   "time": 92.47,
+   "splits": {
+    "Int1": 26.03,
+    "Int2": 51.91,
+    "Int3": 66.41,
+    "Int4": 82.4,
+    "Fin": 92.47
+   },
+   "speeds_kmh": {
+    "Sp1": 86.51,
+    "Sp2": 114.35,
+    "Sp3": 93.64
+   }
+  },
+  {
+   "bib": 36,
+   "name": "ZABYSTRAN Jan",
+   "nsa": "CZE",
+   "rank": 26,
+   "time": 91.89,
+   "splits": {
+    "Int1": 25.93,
+    "Int2": 51.53,
+    "Int3": 65.93,
+    "Int4": 81.86,
+    "Fin": 91.89
+   },
+   "speeds_kmh": {
+    "Sp1": 87.72,
+    "Sp2": 117.77,
+    "Sp3": 94.51
+   }
+  },
+  {
+   "bib": 37,
+   "name": "INNERHOFER Christof",
+   "nsa": "ITA",
+   "rank": 44,
+   "time": 92.63,
+   "splits": {
+    "Int1": 26.15,
+    "Int2": 52.27,
+    "Int3": 66.58,
+    "Int4": 82.58,
+    "Fin": 92.63
+   },
+   "speeds_kmh": {
+    "Sp1": 88.27,
+    "Sp2": 117.6,
+    "Sp3": 92.94
+   }
+  },
+  {
+   "bib": 38,
+   "name": "MAPLE Wiley",
+   "nsa": "USA",
+   "rank": 47,
+   "time": 92.87,
+   "splits": {
+    "Int1": 26.38,
+    "Int2": 52.55,
+    "Int3": 66.94,
+    "Int4": 82.87,
+    "Fin": 92.87
+   },
+   "speeds_kmh": {
+    "Sp1": 86.35,
+    "Sp2": 115.2,
+    "Sp3": 94.56
+   }
+  },
+  {
+   "bib": 39,
+   "name": "READ Jeffrey",
+   "nsa": "CAN",
+   "rank": 57,
+   "time": 93.61,
+   "splits": {
+    "Int1": 26.38,
+    "Int2": 52.72,
+    "Int3": 67.2,
+    "Int4": 83.43,
+    "Fin": 93.61
+   },
+   "speeds_kmh": {
+    "Sp1": 85.96,
+    "Sp2": 114.78,
+    "Sp3": 92.37
+   }
+  },
+  {
+   "bib": 40,
+   "name": "ALLIOD Benjamin Jacques",
+   "nsa": "ITA",
+   "rank": 42,
+   "time": 92.59,
+   "splits": {
+    "Int1": 25.86,
+    "Int2": 52.03,
+    "Int3": 66.77,
+    "Int4": 82.66,
+    "Fin": 92.59
+   },
+   "speeds_kmh": {
+    "Sp1": 88.94,
+    "Sp2": 114.3,
+    "Sp3": 96.0
+   }
+  },
+  {
+   "bib": 41,
+   "name": "JOCHER Simon",
+   "nsa": "GER",
+   "rank": 46,
+   "time": 92.79,
+   "splits": {
+    "Int1": 26.19,
+    "Int2": 52.22,
+    "Int3": 66.82,
+    "Int4": 82.78,
+    "Fin": 92.79
+   },
+   "speeds_kmh": {
+    "Sp1": 88.2,
+    "Sp2": 115.8,
+    "Sp3": 93.6
+   }
+  },
+  {
+   "bib": 42,
+   "name": "MOLTENI Nicolo",
+   "nsa": "ITA",
+   "rank": 40,
+   "time": 92.52,
+   "splits": {
+    "Int1": 26.68,
+    "Int2": 52.75,
+    "Int3": 66.89,
+    "Int4": 82.59,
+    "Fin": 92.52
+   },
+   "speeds_kmh": {
+    "Sp1": 85.41,
+    "Sp2": 118.97,
+    "Sp3": 95.32
+   }
+  },
+  {
+   "bib": 43,
+   "name": "MOELLER Fredrik",
+   "nsa": "NOR",
+   "rank": 30,
+   "time": 92.16,
+   "splits": {
+    "Int1": 26.25,
+    "Int2": 51.92,
+    "Int3": 66.32,
+    "Int4": 82.17,
+    "Fin": 92.16
+   },
+   "speeds_kmh": {
+    "Sp1": 87.13,
+    "Sp2": 118.55,
+    "Sp3": 93.08
+   }
+  },
+  {
+   "bib": 44,
+   "name": "MIGGIANO Alessio",
+   "nsa": "SUI",
+   "rank": 52,
+   "time": 93.03,
+   "splits": {
+    "Int1": 26.27,
+    "Int2": 52.59,
+    "Int3": 67.15,
+    "Int4": 82.98,
+    "Fin": 93.03
+   },
+   "speeds_kmh": {
+    "Sp1": 87.65,
+    "Sp2": 117.74,
+    "Sp3": 94.89
+   }
+  },
+  {
+   "bib": 45,
+   "name": "ALPHAND Nils",
+   "nsa": "FRA",
+   "rank": 36,
+   "time": 92.39,
+   "splits": {
+    "Int1": 26.14,
+    "Int2": 52.05,
+    "Int3": 66.56,
+    "Int4": 82.39,
+    "Fin": 92.39
+   },
+   "speeds_kmh": {
+    "Sp1": 87.62,
+    "Sp2": 116.75,
+    "Sp3": 94.18
+   }
+  },
+  {
+   "bib": 46,
+   "name": "CATER Martin",
+   "nsa": "SLO",
+   "rank": 56,
+   "time": 93.56,
+   "splits": {
+    "Int1": 26.32,
+    "Int2": 52.59,
+    "Int3": 67.27,
+    "Int4": 83.45,
+    "Fin": 93.56
+   },
+   "speeds_kmh": {
+    "Sp1": 85.79,
+    "Sp2": 113.02,
+    "Sp3": 92.13
+   }
+  },
+  {
+   "bib": 47,
+   "name": "GOLDBERG Jared",
+   "nsa": "USA",
+   "rank": 59,
+   "time": 93.75,
+   "splits": {
+    "Int1": 26.02,
+    "Int2": 53.17,
+    "Int3": 67.79,
+    "Int4": 83.76,
+    "Fin": 93.75
+   },
+   "speeds_kmh": {
+    "Sp1": 87.75,
+    "Sp2": 118.15,
+    "Sp3": 94.63
+   }
+  },
+  {
+   "bib": 48,
+   "name": "FRANZONI Giovanni",
+   "nsa": "ITA",
+   "rank": 29,
+   "time": 92.12,
+   "splits": {
+    "Int1": 26.24,
+    "Int2": 52.2,
+    "Int3": 66.33,
+    "Int4": 82.09,
+    "Fin": 92.12
+   },
+   "speeds_kmh": {
+    "Sp1": 87.06,
+    "Sp2": 119.71,
+    "Sp3": 94.49
+   }
+  },
+  {
+   "bib": 49,
+   "name": "ARVIDSSON Erik",
+   "nsa": "USA",
+   "rank": 49,
+   "time": 92.92,
+   "splits": {
+    "Int1": 26.13,
+    "Int2": 52.31,
+    "Int3": 66.49,
+    "Int4": 82.79,
+    "Fin": 92.92
+   },
+   "speeds_kmh": {
+    "Sp1": 86.35,
+    "Sp2": 117.12,
+    "Sp3": 90.83
+   }
+  },
+  {
+   "bib": 50,
+   "name": "NEGOMIR Kyle",
+   "nsa": "USA",
+   "rank": 51,
+   "time": 93.01,
+   "splits": {
+    "Int1": 26.3,
+    "Int2": 52.53,
+    "Int3": 67.11,
+    "Int4": 83.05,
+    "Fin": 93.01
+   },
+   "speeds_kmh": {
+    "Sp1": 85.5,
+    "Sp2": 113.63,
+    "Sp3": 94.57
+   }
+  },
+  {
+   "bib": 51,
+   "name": "PFIFFNER Marco",
+   "nsa": "LIE",
+   "rank": 54,
+   "time": 93.32,
+   "splits": {
+    "Int1": 26.13,
+    "Int2": 52.47,
+    "Int3": 67.17,
+    "Int4": 83.23,
+    "Fin": 93.32
+   },
+   "speeds_kmh": {
+    "Sp1": 88.03,
+    "Sp2": 114.72,
+    "Sp3": 93.21
+   }
+  },
+  {
+   "bib": 52,
+   "name": "PLOIER Andreas",
+   "nsa": "AUT",
+   "rank": 41,
+   "time": 92.57,
+   "splits": {
+    "Int1": 25.95,
+    "Int2": 51.84,
+    "Int3": 66.44,
+    "Int4": 82.51,
+    "Fin": 92.57
+   },
+   "speeds_kmh": {
+    "Sp1": 87.4,
+    "Sp2": 111.72,
+    "Sp3": 93.1
+   }
+  },
+  {
+   "bib": 53,
+   "name": "MORSE Sam",
+   "nsa": "USA",
+   "rank": 47,
+   "time": 92.87,
+   "splits": {
+    "Int1": 25.9,
+    "Int2": 52.59,
+    "Int3": 67.17,
+    "Int4": 83.08,
+    "Fin": 92.87
+   },
+   "speeds_kmh": {}
+  },
+  {
+   "bib": 54,
+   "name": "von APPEN Henrik",
+   "nsa": "CHI",
+   "rank": 34,
+   "time": 92.35,
+   "splits": {
+    "Int1": 26.2,
+    "Int2": 52.5,
+    "Int3": 66.65,
+    "Int4": 82.49,
+    "Fin": 92.35
+   },
+   "speeds_kmh": {
+    "Sp1": 86.41,
+    "Sp2": 117.28,
+    "Sp3": 96.35
+   }
+  },
+  {
+   "bib": 55,
+   "name": "LESSARD Raphael",
+   "nsa": "CAN",
+   "rank": 58,
+   "time": 93.72,
+   "splits": {
+    "Int1": 26.45,
+    "Int2": 53.31,
+    "Int3": 67.6,
+    "Int4": 83.62,
+    "Fin": 93.72
+   },
+   "speeds_kmh": {
+    "Sp1": 86.5,
+    "Sp2": 115.6,
+    "Sp3": 93.59
+   }
+  },
+  {
+   "bib": 56,
+   "name": "BAILET Matthieu",
+   "nsa": "FRA",
+   "rank": 55,
+   "time": 93.39,
+   "splits": {
+    "Int1": 26.44,
+    "Int2": 52.94,
+    "Int3": 67.38,
+    "Int4": 83.35,
+    "Fin": 93.39
+   },
+   "speeds_kmh": {
+    "Sp1": 87.92,
+    "Sp2": 117.4,
+    "Sp3": 94.74
+   }
+  },
+  {
+   "bib": 57,
+   "name": "TRANINGER Manuel",
+   "nsa": "AUT",
+   "rank": 50,
+   "time": 92.97,
+   "splits": {
+    "Int1": 26.32,
+    "Int2": 52.4,
+    "Int3": 66.95,
+    "Int4": 82.84,
+    "Fin": 92.97
+   },
+   "speeds_kmh": {
+    "Sp1": 85.89,
+    "Sp2": 115.52,
+    "Sp3": 95.34
+   }
+  },
+  {
+   "bib": 58,
+   "name": "AZNOH Rok",
+   "nsa": "SLO",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 59,
+   "name": "ELEZI CANNAFERINA Alban",
+   "nsa": "FRA",
+   "rank": 38,
+   "time": 92.48,
+   "splits": {
+    "Int1": 26.1,
+    "Int2": 52.21,
+    "Int3": 66.38,
+    "Int4": 82.42,
+    "Fin": 92.48
+   },
+   "speeds_kmh": {}
+  },
+  {
+   "bib": 60,
+   "name": "FRESQUET Adrien",
+   "nsa": "FRA",
+   "rank": 35,
+   "time": 92.37,
+   "splits": {
+    "Int1": 26.34,
+    "Int2": 52.14,
+    "Int3": 66.47,
+    "Int4": 82.39,
+    "Fin": 92.37
+   },
+   "speeds_kmh": {
+    "Sp1": 87.24,
+    "Sp2": 117.03,
+    "Sp3": 94.34
+   }
+  },
+  {
+   "bib": 61,
+   "name": "STEUDLE Roy-Alexander",
+   "nsa": "GBR",
+   "rank": 63,
+   "time": 95.26,
+   "splits": {
+    "Int1": 26.71,
+    "Int2": 53.51,
+    "Int3": 68.55,
+    "Int4": 85.0,
+    "Fin": 95.26
+   },
+   "speeds_kmh": {
+    "Sp2": 111.38,
+    "Sp3": 89.51
+   }
+  },
+  {
+   "bib": 62,
+   "name": "SCHWARZ Maximilian",
+   "nsa": "GER",
+   "rank": 60,
+   "time": 94.06,
+   "splits": {
+    "Int1": 26.48,
+    "Int2": 53.47,
+    "Int3": 67.85,
+    "Int4": 83.98,
+    "Fin": 94.06
+   },
+   "speeds_kmh": {
+    "Sp2": 113.89,
+    "Sp3": 100.43
+   }
+  },
+  {
+   "bib": 63,
+   "name": "MINTEGUI RIVERA Ander",
+   "nsa": "ESP",
+   "rank": 62,
+   "time": 94.23,
+   "splits": {
+    "Int1": 26.67,
+    "Int2": 53.11,
+    "Int3": 67.7,
+    "Int4": 84.01,
+    "Fin": 94.23
+   },
+   "speeds_kmh": {}
+  },
+  {
+   "bib": 64,
+   "name": "LUIK Juhan",
+   "nsa": "EST",
+   "rank": 61,
+   "time": 94.19,
+   "splits": {
+    "Int1": 26.23,
+    "Int2": 53.02,
+    "Int3": 67.53,
+    "Int4": 83.94,
+    "Fin": 94.19
+   },
+   "speeds_kmh": {}
+  }
+ ]
+}

@@ -90,3 +90,20 @@ env XDG_CONFIG_HOME=/private/tmp/alpine-cloudflare-dryrun-config WRANGLER_LOG_PA
 - 仍未验证：Safari、手机浏览器。新增的切换逻辑带了 5 秒超时的兜底（直接换源），这条兜底路径在 Chrome 里测过。
 
 顺带修正：换选手后保持所选的播放倍速；关闭联动时去掉跟随播放器残留的速度微调。
+
+
+## 2026-11-30 evening: English coach-facing version (records from here on are in English)
+
+What changed: the player page is English only and has a first-visit guide, a menu on each video, a corner readout with time, gap, pace and official speed trap, coverage frames on the landmark pictures, and start correction that is kept in the browser on this read-only site. The site now has three race pages (`/` Super-G with all 31 athletes, `/downhill/` with all 64, `/dh/` the frozen blind-test output) and `/report.html`.
+
+- Downhill clips were cut again, one per racer around the start that the broadcast clock gives (8 s before to 110 s after), at CRF 25: 64 clips, 2.3 GB, about 36 MB each (2.4 to 2.7 Mbps; the ten earlier clips were 51 to 90 MB). Cutting took 31 minutes with four workers.
+- Build: `prepare.py --thumbnails` gives 31 Super-G runs (530 thumbnails), 64 Downhill runs (1,043), 10 blind-test runs (191); 1,869 media objects, 4.26 GB.
+- Offline: Worker tests 37 of 37 (one added for `/downhill/` and `/report.html`); `verify-package.mjs` passed (210 video ranges, 1,764 thumbnails, 6 API snapshots).
+- Upload: Super-G clips and thumbnails (1.18 GB) in about 10 minutes, Downhill (2.3 GB) in about 17 minutes, from a home connection.
+- Deployed four times that evening; the last version is `011246f7` (two display fixes after the first look at the live Downhill page, then a corrected start note on the blind-test page).
+- Live checks, headless Chrome, a scripted walk-through of each page (title, athlete menus, corner readout, coverage frames, picking athletes by menu, click and Shift+click, console errors):
+  - Super-G: passed. 31 athletes with names and official results; readout shows time, gap and pace.
+  - Downhill: passed, without screenshots. 64 athletes; readout also shows the official speed trap. At 30 s the page says bib 4 is about 2 % slower than bib 11 over that stretch; the official intermediate times give 2.6 %.
+  - Blind-test snapshot: opens with its notice, no console errors.
+  - `smoke.py` passed; `/report.html` and the new clip paths answer.
+- Not done on this version: the full `site-check.mjs` and `stream-check.mjs` runs (their text checks were translated to English but the scripts were not re-run end to end), Safari, phones, and a second network.

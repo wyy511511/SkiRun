@@ -1,0 +1,751 @@
+{
+ "race": "Beaver Creek (USA), Men's Super-G, 2025-12-05",
+ "source": "https://www.fis-ski.com/DB/v2/download/competition-attachment/c34b3b7c-64da-11f1-b635-1866da7ef77e.pdf",
+ "note": "Parsed from the public FIS/LONGINES result document; times in seconds.",
+ "course_length_m": 1675,
+ "n_start_list": 68,
+ "n_finished": 25,
+ "not_finished": [
+  {
+   "bib": 4,
+   "name": "ALEXANDER Cameron",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 14,
+   "name": "VON ALLMEN Franjo",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 22,
+   "name": "READ Jeffrey",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 27,
+   "name": "KILDE Aleksander Aamodt",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 29,
+   "name": "LORIOT Florian",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 31,
+   "name": "MEILLARD Loic",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 32,
+   "name": "PINHEIRO BRAATHEN Lucas",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 33,
+   "name": "BOISSET Arnaud",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 34,
+   "name": "JOCHER Simon",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 35,
+   "name": "GIEZENDANNER Blaise",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 36,
+   "name": "MONSEN Felix",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 37,
+   "name": "PLOIER Andreas",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 38,
+   "name": "LESSARD Raphael",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 39,
+   "name": "SEGER Riley",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 40,
+   "name": "HAECHLER Lenz",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 41,
+   "name": "ABBRUZZESE Marco",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 42,
+   "name": "ELEZI CANNAFERINA Alban",
+   "status": "DID NOT START"
+  }
+ ],
+ "split_names": [
+  "Int1",
+  "Int2",
+  "Int3",
+  "Fin"
+ ],
+ "racers": [
+  {
+   "bib": 1,
+   "name": "CRAWFORD James",
+   "nsa": "CAN",
+   "rank": 7,
+   "time": 68.07,
+   "splits": {
+    "Int1": 24.92,
+    "Int2": 40.07,
+    "Int3": 57.01,
+    "Fin": 68.07
+   },
+   "speeds_kmh": {
+    "Sp1": 103.11,
+    "Sp2": 87.63
+   }
+  },
+  {
+   "bib": 2,
+   "name": "FRANZONI Giovanni",
+   "nsa": "ITA",
+   "rank": 10,
+   "time": 68.27,
+   "splits": {
+    "Int1": 25.5,
+    "Int2": 40.41,
+    "Int3": 57.4,
+    "Fin": 68.27
+   },
+   "speeds_kmh": {
+    "Sp1": 100.09,
+    "Sp2": 87.9
+   }
+  },
+  {
+   "bib": 3,
+   "name": "EICHBERGER Stefan",
+   "nsa": "AUT",
+   "rank": 6,
+   "time": 68.05,
+   "splits": {
+    "Int1": 24.96,
+    "Int2": 40.23,
+    "Int3": 57.3,
+    "Fin": 68.05
+   },
+   "speeds_kmh": {
+    "Sp1": 102.78,
+    "Sp2": 88.98
+   }
+  },
+  {
+   "bib": 4,
+   "name": "ALEXANDER Cameron",
+   "nsa": "CAN",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 5,
+   "name": "BABINSKY Stefan",
+   "nsa": "AUT",
+   "rank": 9,
+   "time": 68.21,
+   "splits": {
+    "Int1": 25.28,
+    "Int2": 40.64,
+    "Int3": 57.38,
+    "Fin": 68.21
+   },
+   "speeds_kmh": {
+    "Sp1": 101.11,
+    "Sp2": 90.28
+   }
+  },
+  {
+   "bib": 6,
+   "name": "KRIECHMAYR Vincent",
+   "nsa": "AUT",
+   "rank": 1,
+   "time": 66.77,
+   "splits": {
+    "Int1": 24.46,
+    "Int2": 39.37,
+    "Int3": 56.12,
+    "Fin": 66.77
+   },
+   "speeds_kmh": {
+    "Sp1": 104.64,
+    "Sp2": 90.95
+   }
+  },
+  {
+   "bib": 7,
+   "name": "ODERMATT Marco",
+   "nsa": "SUI",
+   "rank": 5,
+   "time": 68.0,
+   "splits": {
+    "Int1": 25.52,
+    "Int2": 40.53,
+    "Int3": 57.25,
+    "Fin": 68.0
+   },
+   "speeds_kmh": {
+    "Sp1": 102.18,
+    "Sp2": 91.31
+   }
+  },
+  {
+   "bib": 8,
+   "name": "ROGENTIN Stefan",
+   "nsa": "SUI",
+   "rank": 8,
+   "time": 68.14,
+   "splits": {
+    "Int1": 24.95,
+    "Int2": 40.42,
+    "Int3": 57.35,
+    "Fin": 68.14
+   },
+   "speeds_kmh": {
+    "Sp1": 100.91,
+    "Sp2": 90.24
+   }
+  },
+  {
+   "bib": 9,
+   "name": "HAASER Raphael",
+   "nsa": "AUT",
+   "rank": 3,
+   "time": 67.8,
+   "splits": {
+    "Int1": 25.15,
+    "Int2": 39.97,
+    "Int3": 56.93,
+    "Fin": 67.8
+   },
+   "speeds_kmh": {
+    "Sp1": 103.47,
+    "Sp2": 89.13
+   }
+  },
+  {
+   "bib": 10,
+   "name": "MOELLER Fredrik",
+   "nsa": "NOR",
+   "rank": 2,
+   "time": 67.33,
+   "splits": {
+    "Int1": 25.13,
+    "Int2": 40.02,
+    "Int3": 56.66,
+    "Fin": 67.33
+   },
+   "speeds_kmh": {
+    "Sp1": 102.25,
+    "Sp2": 90.98
+   }
+  },
+  {
+   "bib": 11,
+   "name": "BOSCA Guglielmo",
+   "nsa": "ITA",
+   "rank": 21,
+   "time": 69.34,
+   "splits": {
+    "Int1": 25.54,
+    "Int2": 40.65,
+    "Int3": 58.31,
+    "Fin": 69.34
+   },
+   "speeds_kmh": {
+    "Sp1": 102.85,
+    "Sp2": 84.47
+   }
+  },
+  {
+   "bib": 12,
+   "name": "PARIS Dominik",
+   "nsa": "ITA",
+   "rank": 4,
+   "time": 67.92,
+   "splits": {
+    "Int1": 25.34,
+    "Int2": 40.32,
+    "Int3": 57.22,
+    "Fin": 67.92
+   },
+   "speeds_kmh": {
+    "Sp1": 104.59,
+    "Sp2": 90.62
+   }
+  },
+  {
+   "bib": 13,
+   "name": "FEURSTEIN Lukas",
+   "nsa": "AUT",
+   "rank": 15,
+   "time": 68.58,
+   "splits": {
+    "Int1": 24.98,
+    "Int2": 40.73,
+    "Int3": 57.72,
+    "Fin": 68.58
+   },
+   "speeds_kmh": {
+    "Sp1": 97.88,
+    "Sp2": 90.47
+   }
+  },
+  {
+   "bib": 14,
+   "name": "VON ALLMEN Franjo",
+   "nsa": "SUI",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 15,
+   "name": "CASSE Mattia",
+   "nsa": "ITA",
+   "rank": 22,
+   "time": 69.54,
+   "splits": {
+    "Int1": 25.34,
+    "Int2": 40.8,
+    "Int3": 58.45,
+    "Fin": 69.54
+   },
+   "speeds_kmh": {}
+  },
+  {
+   "bib": 16,
+   "name": "SEJERSTED Adrian Smiseth",
+   "nsa": "NOR",
+   "rank": 19,
+   "time": 68.91,
+   "splits": {
+    "Int1": 25.09,
+    "Int2": 40.57,
+    "Int3": 57.89,
+    "Fin": 68.91
+   },
+   "speeds_kmh": {
+    "Sp1": 99.83,
+    "Sp2": 84.75
+   }
+  },
+  {
+   "bib": 17,
+   "name": "MONNEY Alexis",
+   "nsa": "SUI",
+   "rank": 17,
+   "time": 68.7,
+   "splits": {
+    "Int1": 25.23,
+    "Int2": 40.46,
+    "Int3": 57.83,
+    "Fin": 68.7
+   },
+   "speeds_kmh": {}
+  },
+  {
+   "bib": 18,
+   "name": "HROBAT Miha",
+   "nsa": "SLO",
+   "rank": 24,
+   "time": 70.24,
+   "splits": {
+    "Int1": 26.01,
+    "Int2": 42.5,
+    "Int3": 59.43,
+    "Fin": 70.24
+   },
+   "speeds_kmh": {
+    "Sp1": 99.76,
+    "Sp2": 90.15
+   }
+  },
+  {
+   "bib": 19,
+   "name": "COCHRAN-SIEGLE Ryan",
+   "nsa": "USA",
+   "rank": 13,
+   "time": 68.45,
+   "splits": {
+    "Int1": 25.95,
+    "Int2": 40.89,
+    "Int3": 57.75,
+    "Fin": 68.45
+   },
+   "speeds_kmh": {
+    "Sp1": 96.35,
+    "Sp2": 92.13
+   }
+  },
+  {
+   "bib": 20,
+   "name": "ALLEGRE Nils",
+   "nsa": "FRA",
+   "rank": 11,
+   "time": 68.34,
+   "splits": {
+    "Int1": 25.39,
+    "Int2": 40.52,
+    "Int3": 57.36,
+    "Fin": 68.34
+   },
+   "speeds_kmh": {
+    "Sp1": 101.11,
+    "Sp2": 92.01
+   }
+  },
+  {
+   "bib": 21,
+   "name": "SCHWARZ Marco",
+   "nsa": "AUT",
+   "rank": 20,
+   "time": 69.31,
+   "splits": {
+    "Int1": 25.68,
+    "Int2": 41.02,
+    "Int3": 58.39,
+    "Fin": 69.31
+   },
+   "speeds_kmh": {
+    "Sp1": 100.9,
+    "Sp2": 86.77
+   }
+  },
+  {
+   "bib": 22,
+   "name": "READ Jeffrey",
+   "nsa": "CAN",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 23,
+   "name": "HEMETSBERGER Daniel",
+   "nsa": "AUT",
+   "rank": 18,
+   "time": 68.81,
+   "splits": {
+    "Int1": 25.49,
+    "Int2": 40.93,
+    "Int3": 58.18,
+    "Fin": 68.81
+   },
+   "speeds_kmh": {
+    "Sp1": 100.46,
+    "Sp2": 90.01
+   }
+  },
+  {
+   "bib": 24,
+   "name": "ZABYSTRAN Jan",
+   "nsa": "CZE",
+   "rank": 14,
+   "time": 68.56,
+   "splits": {
+    "Int1": 25.45,
+    "Int2": 40.67,
+    "Int3": 57.8,
+    "Fin": 68.56
+   },
+   "speeds_kmh": {}
+  },
+  {
+   "bib": 25,
+   "name": "GOLDBERG Jared",
+   "nsa": "USA",
+   "rank": 25,
+   "time": 70.48,
+   "splits": {
+    "Int1": 26.04,
+    "Int2": 42.06,
+    "Int3": 59.37,
+    "Fin": 70.48
+   },
+   "speeds_kmh": {
+    "Sp1": 99.06,
+    "Sp2": 88.66
+   }
+  },
+  {
+   "bib": 26,
+   "name": "MURISIER Justin",
+   "nsa": "SUI",
+   "rank": 16,
+   "time": 68.64,
+   "splits": {
+    "Int1": 25.79,
+    "Int2": 41.29,
+    "Int3": 57.92,
+    "Fin": 68.64
+   },
+   "speeds_kmh": {
+    "Sp1": 102.8,
+    "Sp2": 92.54
+   }
+  },
+  {
+   "bib": 27,
+   "name": "KILDE Aleksander Aamodt",
+   "nsa": "NOR",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 28,
+   "name": "RADAMUS River",
+   "nsa": "USA",
+   "rank": 12,
+   "time": 68.39,
+   "splits": {
+    "Int1": 24.91,
+    "Int2": 39.73,
+    "Int3": 57.27,
+    "Fin": 68.39
+   },
+   "speeds_kmh": {
+    "Sp1": 102.4,
+    "Sp2": 87.03
+   }
+  },
+  {
+   "bib": 29,
+   "name": "LORIOT Florian",
+   "nsa": "FRA",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 30,
+   "name": "INNERHOFER Christof",
+   "nsa": "ITA",
+   "rank": 23,
+   "time": 69.71,
+   "splits": {
+    "Int1": 26.05,
+    "Int2": 41.36,
+    "Int3": 58.72,
+    "Fin": 69.71
+   },
+   "speeds_kmh": {
+    "Sp1": 98.3,
+    "Sp2": 88.25
+   }
+  },
+  {
+   "bib": 31,
+   "name": "MEILLARD Loic",
+   "nsa": "SUI",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 32,
+   "name": "PINHEIRO BRAATHEN Lucas",
+   "nsa": "BRA",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 33,
+   "name": "BOISSET Arnaud",
+   "nsa": "SUI",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 34,
+   "name": "JOCHER Simon",
+   "nsa": "GER",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 35,
+   "name": "GIEZENDANNER Blaise",
+   "nsa": "FRA",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 36,
+   "name": "MONSEN Felix",
+   "nsa": "SWE",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 37,
+   "name": "PLOIER Andreas",
+   "nsa": "AUT",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 38,
+   "name": "LESSARD Raphael",
+   "nsa": "CAN",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 39,
+   "name": "SEGER Riley",
+   "nsa": "CAN",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 40,
+   "name": "HAECHLER Lenz",
+   "nsa": "SUI",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 41,
+   "name": "ABBRUZZESE Marco",
+   "nsa": "ITA",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 42,
+   "name": "ELEZI CANNAFERINA Alban",
+   "nsa": "FRA",
+   "status": "DID NOT START"
+  },
+  {
+   "bib": 43,
+   "name": "NEGOMIR Kyle",
+   "nsa": "USA"
+  },
+  {
+   "bib": 44,
+   "name": "WIESER Vincent",
+   "nsa": "AUT"
+  },
+  {
+   "bib": 45,
+   "name": "TRANINGER Manuel",
+   "nsa": "AUT"
+  },
+  {
+   "bib": 46,
+   "name": "BAUMANN Romed",
+   "nsa": "GER"
+  },
+  {
+   "bib": 47,
+   "name": "FRESQUET Adrien",
+   "nsa": "FRA"
+  },
+  {
+   "bib": 48,
+   "name": "ALLIOD Benjamin Jacques",
+   "nsa": "ITA"
+  },
+  {
+   "bib": 49,
+   "name": "BAILET Matthieu",
+   "nsa": "FRA"
+  },
+  {
+   "bib": 50,
+   "name": "BENNETT Bryce",
+   "nsa": "USA"
+  },
+  {
+   "bib": 51,
+   "name": "LEHTO Elian",
+   "nsa": "FIN"
+  },
+  {
+   "bib": 52,
+   "name": "SCHIEDER Florian",
+   "nsa": "ITA"
+  },
+  {
+   "bib": 53,
+   "name": "SCHWARZ Maximilian",
+   "nsa": "GER"
+  },
+  {
+   "bib": 54,
+   "name": "ARVIDSSON Erik",
+   "nsa": "USA"
+  },
+  {
+   "bib": 55,
+   "name": "SEGER Brodie",
+   "nsa": "CAN"
+  },
+  {
+   "bib": 56,
+   "name": "GRAVIER Tiziano",
+   "nsa": "ARG"
+  },
+  {
+   "bib": 57,
+   "name": "MOLTENI Nicolo",
+   "nsa": "ITA"
+  },
+  {
+   "bib": 58,
+   "name": "MORSE Sam",
+   "nsa": "USA"
+  },
+  {
+   "bib": 59,
+   "name": "NARALOCNIK Nejc",
+   "nsa": "SLO"
+  },
+  {
+   "bib": 60,
+   "name": "von APPEN Henrik",
+   "nsa": "CHI"
+  },
+  {
+   "bib": 61,
+   "name": "GAMEL SEIGNEUR Charles",
+   "nsa": "FRA"
+  },
+  {
+   "bib": 62,
+   "name": "ALPHAND Nils",
+   "nsa": "FRA"
+  },
+  {
+   "bib": 63,
+   "name": "PFIFFNER Marco",
+   "nsa": "LIE"
+  },
+  {
+   "bib": 64,
+   "name": "STEUDLE Roy-Alexander",
+   "nsa": "GBR"
+  },
+  {
+   "bib": 65,
+   "name": "LUIK Juhan",
+   "nsa": "EST"
+  },
+  {
+   "bib": 66,
+   "name": "CATER Martin",
+   "nsa": "SLO"
+  },
+  {
+   "bib": 67,
+   "name": "MINTEGUI RIVERA Ander",
+   "nsa": "ESP"
+  },
+  {
+   "bib": 68,
+   "name": "PERKINS Tanner",
+   "nsa": "USA"
+  }
+ ]
+}

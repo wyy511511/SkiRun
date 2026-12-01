@@ -50,7 +50,8 @@ await p.nav('about:blank');
 const tLoad = performance.now();
 await p.nav(base + '/');
 check(await p.waitFor(`window.__sg && __sg.players.A.v.readyState >= 2 && __sg.players.B.v.readyState >= 2`, 40000), 'page opens and both players show a frame', `${((performance.now() - tLoad) / 1000).toFixed(1)} s`);
-const info = await p.evalJS(`({banner: document.body.firstElementChild.textContent.trim().slice(0, 60), rows: document.querySelectorAll('#heads > *').length,
+await p.evalJS(`__sg.tour.close()`);      // the first-visit guide is checked separately below
+const info = await p.evalJS(`({banner: document.querySelector('.ttl b').textContent.trim().slice(0, 60), cloud: document.body.classList.contains('cloud'), rows: document.querySelectorAll('#heads > *').length,
   save: document.querySelector('#saveState').textContent, A: __sg.players.A.run.bib, B: __sg.players.B.run.bib,
   durA: __sg.players.A.v.duration, durB: __sg.players.B.v.duration, marks: __sg.marks().length, ruler: document.querySelectorAll('#thumbs button').length})`);
 console.log('page: ' + J(info));
@@ -60,8 +61,8 @@ const tWhole = performance.now();
 const whole = await p.waitFor(`__sg.players.A.onBlob && __sg.players.B.onBlob`, 240000, 250);
 check(whole, 'both clips download completely and the players move onto the downloaded copy',
   `${((performance.now() - tWhole) / 1000).toFixed(1)} s more; ` + await p.evalJS(`document.querySelector('#plA .ldTxt').textContent + ' | ' + document.querySelector('#plB .ldTxt').textContent`));
-check(/只读演示|盲测/.test(info.banner), 'read-only banner is shown');
-check(info.save.includes('只读演示'), 'status line says the published annotations were loaded', info.save);
+check(info.banner.length > 5 && !/[\u4e00-\u9fff]/.test(await p.evalJS(`document.body.innerText`)), 'page has a title and no untranslated text', info.banner);
+check(info.cloud === true, 'the page knows it is on the read-only site (corrections stay in the browser)', info.save);
 check(info.rows >= bibs.length, 'timeline has one row per racer', info.rows + ' rows');
 if (!noShots) await p.shot(out + '/01_home.png');
 

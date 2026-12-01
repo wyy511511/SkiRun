@@ -29,6 +29,10 @@ function setup({missing = false, noBody = false} = {}) {
     '/dh/data/initial-annotations.json': JSON.stringify({starts: {}}),
     '/dh/data/initial-moments.json': JSON.stringify({moments: []}),
     '/dh/data/runs.js': 'window.SG = {"runs":[{"bib":3,"clip_start":200,"clip_dur":40,"clip":"clips/dh_run03.mp4"}]};',
+    '/downhill/data/initial-annotations.json': JSON.stringify({starts: {}}),
+    '/downhill/data/initial-moments.json': JSON.stringify({moments: []}),
+    '/downhill/data/runs.js': 'window.SG = {"runs":[{"bib":11,"clip_start":300,"clip_dur":50,"clip":"clips/dh_bib11.mp4"}]};',
+    '/report.html': '<html>Report</html>',
   };
   const ASSETS = {async fetch(req) {
     const path = new URL(req.url).pathname;
@@ -164,4 +168,16 @@ test('data sets do not leak into each other, and unknown prefixes are refused', 
   for (const path of ['/dh/clips/sg_bib06.mp4', '/clips/dh_run03.mp4', '/dh/api/frame?bib=6&t=101&w=240', '/xx/clips/sg_bib06.mp4', '/dh/serve.py'])
     assert.equal((await worker.fetch(request(path), env)).status, 404, path);
   assert.equal(calls.length, 0);
+});
+
+test('the Downhill page under /downhill/ has its own manifest and R2 keys, and the report is served', async () => {
+  const {env, calls} = setup();
+  const clip = await worker.fetch(request('/downhill/clips/dh_bib11.mp4', {Range: 'bytes=0-3'}), env);
+  assert.equal(clip.status, 206); assert.equal(await clip.text(), '0123'); assert.equal(calls[0][1], 'downhill/clips/dh_bib11.mp4');
+  assert.match(clip.headers.get('Server-Timing'), /manifest;dur=\d+, r2head;dur=\d+, r2get;dur=\d+/);
+  const frame = await worker.fetch(request('/downhill/api/frame?bib=11&t=301&w=240'), env);
+  assert.equal(frame.status, 200); assert.equal(calls.at(-1)[1], 'downhill/thumbs/b11_59_240.jpg');
+  assert.equal((await worker.fetch(request('/downhill/api/capabilities'), env)).status, 200);
+  assert.equal((await worker.fetch(request('/downhill/clips/dh_run03.mp4'), env)).status, 404);    // a clip of the other data set
+  assert.equal(await (await worker.fetch(request('/report.html'), env)).text(), '<html>Report</html>');
 });

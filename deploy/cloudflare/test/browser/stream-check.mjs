@@ -51,8 +51,8 @@ await p.evalJS(`localStorage.setItem('sg-whole-clip-v1', 'off')`);
 await p.nav('about:blank'); await p.nav(base + '/');
 check(await p.waitFor(`window.__sg && __sg.players.A.v.readyState >= 2 && __sg.players.B.v.readyState >= 2`, 60000), 'download off: both players show a frame');
 let s = await state();
-check(!s.whole && s.A.cls.includes('off') && /边播边下/.test(s.A.strip) && s.clips.every(c => c.state === 'idle'), 'download off: strip says the clip is streamed, nothing is downloaded', J(s.A.strip));
-check(await p.evalJS(`!document.querySelector('#plA .ld .btn').hidden && document.querySelector('#plA .ld .btn').textContent === '下载整段'`), 'download off: the strip offers a "download the whole clip" button');
+check(!s.whole && s.A.cls.includes('off') && /^Streaming/.test(s.A.strip) && s.clips.every(c => c.state === 'idle'), 'download off: strip says the clip is streamed, nothing is downloaded', J(s.A.strip));
+check(await p.evalJS(`!document.querySelector('#plA .ld .btn').hidden && document.querySelector('#plA .ld .btn').textContent === 'Download whole clip'`), 'download off: the strip offers a "download the whole clip" button');
 const streamJumps = await jumps('A', [0.5, 0.1, 0.8, 0.3, 0.95, 0.2, 0.65, 0.05, 0.75, 0.4]);
 console.log(`      jump waits while streaming (ms): ${streamJumps.join(' ')}   median ${median(streamJumps)}`);
 check(await p.evalJS(`document.querySelectorAll('#plA .scrub .buf').length >= 1`), 'download off: the timeline marks the buffered part');
@@ -78,13 +78,13 @@ for (let i = 0; i < 400; i++) {
 }
 const tWhole = Date.now() - t0;
 if (seen.length) {
-  const texts = seen.filter(x => /^整段下载中 \d+% · [\d.]+ \/ [\d.]+ MB/.test(x.strip));   // the first reading may still say "connecting"
+  const texts = seen.filter(x => /^Downloading \d+% · [\d.]+ \/ [\d.]+ MB/.test(x.strip));   // the first reading may still say "connecting"
   check(seen.every((x, i) => !i || x.pct >= seen[i - 1].pct) && texts.length >= Math.max(1, seen.length - 2), 'download on: the strip counts up while the clip downloads',
     `${seen.length} readings, e.g. "${seen[Math.min(seen.length - 1, seen.length >> 1)].strip}"`);
 } else console.log('      (the download finished before a progress reading could be taken)');
 s = await state();
 check(s.A.blob && s.B.blob && s.A.src === 'blob:' && s.B.src === 'blob:', 'both players moved onto the downloaded copy', `${(tWhole / 1000).toFixed(1)} s after opening; first frame after ${(tFrame / 1000).toFixed(1)} s`);
-check(/^✓ 整段已下载（[\d.]+ MB）/.test(s.A.strip) && s.A.cls.includes('done') && s.B.cls.includes('done'), 'strip says the whole clip is here', J(s.A.strip));
+check(/^✓ Fully downloaded \([\d.]+ MB\)/.test(s.A.strip) && s.A.cls.includes('done') && s.B.cls.includes('done'), 'strip says the whole clip is here', J(s.A.strip));
 check(s.A.videos === 1 && s.B.videos === 1, 'the streamed copies were removed (one video element per player)');
 const sizes = s.clips.filter(c => c.state === 'done').map(c => (c.total / 1e6).toFixed(1) + ' MB');
 console.log(`      clips in memory: ${sizes.join(', ')}; video requests so far: ${media.filter(x => x === 'whole').length} whole-file, ${media.filter(x => x === 'stream').length} streamed`);
@@ -164,7 +164,7 @@ const r4 = await p.evalJS(`(async () => { const P = __sg.players.A, box = docume
   P.load(more[0]); await new Promise(r => setTimeout(r, 1500)); const idle = __sg.clips().find(c => c.users.includes('A')).state, strip = document.querySelector('#plA .ldTxt').textContent;
   box.click(); await new Promise(r => setTimeout(r, 300)); return {off, idle, strip, on: __sg.whole(), now: __sg.clips().find(c => c.users.includes('A')).state}; })()`);
 if (r4.skipped) console.log('      (every published clip is already in memory: the switch is not tested)');
-else check(r4.off === false && r4.idle === 'idle' && /边播边下/.test(r4.strip) && r4.on === true && /loading|done/.test(r4.now), 'the "whole clip" switch stops and restarts downloads', J(r4));
+else check(r4.off === false && r4.idle === 'idle' && /^Streaming/.test(r4.strip) && r4.on === true && /loading|done/.test(r4.now), 'the "whole clip" switch stops and restarts downloads', J(r4));
 
 check(errs.length === 0, 'no console errors', errs.slice(0, 5).join(' | '));
 const failed = results.filter(r => !r.ok);
