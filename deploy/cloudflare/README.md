@@ -120,6 +120,8 @@ Worker 这边：选手清单每个实例只读一次（原来每个视频和缩�
 
 部署后注意：`wrangler deploy` 之后，新版本要等几十秒才在所有节点生效，期间新旧版本会交替应答。检查线上前先确认拿到的是新版本。
 
+视频加载仍然慢，原因、测量和下一步建议见仓库根目录的 [`streaming_report_zh.md`](../../streaming_report_zh.md)。
+
 ## 验证状态
 
 2026-11-23 已部署到 Cloudflare：<https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev>。发布了 bib 6、10、9、28、19 共 5 位选手（5 个视频、132 张缩略图，203.5 MB）。
