@@ -1008,7 +1008,7 @@ function drawGap() {
   const e = +(LM.noise_all || 0.3), sa = startOf(a), sb = startOf(b), P = gc.pts;
   const offs = a.splits && b.splits ? Object.keys(a.splits).filter(n => isFinite(a.splits[n]) && isFinite(b.splits[n]))
     .map(n => ({n, x: (posOf(a, sa + a.splits[n]) + posOf(b, sb + b.splits[n])) / 2, g: a.splits[n] - b.splits[n]})).sort((p, q) => p.x - q.x) : [];
-  const fin = offs.find(o => o.n === "Fin"), xmax = fin ? fin.x + 0.6 : gc.last + 0.8;      // nothing is drawn beyond the finish line
+  const fin = offs.find(o => o.n === "Fin"), xmax = (fin ? fin.x : gc.last) + 3.2;         // nothing is drawn beyond the finish line; the margin keeps the last dot clear of the labels
   let lo = -0.3, hi = 0.3;                           // the range of gaps to show: what the line and its band reach, and the official values
   P.forEach(p => { if (p[0] <= xmax) { lo = Math.min(lo, p[1] - e); hi = Math.max(hi, p[1] + e); } }); offs.forEach(o => { lo = Math.min(lo, o.g - 0.1); hi = Math.max(hi, o.g + 0.1); });
   const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;

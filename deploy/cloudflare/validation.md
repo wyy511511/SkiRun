@@ -174,3 +174,11 @@ No change to the pages or the Worker; the report (`/report.html`) gained three p
 - Report: Super-G gaps checked against the official intermediate times (0.28 s mean against the winner, 95 comparisons); how the Super-G starts were set without a clock; the third video (women's downhill, Zauchensee, a 30 fps web copy): 55 of 55 runs, 0.14 s alignment, start 8.3 s late. Known limits updated.
 - Scripts: `auto_pipeline.py` has a `prune` stage (runs listed twice, replays by constant landmark delay); `index_video.py` resamples sources that are not 29.97 fps (checked: 600 frames of the Super-G video index to the same bytes as before); `clock_scan.py --every`; `export_web.py --no-clips`; `score/score_sg_splits.py` is new. Records: `analysis/pipeline/THIRD_VIDEO.md`.
 - Deployed as version `bc72fdd2`; the new report sections are served; `smoke.py` passed; Worker tests 39 of 39. No browser check was run for this deployment, because the player page did not change.
+
+
+## 2026-11-30, last round: a results page for the third race, and two report additions
+
+- `/zauchensee.html` (new; `case_zauchensee.html`, built by `analysis/pipeline/export_case.py`): the third race as numbers. A table of the 55 runs with a link into the federation's video at each run, a gap chart for any two athletes with the official intermediate times, landmark buttons. On request the page embeds the federation's own YouTube video twice (privacy-enhanced host) and moves both players to the same place on the course. No video of that race is packaged or stored in R2.
+- Report: a section "New to ski racing: what the split times mean" with a drawing, and a plain statement in the speed section that relative pace cannot answer a coach's question about carried speed.
+- Player page: the gap chart keeps a margin on the right so that the last official dot does not sit under the labels. The race navigation has a third entry for the results page.
+- README: "Generalisation test" and "Run it on a new race video".

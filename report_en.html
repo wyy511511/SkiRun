@@ -119,6 +119,14 @@ td.k{color:var(--ink-2);white-space:nowrap}
 .bar .bt i{display:block;height:100%;min-width:2px;background:var(--s1);border-radius:0 4px 4px 0}
 .bar .bv{text-align:right;color:var(--ink)}
 @media (max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4.6em}.bar .bl{grid-column:1 / -1}}
+.pr .course{fill:none;stroke:var(--s1);stroke-width:6;stroke-linecap:round;opacity:.5}
+.pr .post{stroke:var(--ink-2);stroke-width:2.5;stroke-linecap:round}
+.pr .cap{font:600 13px var(--font-body);fill:var(--ink)} .pr .sub{font:12.5px var(--font-body);fill:var(--muted)}
+.pr .box{stroke-width:1.5} .pr .box.l{fill:var(--loss-soft);stroke:var(--loss)} .pr .box.g{fill:var(--gain-soft);stroke:var(--gain)} .pr .box.n{fill:var(--surface-2);stroke:var(--axis)}
+.pr .num{font:600 15px var(--font-num)} .pr .num.l{fill:var(--loss)} .pr .num.g{fill:var(--gain)} .pr .num.n{fill:var(--ink-2)}
+.pr .sec.l{fill:var(--loss)} .pr .sec.g{fill:var(--gain)} .pr .sect{font:600 12.5px var(--font-body);fill:var(--surface)}
+.pr .gapl{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round} .pr .hot{fill:none;stroke:var(--loss);stroke-width:5;stroke-linecap:round}
+.pr .dot{fill:var(--ink);stroke:var(--surface);stroke-width:1.5} .pr .lead{stroke:var(--muted);stroke-width:1;fill:none}
 pre{font:13.5px/1.7 var(--font-num);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:1em 0}
 footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -133,6 +141,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
     <a class="chip" href="/">Open <b>Super-G</b> (31 athletes)</a>
     <a class="chip" href="/downhill/">Open <b>Downhill</b> (64 athletes)</a>
     <a class="chip" href="/dh/">Blind-test snapshot</a>
+    <a class="chip" href="/zauchensee.html">Third race, <b>results only</b></a>
   </div>
   <div class="summary">
     <div class="row"><div class="k">What it does</div><p>From the video alone it finds every run, recognises places that many runs pass (landmarks), and lines the runs up on them. A coach picks two athletes and sees both videos at the same place on the course, with the gap between them.</p></div>
@@ -144,6 +153,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
 
 <nav class="toc" aria-label="Sections">
   <div class="wrap">
+    <a href="#primer"><span>0</span>Reading split times</a>
     <a href="#how"><span>1</span>How it works</a>
     <a href="#bench"><span>2</span>Benchmark</a>
     <a href="#cal"><span>3</span>Calibration</a>
@@ -155,6 +165,52 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
 </nav>
 
 <main class="wrap">
+
+<section id="primer">
+  <h2><span class="n">0</span>New to ski racing: what the split times mean</h2>
+  <p>In a speed race one athlete skis at a time. The clock starts when the athlete pushes through the start gate and stops at the finish line. The winner often leads by a few tenths of a second, so the question is never only who won but <i>where on the course</i> the time was won. A broadcast answers it with split times. The project owner needed half an hour to work out how to read them when this project began; this is the short version, for anyone who is new to watching a race.</p>
+  <div class="chart">
+    <p class="ch">How to read the split times of one run</p>
+    <p class="cs">An invented run, compared with the leader. All numbers are seconds.</p>
+    <div class="plot pr">
+      <svg viewBox="0 0 780 372" width="780" height="372" role="img" aria-label="A course from start to finish with three timing points. At the timing points the broadcast shows the gap to the leader so far: plus 0.21, minus 0.08, plus 0.32 and plus 0.22 seconds at the finish. The change of that number is the time won or lost in each section: lost 0.21, won 0.29, lost 0.40, won 0.10. Below, a line drawn from the video shows that most of the 0.40 seconds were lost in one short stretch.">
+        <path class="course" d="M40 62 C 100 22 150 102 210 62 S 320 22 380 62 S 490 102 550 62 S 660 22 720 62"/>
+        <g class="post"><line x1="40" y1="44" x2="40" y2="80"/><line x1="210" y1="44" x2="210" y2="80"/><line x1="380" y1="44" x2="380" y2="80"/><line x1="550" y1="44" x2="550" y2="80"/><line x1="720" y1="44" x2="720" y2="80"/></g>
+        <g class="cap" text-anchor="middle"><text x="40" y="30">Start</text><text x="210" y="30">Int 1</text><text x="380" y="30">Int 2</text><text x="550" y="30">Int 3</text><text x="720" y="30">Finish</text></g>
+
+        <text class="cap" x="40" y="112">On TV at each timing point: the gap to the leader so far</text>
+        <text class="sub" x="757" y="112" text-anchor="end">red with +: behind · green with −: ahead</text>
+        <rect class="box n" x="6" y="122" width="68" height="30" rx="6"/><text class="num n" x="40" y="142" text-anchor="middle">0.00</text>
+        <rect class="box l" x="173" y="122" width="74" height="30" rx="6"/><text class="num l" x="210" y="142" text-anchor="middle">+0.21</text>
+        <rect class="box g" x="343" y="122" width="74" height="30" rx="6"/><text class="num g" x="380" y="142" text-anchor="middle">−0.08</text>
+        <rect class="box l" x="513" y="122" width="74" height="30" rx="6"/><text class="num l" x="550" y="142" text-anchor="middle">+0.32</text>
+        <rect class="box l" x="683" y="122" width="74" height="30" rx="6"/><text class="num l" x="720" y="142" text-anchor="middle">+0.22</text>
+
+        <text class="cap" x="40" y="182">Time won or lost in each section: the change of that number</text>
+        <rect class="sec l" x="42" y="192" width="166" height="26" rx="5"/><text class="sect" x="125" y="209" text-anchor="middle">lost 0.21</text>
+        <rect class="sec g" x="212" y="192" width="166" height="26" rx="5"/><text class="sect" x="295" y="209" text-anchor="middle">won 0.29</text>
+        <rect class="sec l" x="382" y="192" width="166" height="26" rx="5"/><text class="sect" x="465" y="209" text-anchor="middle">lost 0.40</text>
+        <rect class="sec g" x="552" y="192" width="166" height="26" rx="5"/><text class="sect" x="635" y="209" text-anchor="middle">won 0.10</text>
+
+        <text class="cap" x="40" y="248">What this tool adds: the gap between the timing points, followed in the video</text>
+        <line class="axis" x1="40" y1="292" x2="720" y2="292"/>
+        <text class="sub" x="44" y="283">ahead</text><text class="sub" x="44" y="338">behind</text>
+        <polyline class="gapl" points="40,292 100,296.5 160,314.5 210,323.5 260,322 320,299.5 380,280 420,281.5 455,295 500,332.5 550,340 610,338.5 670,332.5 720,325"/>
+        <polyline class="hot" points="455,295 500,332.5"/>
+        <g class="dot"><circle cx="210" cy="323.5" r="4.5"/><circle cx="380" cy="280" r="4.5"/><circle cx="550" cy="340" r="4.5"/><circle cx="720" cy="325" r="4.5"/></g>
+        <path class="lead" d="M481 312 L 512 276"/>
+        <text class="sub" x="516" y="274">most of the 0.40 was lost here, in one turn</text>
+        <text class="sub" x="40" y="364">Dots: the official timing points. The line between them is this tool's estimate; the red stretch is where to look in the video.</text>
+      </svg>
+    </div>
+  </div>
+  <ul>
+    <li><b>A timing point</b> (also intermediate time, split, "Int 1") is a fixed place on the course where the clock is read. A downhill has three to five.</li>
+    <li><b>The number on TV</b> at a timing point is the gap to the current leader <i>so far</i>. Red with a plus: behind. Green with a minus: ahead. It adds up everything since the start.</li>
+    <li><b>Time won or lost in a section</b> is the change of that number from one timing point to the next. In the picture the athlete is 0.21 s behind at Int 1 and 0.08 s ahead at Int 2: 0.29 s were won in between. An athlete can be "in the red" and still be the fastest through a section.</li>
+    <li><b>What this tool adds.</b> Timing points lie 15 to 25 seconds apart. A split says in which part of the course time went, not in which turn. The tool follows the gap between the timing points from the video, and puts the two athletes side by side at the place where it happens.</li>
+  </ul>
+</section>
 
 <section id="how">
   <h2><span class="n">1</span>How it works</h2>
@@ -254,7 +310,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
   </div>
 
   <h3>A third video: another venue, a web copy</h3>
-  <p>On the last day the pipeline was run on a video it had never met: the federation's public stream of the women's downhill at Zauchensee (Austria, 10 January 2026), a 30 fps web copy of 2 h 25 min. Another venue, another director, a shortened course and a 27-minute hold. The thresholds were those frozen for the Downhill test. It was scored like the Downhill video, against the official document and the broadcast clock. Nobody looked at its frames, and nothing from it is published: only the numbers are kept.</p>
+  <p>On the last day the pipeline was run on a video it had never met: the federation's public stream of the women's downhill at Zauchensee (Austria, 10 January 2026), a 30 fps web copy of 2 h 25 min. Another venue, another director, a shortened course and a 27-minute hold. The thresholds were those frozen for the Downhill test. It was scored like the Downhill video, against the official document and the broadcast clock. Nobody looked at its frames, and no video of it is hosted here: the <a href="/zauchensee.html">results page for this race</a> holds numbers only and plays the federation's own video in its own player.</p>
   <div class="tbl"><table>
     <thead><tr><th>Question</th><th>First attempt</th><th>With the two checks added that night</th></tr></thead>
     <tbody>
@@ -299,6 +355,10 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
       <tr><td class="k">Pace here, in % against the other athlete</td><td>How the gap changes over about ten seconds of course around the current place.</td><td><span class="st part">estimated</span> roughly ±2 percentage points; not benchmarked</td></tr>
     </tbody>
   </table></div>
+  <div class="note plain">
+    <span class="lbl">The question a coach asks, and that this page cannot answer</span>
+    <p>About speed a coach usually asks: <i>how fast was she going into the flat, and did she carry enough speed out of the turn before it?</i> That needs a speed in km/h at a place. The page has two other things: the official speed-trap values (one to three places per run), and a pace in percent against the other athlete. A relative pace says who is faster through a stretch. It does not say how much speed an athlete carries: two athletes can be level on pace and both be slow, and "3 % faster" is a different thing at 70 km/h than at 120 km/h. Speed is the weakest part of this product, and nothing on the pages should be read as carried speed.</p>
+  </div>
   <p>What is missing is a speed in km/h for every moment, estimated from the video. The landmark method knows <i>when</i> two athletes are at the same place, but not how many metres lie between two landmarks, so it gives relative pace and not absolute speed. Two ways to close this, neither done yet: place the official speed traps and intermediate points on the landmark scale and scale the pace between them; or read the "live speed" graphic where a broadcast shows one (about a fifth of each Downhill run).</p>
 </section>
 

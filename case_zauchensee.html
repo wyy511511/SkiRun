@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generalisation test: Zauchensee</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  /* Layout: one reading column (max 940px) under a sticky section bar; tables for the benchmark, one bar chart for the three ways of computing a gap. */
+  --bg:#f3f5f7; --surface:#ffffff; --surface-2:#f6f8fa;
+  --ink:#0f1a26; --ink-2:#44505c; --muted:#66727e; --line:#dce2e8;
+  --accent:#1c5fbf; --accent-soft:#e8f0fb; --on-accent:#ffffff;
+  --gain:#0b7a35; --gain-soft:#e3f2e7; --loss:#c22f2f; --loss-soft:#fbe8e8; --warn:#8a5a00; --warn-soft:#fbf1dc;
+  --s1:#2a78d6; --s2:#eb6834; --base:#8b949c; --grid:#e9edf1; --axis:#bfc7cf; --band:#eef2f6;
+  --shadow:rgba(15,26,38,.14);
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-num:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1016; --surface:#131a22; --surface-2:#18212b;
+    --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
+    --accent:#70a9f5; --accent-soft:#15253a; --on-accent:#0b1016;
+    --gain:#45c675; --gain-soft:#12281b; --loss:#ff7373; --loss-soft:#33191b; --warn:#e8b34a; --warn-soft:#2e2412;
+    --s1:#3987e5; --s2:#d95926; --base:#7f8a95; --grid:#1f2933; --axis:#3a4652; --band:#151d26;
+    --shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1016; --surface:#131a22; --surface-2:#18212b;
+  --ink:#e6ebf0; --ink-2:#b2bcc6; --muted:#8994a0; --line:#27313b;
+  --accent:#70a9f5; --accent-soft:#15253a; --on-accent:#0b1016;
+  --gain:#45c675; --gain-soft:#12281b; --loss:#ff7373; --loss-soft:#33191b; --warn:#e8b34a; --warn-soft:#2e2412;
+  --s1:#3987e5; --s2:#d95926; --base:#7f8a95; --grid:#1f2933; --axis:#3a4652; --band:#151d26;
+  --shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--font-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:940px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+a.chip{text-decoration:none}
+a.chip:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+p,li{max-width:46em}
+p{margin:.6em 0}
+ul,ol{padding-left:1.3em;margin:.6em 0}
+li{margin:.3em 0}
+code{font-family:var(--font-num);font-size:.86em;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.small{font-size:13px;color:var(--muted)}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+header.top{padding-block:40px 28px}
+.eyebrow{font-size:13px;letter-spacing:.04em;color:var(--muted)}
+h1{font-size:clamp(26px,4.4vw,36px);line-height:1.3;margin:.35em 0 .45em;text-wrap:balance;letter-spacing:.01em}
+.lede{color:var(--ink-2);font-size:17px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-block;font-size:13px;line-height:1.6;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+.chip b{color:var(--ink);font-weight:600}
+.summary{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 20px}
+.summary .row{display:grid;grid-template-columns:5.5em 1fr;gap:14px;padding-block:12px;border-bottom:1px solid var(--line)}
+.summary .row:last-child{border-bottom:0}
+.summary .k{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.05em;padding-top:2px}
+.summary p{margin:0}
+@media (max-width:520px){.summary .row{grid-template-columns:1fr;gap:2px}}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding-block:5px}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;font-size:14px;color:var(--ink-2);text-decoration:none;padding:6px 10px;border-radius:6px}
+nav.toc a:hover{background:var(--accent-soft);color:var(--ink)}
+nav.toc a.on{color:var(--accent);font-weight:600}
+nav.toc a span{font-family:var(--font-num);font-size:12px;margin-right:4px;color:var(--muted)}
+main section{padding-block:44px 8px;scroll-margin-top:52px}
+h2{font-size:25px;line-height:1.35;margin:0 0 .5em;text-wrap:balance;display:flex;align-items:baseline;gap:12px}
+h2 .n{flex:none;font:600 14px/1.6 var(--font-num);color:var(--accent);border:1.5px solid currentColor;border-radius:6px;padding:0 7px;transform:translateY(-3px)}
+h3{font-size:18.5px;line-height:1.45;margin:1.9em 0 .5em;text-wrap:balance;scroll-margin-top:60px}
+.note{background:var(--accent-soft);border-radius:12px;padding:14px 18px;margin:1.1em 0}
+.note .lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent);margin-bottom:2px}
+.note.plain{background:var(--surface-2);border:1px solid var(--line)}
+.note.plain .lbl{color:var(--ink-2)}
+.note.warn{background:var(--warn-soft)} .note.warn .lbl{color:var(--warn)}
+.note p{margin:.3em 0}
+.tbl{overflow-x:auto;margin:1em 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--surface-2);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.k{color:var(--ink-2);white-space:nowrap}
+.st{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.6;padding:0 9px;border-radius:999px;white-space:nowrap}
+.st.ok{background:var(--gain-soft);color:var(--gain)} .st.part{background:var(--accent-soft);color:var(--accent)} .st.no{background:var(--loss-soft);color:var(--loss)} .st.wn{background:var(--warn-soft);color:var(--warn)}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px;margin:1.1em 0;min-width:0}
+.chart .ch{font-weight:600;font-size:15.5px;margin:0 4px 2px}
+.chart .cs{font-size:13px;color:var(--muted);margin:0 4px 8px;max-width:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2);margin:4px 4px 6px}
+.legend>span{display:inline-flex;align-items:center;gap:7px}
+.plot{position:relative}
+.plot svg{display:block;max-width:100%;height:auto;overflow:visible}
+.tick{fill:var(--muted);font-size:12px;font-family:var(--font-num)}
+.lab{fill:var(--ink-2);font-size:12.5px}
+.axis{stroke:var(--axis);stroke-width:1}
+.grid{stroke:var(--grid);stroke-width:1}
+.tip{position:absolute;pointer-events:none;min-width:150px;max-width:260px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px var(--shadow);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.5;z-index:3}
+.tip b{font-family:var(--font-num)}
+.steps{list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0;max-width:none}
+.steps .w{font:600 12px/1.6 var(--font-body);padding:0 8px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.steps .w.you{color:var(--s2);border-color:var(--s2)}
+.steps .t{font:600 13px var(--font-num);color:var(--ink-2);white-space:nowrap}
+.steps p{margin:0;grid-column:2 / -1;font-size:15px;color:var(--ink-2)}
+.steps b.h{font-size:16px}
+@media (max-width:560px){.steps li{grid-template-columns:1fr}.steps p{grid-column:1}}
+.bars{display:grid;gap:10px;margin:8px 4px 6px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(60px,1fr) 4.6em;gap:4px 12px;align-items:center;font-size:14px}
+.bar .bl{color:var(--ink-2);min-width:0}
+.bar .bt{display:block;height:14px;background:var(--band);border-radius:4px}
+.bar .bt i{display:block;height:100%;min-width:2px;background:var(--s1);border-radius:0 4px 4px 0}
+.bar .bv{text-align:right;color:var(--ink)}
+@media (max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4.6em}.bar .bl{grid-column:1 / -1}}
+.pr .course{fill:none;stroke:var(--s1);stroke-width:6;stroke-linecap:round;opacity:.5}
+.pr .post{stroke:var(--ink-2);stroke-width:2.5;stroke-linecap:round}
+.pr .cap{font:600 13px var(--font-body);fill:var(--ink)} .pr .sub{font:12.5px var(--font-body);fill:var(--muted)}
+.pr .box{stroke-width:1.5} .pr .box.l{fill:var(--loss-soft);stroke:var(--loss)} .pr .box.g{fill:var(--gain-soft);stroke:var(--gain)} .pr .box.n{fill:var(--surface-2);stroke:var(--axis)}
+.pr .num{font:600 15px var(--font-num)} .pr .num.l{fill:var(--loss)} .pr .num.g{fill:var(--gain)} .pr .num.n{fill:var(--ink-2)}
+.pr .sec.l{fill:var(--loss)} .pr .sec.g{fill:var(--gain)} .pr .sect{font:600 12.5px var(--font-body);fill:var(--surface)}
+.pr .gapl{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round} .pr .hot{fill:none;stroke:var(--loss);stroke-width:5;stroke-linecap:round}
+.pr .dot{fill:var(--ink);stroke:var(--surface);stroke-width:1.5} .pr .lead{stroke:var(--muted);stroke-width:1;fill:none}
+pre{font:13.5px/1.7 var(--font-num);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:1em 0}
+footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1em 0}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.vid{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
+.vid .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;margin-bottom:6px}
+.vid select{font:inherit;border:1px solid var(--line);border-radius:7px;padding:3px 6px;background:var(--surface);color:inherit;max-width:100%}
+.tagA,.tagB{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:5px;color:#fff;font-weight:700;font-size:12px}
+.tagA{background:var(--s1)} .tagB{background:var(--s2)}
+.frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
+.frame iframe,.frame .ph{position:absolute;inset:0;width:100%;height:100%;border:0}
+.frame .ph{display:flex;align-items:center;justify-content:center;color:#ccd;font-size:13.5px;text-align:center;padding:16px}
+.ov{position:absolute;left:8px;top:8px;background:rgba(5,10,16,.76);color:#fff;border-radius:7px;padding:4px 9px;font-size:12px;line-height:1.45;pointer-events:none;z-index:2}
+.ov b{display:block;font:600 16px var(--font-num)} .ov .pos{color:#ff9a8a} .ov .neg{color:#7fe0a0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:.6em 0}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)} .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.lms{display:flex;flex-wrap:wrap;gap:5px;margin:.4em 0 1em}
+.lms button{font:600 11.5px var(--font-num);border-radius:6px;border:0;padding:3px 7px;cursor:pointer;color:var(--surface)}
+.lms .hi{background:var(--gain)} .lms .mid{background:var(--warn)} .lms .lo{background:var(--base)}
+.lms button:disabled{opacity:.35;cursor:default}
+#gap{touch-action:none;cursor:crosshair} #gap svg{display:block;max-width:100%}
+#gap .zero{stroke:var(--muted)} #gap .tk{stroke:var(--grid)} #gap .band{fill:var(--muted);opacity:.17}
+#gap .ln{stroke-width:2.6;stroke-linecap:round} #gap .gain{stroke:var(--gain)} #gap .lose{stroke:var(--loss)} #gap .same{stroke:var(--ink-2)}
+#gap .lmk{stroke:var(--line)} #gap .t{font:10px var(--font-num);fill:var(--muted)}
+#gap .off{fill:var(--ink);stroke:var(--surface);stroke-width:1.5} #gap rect.gain{fill:var(--gain)} #gap rect.lose{fill:var(--loss)} #gap rect.same{fill:var(--base)}
+#gap .st{font:600 10px var(--font-num);fill:var(--surface)} #gap .cur{stroke:var(--ink);stroke-width:1.5}
+.small{font-size:13.5px;color:var(--muted)}
+td.num,th.num{text-align:right;font-family:var(--font-num)}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <div class="eyebrow">Alpine Race Compare · generalisation test</div>
+  <h1>A race the method had never seen</h1>
+  <p class="lede">Women's downhill, Zauchensee (AUT), 10 January 2026. Not used in development. The pipeline ran on the federation's public stream with the thresholds frozen for the Downhill blind test, and was then scored against the official times.</p>
+  <div class="meta">
+    <a class="chip" href="/">Super-G page</a><a class="chip" href="/downhill/">Downhill page</a><a class="chip" href="/report.html">Method and benchmark</a>
+  </div>
+  <div class="summary">
+    <div class="row"><div class="k">What is on this page</div><p>Numbers only: when each athlete passes each landmark, the start of every run as the broadcast clock shows it, and the official results. The video is <b>not hosted here</b>. It plays from the federation's own channel, in its own player, and only when you ask for it.</p></div>
+    <div class="row"><div class="k">Result</div><p>All <b>55 of 55</b> runs shown with a clock were found. With exact starts the same place is matched to <b>0.14 s</b> on average at the official timing points. The automatic start estimate was 8.3 s late. Before two checks were added, ten runs were listed twice and a replay was taken for a run.</p></div>
+  </div>
+</header>
+<main class="wrap">
+
+<section>
+  <h2><span class="n">1</span>Compare two athletes</h2>
+  <p class="small">Left: the athlete you choose. Right: the winner by default. The chart is the gap of the left athlete to the right athlete along the course, estimated from the landmarks both have; dots and the bar are the official intermediate times. Click the chart or a landmark: both videos go to that place. From there they play in parallel, so the faster athlete pulls ahead in the picture.</p>
+  <div class="two">
+    <div class="vid"><div class="who"><span class="tagA">A</span><select id="selA" aria-label="Left athlete"></select></div><div class="frame"><div class="ov" id="ovA"></div><div class="ph" id="phA">The federation's video is not loaded yet.</div><div id="ytA"></div></div></div>
+    <div class="vid"><div class="who"><span class="tagB">B</span><select id="selB" aria-label="Right athlete"></select></div><div class="frame"><div class="ov" id="ovB"></div><div class="ph" id="phB">Press "Load the two videos". They come from YouTube.</div><div id="ytB"></div></div></div>
+  </div>
+  <div class="ctl">
+    <button class="btn pri" id="load" type="button">Load the two videos</button>
+    <button class="btn" id="toStart" type="button" disabled>⏮ Both to the start</button>
+    <button class="btn" id="play" type="button" disabled>▶ Play both</button>
+    <button class="btn" id="pause" type="button" disabled>⏸ Pause both</button>
+    <span class="small" id="state">Loading contacts youtube-nocookie.com. Player timing is good to about 0.3 s.</span>
+  </div>
+  <div class="chart">
+    <p class="ch" id="gapTitle"></p>
+    <p class="cs" id="gapNote"></p>
+    <div id="gap"></div>
+  </div>
+  <p class="small" style="margin-bottom:2px">Landmarks, in course order, with the number of runs each was found in. Green: 80 % of runs or more; orange: 40 to 80 %; grey: fewer. Greyed out: one of the two athletes does not have it.</p>
+  <div class="lms" id="lms"></div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>The test</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Question</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Runs found</td><td>55 of the 55 runs that the broadcast shows with a clock. 57 athletes started; the two who did not finish are not listed. The first attempt had 11 extra entries: ten runs listed twice and a replay of the winner's run.</td></tr>
+      <tr><td class="k">Same place on the course</td><td>With exact starts: <b>0.14 s</b> average error at the official timing points that lie between landmarks (median 0.08 s, nine in ten under 0.26 s, worst 2.26 s; 123 comparisons against the winner).</td></tr>
+      <tr><td class="k">Gap, automatic start</td><td>0.41 s average error (median 0.21 s). With no alignment at all: 0.79 s.</td></tr>
+      <tr><td class="k">Start time, automatic</td><td>8.3 s late (6.6 to 11.7). After removing that offset: 0.37 s on average, 0.19 s in the median; 51 of 55 within 1 s.</td></tr>
+    </tbody>
+  </table></div>
+  <p>What broke, in the order it broke: the indexer assumed 29.97 frames per second and this file has 30.00 (changed before the run); ten runs were listed twice; a replay of the winner's run was taken for a run and picked as the reference; the start estimate was 8.3 s late. The second and third are now removed by a last stage of the pipeline. No threshold was adjusted for this race. The full record is in <code>analysis/pipeline/THIRD_VIDEO.md</code> in the repository.</p>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Every run</h2>
+  <p class="small">Start in the video: from the broadcast clock, read by a script. "Automatic start" is how late the pipeline's own estimate was. The link opens the federation's video at that run.</p>
+  <div class="tbl"><table id="runs">
+    <thead><tr><th class="num">Bib</th><th>Athlete</th><th>Nation</th><th class="num">Official time</th><th class="num">Rank</th><th class="num">Start in the video</th><th class="num">Automatic start</th><th class="num">Landmarks</th><th>Video</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</section>
+
+</main>
+<footer class="wrap">Video: Audi FIS Ski World Cup live stream, channel "Ski &amp; Snowboard World Cup" on YouTube. Results: official result document on fis-ski.com. This page stores neither.</footer>
+
+<script>
+const C = {"video":"FyRPOEzNbWw","race":"Women's downhill, Zauchensee (AUT), 10 January 2026","noise":0.22,"runs":[{"bib":1,"name":"Corinne Suter","short":"Suter","nsa":"SUI","rank":22,"time":67.34,"splits":{"Int1":11.14,"Int2":32.69,"Int3":51.45,"Fin":67.34},"start":662.25,"auto_late":8.32,"hits":{"L01":672.839,"L04":678.492,"L06":687.007,"L07":691.239,"L08":694.663,"L09":697.989,"L11":705.463,"L12":708.978,"L13":711.998,"L14":715.212,"L20":743.496,"L22":754.457}},{"bib":2,"name":"Jasmine Flury","short":"Flury","nsa":"SUI","rank":36,"time":67.81,"splits":{"Int1":11.22,"Int2":33.23,"Int3":51.88,"Fin":67.81},"start":768.35,"auto_late":8.35,"hits":{"L07":797.839,"L09":804.494,"L10":808.781,"L11":811.955,"L12":815.337,"L13":818.883,"L14":821.64,"L15":826.232,"L16":829.065,"L18":835.771,"L22":860.549}},{"bib":3,"name":"Romane Miradoli","short":"Miradoli","nsa":"FRA","rank":8,"time":66.97,"splits":{"Int1":10.99,"Int2":32.76,"Int3":51.21,"Fin":66.97},"start":869.95,"auto_late":8.19,"hits":{"L01":880.384,"L04":886.104,"L05":891.077,"L06":894.527,"L07":898.929,"L09":905.796,"L10":909.583,"L11":912.763,"L12":916.219,"L13":919.83,"L14":922.937,"L16":930.301,"L18":936.668,"L20":948.662,"L22":961.191}},{"bib":4,"name":"Kajsa Vickhoff Lie","short":"Lie","nsa":"NOR","rank":2,"time":66.61,"splits":{"Int1":10.9,"Int2":32.65,"Int3":50.82,"Fin":66.61},"start":974.6,"auto_late":8.02,"hits":{"L01":985.019,"L04":990.418,"L06":998.995,"L07":1003.422,"L08":1007.007,"L09":1010.22,"L10":1014.37,"L12":1020.58,"L13":1024.42,"L15":1030.776,"L17":1036.915,"L18":1041.261}},{"bib":5,"name":"Ariane Raedler","short":"Raedler","nsa":"AUT","rank":24,"time":67.44,"splits":{"Int1":11.13,"Int2":33.28,"Int3":51.64,"Fin":67.44},"start":1079.15,"auto_late":8.1,"hits":{"L07":1108.426,"L08":1111.68,"L09":1115.523,"L10":1119.52,"L12":1125.959,"L13":1129.425,"L14":1132.491,"L15":1137.077,"L20":1159.246,"L22":1172.833}},{"bib":6,"name":"Lindsey Vonn","short":"Vonn","nsa":"USA","rank":1,"time":66.24,"splits":{"Int1":11.0,"Int2":32.76,"Int3":50.71,"Fin":66.24},"start":1183.55,"auto_late":8.19,"hits":{"L01":1193.944,"L04":1199.741,"L06":1208.433,"L07":1212.833,"L09":1219.011,"L10":1222.52,"L11":1226.03,"L12":1229.746,"L13":1232.942,"L14":1235.768,"L16":1242.725,"L17":1245.595,"L18":1249.632}},{"bib":7,"name":"Kira Weidle-Winkelmann","short":"Weidle-Winkelmann","nsa":"GER","rank":12,"time":67.01,"splits":{"Int1":10.97,"Int2":32.78,"Int3":51.13,"Fin":67.01},"start":1289.6,"auto_late":8.11,"hits":{"L01":1300.118,"L04":1305.501,"L05":1310.126,"L06":1313.992,"L07":1318.84,"L08":1322.158,"L09":1325.282,"L10":1329.143,"L11":1332.703,"L12":1335.871,"L13":1339.524,"L14":1342.186,"L16":1349.324,"L17":1352.051,"L18":1356.26}},{"bib":8,"name":"Mirjam Puchner","short":"Puchner","nsa":"AUT","rank":29,"time":67.62,"splits":{"Int1":11.29,"Int2":33.3,"Int3":52.04,"Fin":67.62},"start":1393.85,"auto_late":8.34,"hits":{"L05":1414.841,"L06":1419.016,"L07":1423.369,"L09":1430.267,"L11":1437.65,"L12":1441.105,"L13":1444.65,"L14":1447.32,"L16":1454.551,"L17":1457.21,"L18":1461.413}},{"bib":9,"name":"Ester Ledecka","short":"Ledecka","nsa":"CZE","rank":10,"time":66.99,"splits":{"Int1":11.01,"Int2":32.94,"Int3":51.3,"Fin":66.99},"start":1502.55,"auto_late":8.08,"hits":{"L01":1512.902,"L04":1518.562,"L05":1523.094,"L06":1527.301,"L07":1531.79,"L08":1535.172,"L09":1538.263,"L11":1545.443,"L12":1548.981,"L13":1552.566,"L14":1555.175,"L15":1559.262,"L16":1562.335,"L17":1565.181,"L18":1569.126,"L20":1580.095,"L22":1593.351}},{"bib":10,"name":"Laura Pirovano","short":"Pirovano","nsa":"ITA","rank":4,"time":66.87,"splits":{"Int1":11.15,"Int2":33.02,"Int3":51.24,"Fin":66.87},"start":1605.65,"auto_late":8.29,"hits":{"L01":1616.205,"L04":1621.869,"L06":1630.386,"L07":1634.745,"L08":1638.414,"L09":1641.497,"L11":1648.435,"L12":1651.779,"L13":1655.653,"L14":1658.088,"L15":1661.985,"L16":1665.042,"L17":1667.926,"L18":1672.365}},{"bib":11,"name":"Emma Aicher","short":"Aicher","nsa":"GER","rank":6,"time":66.92,"splits":{"Int1":11.1,"Int2":33.12,"Int3":51.36,"Fin":66.92},"start":1709.45,"auto_late":8.18,"hits":{"L01":1719.855,"L04":1725.597,"L06":1734.287,"L07":1738.777,"L08":1742.559,"L09":1745.246,"L10":1748.821,"L12":1756.028,"L13":1759.54,"L14":1762.085,"L15":1765.822,"L16":1769.298,"L17":1772.018,"L18":1776.136,"L20":1787.437,"L22":1799.165}},{"bib":12,"name":"Cornelia Huetter","short":"Huetter","nsa":"AUT","rank":20,"time":67.25,"splits":{"Int1":11.08,"Int2":33.2,"Int3":51.56,"Fin":67.25},"start":1813.56,"auto_late":8.24,"hits":{"L01":1824.055,"L04":1829.738,"L05":1834.375,"L06":1838.286,"L07":1843.04,"L08":1846.053,"L09":1849.514,"L11":1856.734,"L12":1860.271,"L13":1863.866,"L14":1866.431,"L15":1869.857,"L16":1873.087,"L17":1876.408,"L18":1880.596,"L22":1901.668}},{"bib":13,"name":"Breezy Johnson","short":"Johnson","nsa":"USA","rank":7,"time":66.94,"splits":{"Int1":11.15,"Int2":32.95,"Int3":51.24,"Fin":66.94},"start":1918.66,"auto_late":8.31,"hits":{"L01":1929.187,"L04":1934.96,"L06":1943.688,"L07":1947.865,"L08":1951.357,"L09":1954.435,"L11":1961.457,"L12":1965.15,"L13":1968.485,"L14":1971.292,"L15":1975.591,"L16":1978.688,"L17":1981.277,"L18":1985.317,"L19":1990.785}},{"bib":14,"name":"Ilka Stuhec","short":"Stuhec","nsa":"SLO","rank":16,"time":67.16,"splits":{"Int1":10.92,"Int2":32.86,"Int3":51.26,"Fin":67.16},"start":2023.86,"auto_late":7.88,"hits":{"L01":2034.118,"L04":2039.571,"L05":2044.075,"L06":2048.386,"L07":2052.545,"L08":2056.022,"L09":2059.561,"L12":2070.177,"L13":2074.027,"L14":2076.683,"L15":2080.123,"L17":2086.757,"L18":2090.864,"L20":2101.775}},{"bib":15,"name":"Sofia Goggia","short":"Goggia","nsa":"ITA","rank":17,"time":67.21,"splits":{"Int1":11.12,"Int2":33.22,"Int3":51.16,"Fin":67.21},"start":2129.46,"auto_late":8.16,"hits":{"L06":2154.088,"L07":2158.802,"L08":2162.304,"L09":2165.549,"L11":2172.606,"L12":2175.864,"L13":2179.407,"L14":2182.037,"L15":2186.115,"L16":2189.363,"L17":2192.264,"L18":2196.368,"L20":2207.12}},{"bib":16,"name":"Jacqueline Wiles","short":"Wiles","nsa":"USA","rank":3,"time":66.72,"splits":{"Int1":10.89,"Int2":32.82,"Int3":50.98,"Fin":66.72},"start":2335.46,"auto_late":8.05,"hits":{"L01":2345.936,"L04":2351.286,"L05":2356.052,"L06":2360.085,"L07":2364.615,"L08":2367.948,"L09":2371.116,"L11":2378.048,"L12":2381.661,"L13":2385.151,"L14":2387.711,"L15":2391.012,"L17":2397.896,"L18":2402.155}},{"bib":18,"name":"Nina Ortlieb","short":"Ortlieb","nsa":"AUT","rank":39,"time":67.86,"splits":{"Int1":11.28,"Int2":33.57,"Int3":52.1,"Fin":67.86},"start":3989.48,"auto_late":8.51,"hits":{"L01":4000.22,"L04":4005.964,"L05":4010.669,"L06":4014.34,"L07":4019.039,"L08":4022.616,"L09":4026.011,"L12":4036.657,"L13":4040.299,"L14":4043.052,"L15":4047.1,"L16":4050.122,"L17":4053.011,"L18":4057.356,"L20":4068.714}},{"bib":19,"name":"Nicol Delago","short":"Delago","nsa":"ITA","rank":9,"time":66.98,"splits":{"Int1":11.15,"Int2":33.14,"Int3":51.2,"Fin":66.98},"start":4078.58,"auto_late":8.2,"hits":{"L07":4108.137,"L08":4111.34,"L09":4114.522,"L10":4118.225,"L11":4121.869,"L12":4125.079,"L13":4128.623,"L14":4131.085,"L15":4135.485,"L16":4138.726,"L17":4141.337,"L18":4145.209,"L19":4150.739,"L20":4156.533,"L21":4159.464}},{"bib":21,"name":"Priska Ming-Nufer","short":"Ming-Nufer","nsa":"SUI","rank":40,"time":67.95,"splits":{"Int1":11.26,"Int2":33.37,"Int3":52.15,"Fin":67.95},"start":4260.98,"auto_late":8.55,"hits":{"L06":4285.996,"L07":4290.714,"L08":4294.157,"L09":4297.294,"L10":4301.063,"L11":4304.862,"L12":4308.188,"L13":4311.857,"L14":4314.836,"L15":4319.028,"L16":4321.82,"L17":4324.91,"L18":4328.502,"L20":4338.76,"L21":4342.377}},{"bib":22,"name":"Keely Cashman","short":"Cashman","nsa":"USA","rank":18,"time":67.23,"splits":{"Int1":11.28,"Int2":33.33,"Int3":51.31,"Fin":67.23},"start":4349.58,"auto_late":8.51,"hits":{"L06":4374.727,"L07":4379.265,"L08":4382.612,"L09":4385.727,"L11":4393.039,"L12":4396.039,"L13":4399.569,"L14":4402.352,"L15":4406.528,"L16":4409.567,"L17":4412.287,"L18":4416.574}},{"bib":23,"name":"Christina Ager","short":"Ager","nsa":"AUT","rank":38,"time":67.82,"splits":{"Int1":11.2,"Int2":33.12,"Int3":51.68,"Fin":67.82},"start":4555.68,"auto_late":8.4,"hits":{"L01":4566.195,"L04":4572.161,"L05":4576.826,"L06":4580.299,"L07":4585.098,"L09":4591.842,"L10":4595.35,"L11":4599.276,"L12":4602.433,"L13":4606.024,"L14":4608.806,"L15":4612.754,"L16":4615.777,"L17":4619.136,"L18":4623.389,"L19":4628.971,"L20":4634.002}},{"bib":24,"name":"Janine Schmitt","short":"Schmitt","nsa":"SUI","rank":5,"time":66.89,"splits":{"Int1":11.04,"Int2":33.05,"Int3":51.07,"Fin":66.89},"start":4644.58,"auto_late":8.22,"hits":{"L07":4673.976,"L08":4677.552,"L09":4680.383,"L10":4683.981,"L11":4687.55,"L12":4690.779,"L13":4694.345,"L14":4697.062,"L15":4700.614,"L16":4703.774,"L17":4706.909,"L18":4711.097}},{"bib":25,"name":"Roberta Melesi","short":"Melesi","nsa":"ITA","rank":34,"time":67.78,"splits":{"Int1":11.23,"Int2":33.69,"Int3":51.8,"Fin":67.78},"start":4734.58,"auto_late":8.47,"hits":{"L09":4771.099,"L10":4774.703,"L11":4778.339,"L12":4781.525,"L13":4785.191,"L14":4787.832,"L15":4791.946,"L17":4797.727,"L18":4801.97,"L19":4807.034}},{"bib":26,"name":"Laura Gauche","short":"Gauche","nsa":"FRA","rank":15,"time":67.15,"splits":{"Int1":11.01,"Int2":32.99,"Int3":51.25,"Fin":67.15},"start":4824.68,"auto_late":8.08,"hits":{"L01":4835.024,"L06":4849.413,"L07":4853.915,"L08":4857.324,"L09":4860.399,"L11":4867.828,"L12":4870.928,"L13":4874.553,"L14":4877.076,"L15":4881.241,"L16":4884.264,"L17":4887.626,"L18":4891.594}},{"bib":27,"name":"Elena Curtoni","short":"Curtoni","nsa":"ITA","rank":10,"time":66.99,"splits":{"Int1":11.05,"Int2":32.99,"Int3":51.14,"Fin":66.99},"start":4914.58,"auto_late":7.96,"hits":{"L03":4929.745,"L06":4939.296,"L07":4944.018,"L08":4947.216,"L09":4950.542,"L10":4954.507,"L11":4957.827,"L12":4960.868,"L13":4964.382,"L14":4966.991,"L15":4971.205,"L16":4974.046,"L17":4976.981,"L18":4981.331}},{"bib":28,"name":"Allison Mollin","short":"Mollin","nsa":"USA","rank":14,"time":67.09,"splits":{"Int1":11.17,"Int2":33.17,"Int3":51.26,"Fin":67.09},"start":5004.88,"auto_late":8.21,"hits":{"L07":5034.363,"L08":5037.638,"L09":5040.855,"L10":5045.32,"L12":5051.299,"L13":5054.753,"L14":5057.578,"L15":5060.808,"L17":5067.52,"L18":5071.714}},{"bib":29,"name":"Malorie Blanc","short":"Blanc","nsa":"SUI","rank":13,"time":67.05,"splits":{"Int1":11.03,"Int2":33.13,"Int3":51.13,"Fin":67.05},"start":5093.98,"auto_late":8.22,"hits":{"L06":5118.646,"L07":5123.553,"L09":5129.958,"L11":5137.08,"L12":5140.363,"L13":5143.927,"L14":5146.596,"L15":5150.004,"L16":5153.229,"L17":5156.866,"L18":5160.837,"L20":5172.929}},{"bib":30,"name":"Delia Durrer","short":"Durrer","nsa":"SUI","rank":31,"time":67.76,"splits":{"Int1":11.3,"Int2":33.38,"Int3":51.86,"Fin":67.76},"start":5184.98,"auto_late":8.83,"hits":{"L04":5201.567,"L05":5206.511,"L06":5210.415,"L07":5214.674,"L08":5218.053,"L09":5221.128,"L10":5224.854,"L11":5228.77,"L12":5231.935,"L13":5235.544,"L14":5238.166,"L16":5244.873,"L17":5248.579,"L18":5252.235,"L20":5262.756,"L21":5265.945}},{"bib":31,"name":"Nadia Delago","short":"Delago","nsa":"ITA","rank":18,"time":67.23,"splits":{"Int1":11.19,"Int2":33.05,"Int3":51.47,"Fin":67.23},"start":5274.59,"auto_late":8.32,"hits":{"L04":5290.789,"L05":5295.784,"L06":5299.515,"L07":5304.033,"L08":5307.054,"L09":5310.458,"L10":5314.106,"L11":5317.933,"L12":5321.273,"L13":5324.887,"L14":5327.54,"L15":5331.381,"L16":5334.476,"L17":5337.845,"L18":5341.435,"L19":5347.269,"L20":5353.291}},{"bib":32,"name":"Jasmina Suter","short":"Suter","nsa":"SUI","rank":44,"time":68.37,"splits":{"Int1":11.2,"Int2":33.56,"Int3":52.27,"Fin":68.37},"start":5364.09,"auto_late":8.48,"hits":{"L06":5388.9,"L07":5393.748,"L08":5397.336,"L09":5400.432,"L11":5408.128,"L12":5411.362,"L13":5414.993,"L14":5417.844,"L15":5421.551,"L17":5428.112,"L18":5432.296,"L19":5437.456,"L22":5453.92}},{"bib":33,"name":"Alice Robinson","short":"Robinson","nsa":"NZL","rank":26,"time":67.5,"splits":{"Int1":11.12,"Int2":33.37,"Int3":51.56,"Fin":67.5},"start":5568.39,"auto_late":8.46,"hits":{"L01":5579.045,"L04":5584.857,"L05":5589.142,"L06":5593.513,"L07":5598.265,"L08":5601.41,"L09":5604.423,"L11":5611.91,"L12":5615.121,"L14":5621.475,"L15":5625.654,"L16":5628.873,"L17":5631.867,"L18":5635.703}},{"bib":34,"name":"Emily Schoepf","short":"Schoepf","nsa":"AUT","rank":32,"time":67.77,"splits":{"Int1":11.2,"Int2":33.39,"Int3":51.96,"Fin":67.77},"start":5644.69,"auto_late":8.26,"hits":{"L01":5655.212,"L06":5669.59,"L07":5674.16,"L09":5681.026,"L10":5685.194,"L11":5688.455,"L12":5691.687,"L13":5695.298,"L14":5697.98,"L15":5701.523,"L16":5705.054,"L17":5708.113,"L18":5712.077,"L20":5723.551,"L22":5736.506}},{"bib":35,"name":"Leonie Zegg","short":"Zegg","nsa":"AUT","rank":30,"time":67.63,"splits":{"Int1":11.24,"Int2":33.21,"Int3":51.71,"Fin":67.63},"start":5718.49,"auto_late":8.3,"hits":{"L06":5743.398,"L07":5748.043,"L08":5751.25,"L09":5754.646,"L11":5762.138,"L12":5765.329,"L13":5768.976,"L14":5771.556,"L15":5775.488,"L16":5778.673,"L17":5782.009,"L18":5785.833}},{"bib":36,"name":"Stefanie Grob","short":"Grob","nsa":"SUI","rank":41,"time":68.14,"splits":{"Int1":11.13,"Int2":33.53,"Int3":52.07,"Fin":68.14},"start":5793.99,"auto_late":8.65,"hits":{"L09":5830.326,"L11":5838.005,"L12":5841.126,"L13":5844.671,"L14":5847.502,"L15":5851.608,"L16":5854.554,"L17":5858.048,"L18":5862.054,"L20":5872.224}},{"bib":37,"name":"Julia Pleshkova","short":"Pleshkova","nsa":"AIN","rank":51,"time":69.14,"splits":{"Int1":11.38,"Int2":33.93,"Int3":52.8,"Fin":69.14},"start":5868.39,"auto_late":7.83,"hits":{"L02":5880.842,"L06":5893.381,"L07":5898.567,"L08":5902.093,"L09":5905.385,"L10":5909.827,"L11":5913.259,"L12":5916.176,"L13":5919.907,"L14":5922.607,"L15":5927.084,"L16":5929.885,"L17":5933.266,"L18":5937.194,"L19":5942.461,"L20":5948.202,"L22":5961.692}},{"bib":38,"name":"Nadine Fest","short":"Fest","nsa":"AUT","rank":24,"time":67.44,"splits":{"Int1":11.22,"Int2":33.23,"Int3":51.55,"Fin":67.44},"start":5945.69,"auto_late":8.41,"hits":{"L07":5975.279,"L08":5978.605,"L09":5981.932,"L10":5986.362,"L11":5989.368,"L12":5992.331,"L13":5995.916,"L14":5998.68,"L15":6002.637,"L16":6005.494,"L17":6009.009,"L18":6013.045,"L20":6024.124}},{"bib":39,"name":"Carmen Spielberger","short":"Spielberger","nsa":"AUT","rank":28,"time":67.59,"splits":{"Int1":11.1,"Int2":33.09,"Int3":51.4,"Fin":67.59},"start":6019.09,"auto_late":8.24,"hits":{"L09":6055.049,"L11":6062.662,"L12":6065.713,"L13":6069.207,"L14":6071.967,"L15":6075.315,"L16":6079.011,"L17":6082.361,"L19":6093.067}},{"bib":40,"name":"Inni Holm Wembstad","short":"Wembstad","nsa":"NOR","rank":27,"time":67.53,"splits":{"Int1":11.15,"Int2":33.15,"Int3":51.35,"Fin":67.53},"start":6094.99,"auto_late":8.23,"hits":{"L09":6130.975,"L10":6135.04,"L11":6138.426,"L12":6141.577,"L13":6145.369,"L14":6148.461,"L17":6158.338,"L18":6162.271,"L20":6172.542}},{"bib":41,"name":"Sara Thaler","short":"Thaler","nsa":"ITA","rank":23,"time":67.35,"splits":{"Int1":11.12,"Int2":32.98,"Int3":51.54,"Fin":67.35},"start":6170.09,"auto_late":6.56,"hits":{"L02":6180.516,"L03":6184.759,"L06":6194.784,"L07":6199.419,"L08":6202.841,"L09":6206.011,"L11":6213.783,"L12":6216.619,"L14":6223.632,"L16":6230.335,"L17":6233.054,"L18":6237.185,"L19":6243.186,"L22":6262.965}},{"bib":42,"name":"Lena Wechner","short":"Wechner","nsa":"AUT","rank":36,"time":67.81,"splits":{"Int1":11.29,"Int2":33.39,"Int3":51.77,"Fin":67.81},"start":6244.09,"auto_late":8.57,"hits":{"L07":6273.815,"L09":6280.443,"L10":6284.411,"L11":6288.046,"L12":6291.111,"L13":6294.818,"L15":6301.614,"L16":6304.329,"L17":6307.732,"L18":6311.727,"L19":6317.515,"L20":6322.564}},{"bib":43,"name":"Haley Cutler","short":"Cutler","nsa":"USA","rank":45,"time":68.45,"splits":{"Int1":11.25,"Int2":33.29,"Int3":52.38,"Fin":68.45},"start":6321.69,"auto_late":8.52,"hits":{"L05":6342.776,"L06":6346.872,"L07":6351.386,"L10":6362.559,"L11":6366.121,"L12":6369.198,"L13":6372.553,"L14":6375.553,"L16":6382.981,"L17":6385.758,"L18":6389.805,"L19":6394.757,"L20":6400.547}},{"bib":44,"name":"Joana Haehlen","short":"Haehlen","nsa":"SUI","rank":34,"time":67.78,"splits":{"Int1":11.11,"Int2":33.39,"Int3":51.88,"Fin":67.78},"start":6393.79,"auto_late":8.53,"hits":{"L09":6430.08,"L10":6433.325,"L11":6437.68,"L12":6440.709,"L13":6444.291,"L14":6447.043,"L15":6450.897,"L16":6454.488,"L17":6457.242,"L18":6461.244,"L19":6466.627}},{"bib":45,"name":"Elvedina Muzaferija","short":"Muzaferija","nsa":"BIH","rank":32,"time":67.77,"splits":{"Int1":10.93,"Int2":32.97,"Int3":51.4,"Fin":67.77},"start":6469.89,"auto_late":8.02,"hits":{"L06":6494.316,"L07":6499.096,"L08":6502.469,"L09":6505.785,"L10":6510.007,"L11":6513.437,"L12":6516.401,"L13":6519.98,"L14":6522.722,"L15":6527.32,"L16":6529.979,"L17":6532.995,"L18":6537.387,"L19":6542.279}},{"bib":46,"name":"Camille Cerutti","short":"Cerutti","nsa":"FRA","rank":21,"time":67.33,"splits":{"Int1":11.02,"Int2":32.92,"Int3":51.27,"Fin":67.33},"start":6544.49,"auto_late":8.31,"hits":{"L05":6565.901,"L06":6568.981,"L07":6573.977,"L08":6577.36,"L09":6580.351,"L10":6584.138,"L11":6587.848,"L12":6590.906,"L13":6594.454,"L14":6597.181,"L15":6600.673,"L17":6607.311,"L18":6611.523,"L22":6636.766}},{"bib":47,"name":"Garance Meyer","short":"Meyer","nsa":"FRA","rank":41,"time":68.14,"splits":{"Int1":11.28,"Int2":33.73,"Int3":52.33,"Fin":68.14},"start":6618.99,"auto_late":8.96,"hits":{"L09":6655.517,"L10":6660.225,"L11":6663.24,"L12":6666.25,"L13":6669.98,"L14":6672.784,"L15":6676.868,"L17":6682.98,"L18":6686.97,"L19":6692.042}},{"bib":48,"name":"Vicky Bernardi","short":"Bernardi","nsa":"ITA","rank":43,"time":68.25,"splits":{"Int1":11.11,"Int2":33.29,"Int3":52.12,"Fin":68.25},"start":6694.81,"auto_late":8.49,"hits":{"L03":6710.892,"L06":6719.688,"L07":6724.542,"L08":6727.814,"L09":6730.994,"L10":6734.974,"L11":6738.93,"L12":6742.019,"L13":6745.95,"L14":6748.348,"L15":6751.974,"L16":6755.7,"L17":6758.693,"L18":6762.849,"L22":6786.582}},{"bib":49,"name":"Fabiana Dorigo","short":"Dorigo","nsa":"GER","rank":48,"time":68.96,"splits":{"Int1":11.29,"Int2":33.7,"Int3":52.85,"Fin":68.96},"start":6769.49,"auto_late":8.88,"hits":{"L06":6794.98,"L07":6799.455,"L08":6802.984,"L09":6806.048,"L10":6809.69,"L11":6813.795,"L12":6816.863,"L13":6820.969,"L14":6823.716,"L15":6826.982,"L17":6834.158,"L19":6844.376,"L20":6850.596}},{"bib":50,"name":"Tricia Mangan","short":"Mangan","nsa":"USA","rank":46,"time":68.46,"splits":{"Int1":11.21,"Int2":34.08,"Int3":52.14,"Fin":68.46},"start":6844.99,"auto_late":9.64,"hits":{"L02":6859.253,"L06":6870.84,"L07":6875.139,"L08":6878.644,"L09":6881.947,"L10":6885.962,"L11":6889.339,"L12":6892.22,"L13":6895.945,"L14":6898.573,"L15":6901.92,"L17":6908.811,"L19":6917.668}},{"bib":51,"name":"Jordina Caminal Santure","short":"Caminal Santure","nsa":"AND","rank":53,"time":69.46,"splits":{"Int1":11.29,"Int2":33.91,"Int3":52.51,"Fin":69.46},"start":6918.99,"auto_late":9.21,"hits":{"L06":6944.809,"L07":6948.831,"L08":6952.858,"L09":6955.819,"L10":6959.452,"L11":6963.6,"L12":6966.429,"L13":6970.207,"L14":6972.98,"L15":6976.976,"L17":6983.864,"L19":6993.712}},{"bib":52,"name":"Sara Allemand","short":"Allemand","nsa":"ITA","rank":50,"time":69.01,"splits":{"Int1":11.29,"Int2":33.72,"Int3":52.53,"Fin":69.01},"start":6993.7,"auto_late":8.33,"hits":{"L02":7006.505,"L05":7014.846,"L06":7018.774,"L07":7023.6,"L10":7034.827,"L11":7038.496,"L12":7041.397,"L13":7045.125,"L14":7047.808,"L15":7051.929,"L16":7054.609,"L17":7057.774,"L18":7062.371,"L20":7074.001}},{"bib":53,"name":"Cande Moreno","short":"Moreno","nsa":"AND","rank":52,"time":69.34,"splits":{"Int1":11.29,"Int2":34.12,"Int3":52.8,"Fin":69.34},"start":7068.8,"auto_late":9.12,"hits":{"L06":7094.764,"L07":7099.103,"L08":7102.441,"L09":7106.107,"L10":7109.436,"L11":7113.826,"L12":7116.86,"L13":7120.484,"L14":7123.238,"L15":7127.012,"L17":7133.673,"L18":7138.081,"L19":7142.953,"L21":7150.668,"L22":7159.157}},{"bib":54,"name":"Clara Direz","short":"Direz","nsa":"FRA","rank":49,"time":68.97,"splits":{"Int1":11.37,"Int2":33.9,"Int3":52.5,"Fin":68.97},"start":7145.4,"auto_late":9.07,"hits":{"L02":7159.094,"L06":7171.233,"L07":7175.347,"L08":7179.125,"L09":7182.297,"L10":7186.12,"L11":7189.919,"L12":7192.803,"L13":7196.492,"L14":7199.302,"L15":7202.962,"L16":7206.388,"L17":7209.988,"L22":7240.768}},{"bib":55,"name":"Greta Small","short":"Small","nsa":"AUS","rank":55,"time":73.87,"splits":{"Int1":11.83,"Int2":36.33,"Int3":56.56,"Fin":73.87},"start":7221.4,"auto_late":11.73,"hits":{"L07":7253.69,"L08":7257.707,"L09":7260.887,"L10":7265.366,"L11":7269.179,"L12":7272.478,"L13":7276.741,"L14":7279.597,"L15":7283.383,"L19":7298.159,"L20":7303.345,"L22":7314.179}},{"bib":56,"name":"Mary Bocock","short":"Bocock","nsa":"USA","rank":47,"time":68.82,"splits":{"Int1":11.21,"Int2":33.92,"Int3":52.29,"Fin":68.82},"start":7294.6,"auto_late":9.07,"hits":{"L07":7324.732,"L08":7328.372,"L09":7331.429,"L10":7335.37,"L11":7339.21,"L12":7342.153,"L13":7345.689,"L14":7348.325,"L15":7352.546,"L17":7358.951,"L18":7363.234,"L19":7368.148,"L20":7373.847,"L22":7384.978}},{"bib":57,"name":"Ania Monica Caill","short":"Caill","nsa":"ROU","rank":54,"time":71.95,"splits":{"Int1":11.55,"Int2":35.2,"Int3":54.81,"Fin":71.95},"start":7369.7,"auto_late":10.6,"hits":{"L02":7384.916,"L06":7396.186,"L07":7400.931,"L08":7404.642,"L09":7408.056,"L10":7412.682,"L11":7416.057,"L12":7419.161,"L13":7423.004,"L14":7425.926,"L15":7429.479,"L17":7436.455,"L18":7441.451,"L19":7447.447}}],"marks":[{"id":"L01","pos":10.5,"n":17},{"id":"L02","pos":13.25,"n":6},{"id":"L03","pos":15.16,"n":3},{"id":"L04","pos":16.19,"n":17},{"id":"L05","pos":21.09,"n":15},{"id":"L06","pos":24.87,"n":40},{"id":"L07","pos":29.49,"n":49},{"id":"L08","pos":32.87,"n":39},{"id":"L09","pos":36.14,"n":53},{"id":"L10","pos":40.18,"n":36},{"id":"L11","pos":43.65,"n":49},{"id":"L12","pos":46.73,"n":55},{"id":"L13","pos":50.34,"n":53},{"id":"L14","pos":53.13,"n":53},{"id":"L15","pos":57.04,"n":46},{"id":"L16","pos":60.1,"n":37},{"id":"L17","pos":63.33,"n":50},{"id":"L18","pos":67.28,"n":47},{"id":"L19","pos":73.29,"n":21},{"id":"L20","pos":78.7,"n":25},{"id":"L21","pos":81.18,"n":4},{"id":"L22","pos":91.82,"n":17}],"n_started":57,"n_finished":55,"split_names":["Int1","Int2","Int3","Fin"]};
+(function () {
+"use strict";
+const $ = s => document.querySelector(s), NS = "http://www.w3.org/2000/svg";
+const S = (p, tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const T = (p, x, y, txt, cls, anchor) => { const e = S(p, "text", {x, y, class: cls || "t", "text-anchor": anchor || "start"}); e.textContent = txt; return e; };
+const H = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sgn = (v, d) => { d = d == null ? 2 : d; const half = 0.5 * Math.pow(10, -d); return (v >= half ? "+" : v <= -half ? "−" : "±") + Math.abs(v).toFixed(d); };
+const mmss = t => { const m = Math.floor(t / 60), s = t - m * 60; return m ? m + ":" + s.toFixed(2).padStart(5, "0") : s.toFixed(2); };
+const hms = t => { const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = Math.floor(t % 60); return h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0"); };
+const BY = {}; C.runs.forEach(r => { BY[r.bib] = r; });
+const winner = C.runs.slice().sort((a, b) => a.time - b.time)[0];
+let a = C.runs.find(r => r.rank === 2) || C.runs[0], b = winner, view = null, YA = null, YB = null, ready = 0;
+
+/* the same model as the race pages: a piecewise-linear map place <-> video time per run, and a smoothed gap curve */
+function lerp(x, pts, i, j) {
+  const n = pts.length; if (x <= pts[0][i]) return pts[0][j] + (x - pts[0][i]); if (x >= pts[n - 1][i]) return pts[n - 1][j] + (x - pts[n - 1][i]);
+  let lo = 0, hi = n - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (pts[mid][i] <= x) lo = mid; else hi = mid; }
+  return pts[lo][j] + (x - pts[lo][i]) / (pts[hi][i] - pts[lo][i]) * (pts[hi][j] - pts[lo][j]);
+}
+const maps = {};
+function courseMap(r) {
+  if (maps[r.bib]) return maps[r.bib]; const pts = [[0, r.start]];
+  C.marks.forEach(m => { const t = r.hits[m.id], p = pts[pts.length - 1]; if (t != null && m.pos > p[0] + 0.05 && t > p[1] + 0.05) pts.push([m.pos, t]); });
+  return (maps[r.bib] = pts);
+}
+const posOf = (r, t) => lerp(t, courseMap(r), 1, 0), timeAt = (r, p) => lerp(p, courseMap(r), 0, 1);
+function gapCurve(x, y) {
+  const pts = [[0, 0, 2]];
+  C.marks.forEach(m => { const tx = x.hits[m.id], ty = y.hits[m.id]; if (tx != null && ty != null && m.pos > pts[pts.length - 1][0] + 0.02) pts.push([m.pos, (tx - x.start) - (ty - y.start), 1]); });
+  const sm = pts.map(p => { let sw = 0, sv = 0; pts.forEach(q => { const w = q[2] * Math.exp(-Math.pow((q[0] - p[0]) / 4, 2)); sw += w; sv += w * q[1]; }); return [p[0], sv / sw]; });
+  return {pts: sm, n: pts.length - 1, last: pts[pts.length - 1][0]};
+}
+
+function seekBoth(pos) {                             // both videos to the same place on the course
+  if (ready < 2) return; YA.seekTo(timeAt(a, pos), true); YB.seekTo(timeAt(b, pos), true);
+}
+function drawGap() {
+  const box = $("#gap"); box.textContent = ""; view = null;
+  $("#gapTitle").textContent = a === b ? "Choose two different athletes" : "Where bib " + a.bib + " (" + a.short + ") wins or loses time against bib " + b.bib + " (" + b.short + ")";
+  if (a === b) { $("#gapNote").textContent = ""; return; }
+  const gc = gapCurve(a, b), W = box.clientWidth || 880, e = C.noise, P = gc.pts;
+  if (gc.n < 2) { $("#gapNote").textContent = "These two athletes share fewer than two landmarks."; return; }
+  const offs = Object.keys(a.splits).filter(n => b.splits[n] != null).map(n => ({n, x: (posOf(a, a.start + a.splits[n]) + posOf(b, b.start + b.splits[n])) / 2, g: a.splits[n] - b.splits[n]})).sort((p, q) => p.x - q.x);
+  const fin = offs.find(o => o.n === "Fin"), xmax = (fin ? fin.x : gc.last) + 3.2;      // room on the right for the two labels
+  let lo = -0.3, hi = 0.3; P.forEach(p => { if (p[0] <= xmax) { lo = Math.min(lo, p[1] - e); hi = Math.max(hi, p[1] + e); } }); offs.forEach(o => { lo = Math.min(lo, o.g - 0.1); hi = Math.max(hi, o.g + 0.1); });
+  const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
+  const Lp = 58, Rp = 12, top = 6, ph = 110, barY = top + ph + 4, bh = offs.length ? 14 : 0, Hh = barY + bh + 14, pw = W - Lp - Rp;
+  const x = p => Lp + p / xmax * pw, y = g => top + (g - lo) / (hi - lo) * ph, y0 = y(0), f = v => v.toFixed(1);
+  const svg = S(box, "svg", {width: W, height: Hh, role: "img", "aria-label": "Gap of bib " + a.bib + " to bib " + b.bib + " along the course"});
+  const cp = S(S(svg, "defs", {}), "clipPath", {id: "plot"}); S(cp, "rect", {x: Lp, y: top, width: pw, height: ph});
+  const tick = hi - lo > 4 ? 2 : hi - lo > 2 ? 1 : 0.5;
+  for (let v = Math.ceil(lo / tick) * tick; v <= hi; v += tick) { if (Math.abs(v) < 1e-9) continue; S(svg, "line", {x1: Lp, x2: W - Rp, y1: y(v), y2: y(v), class: "tk"}); T(svg, Lp - 5, y(v) + 3.5, sgn(v, 1) + " s", "t", "end"); }
+  T(svg, Lp - 5, y0 + 3.5, "0", "t", "end");
+  const g = S(svg, "g", {"clip-path": "url(#plot)"});
+  S(g, "path", {d: "M" + P.map(p => f(x(p[0])) + " " + f(y(p[1] - e))).join("L") + "L" + P.slice().reverse().map(p => f(x(p[0])) + " " + f(y(p[1] + e))).join("L") + "Z", class: "band"});
+  let last = -99;
+  C.marks.forEach(m => { if (m.pos > xmax || a.hits[m.id] == null || b.hits[m.id] == null) return; const xx = x(m.pos); S(g, "line", {x1: xx, x2: xx, y1: top, y2: top + ph, class: "lmk"}); if (xx - last > 30) { T(svg, xx, Hh - 2, m.id, "t", "middle"); last = xx; } });
+  S(svg, "line", {x1: Lp, x2: W - Rp, y1: y0, y2: y0, class: "zero"});
+  T(svg, W - Rp - 3, top + 11, "▲ ahead", "t", "end"); T(svg, W - Rp - 3, top + ph - 4, "▼ behind", "t", "end");
+  for (let i = 1; i < P.length; i++) { const sl = (P[i][1] - P[i - 1][1]) / (P[i][0] - P[i - 1][0]);
+    S(g, "line", {x1: f(x(P[i - 1][0])), y1: f(y(P[i - 1][1])), x2: f(x(P[i][0])), y2: f(y(P[i][1])), class: "ln " + (sl < -0.005 ? "gain" : sl > 0.005 ? "lose" : "same")}); }
+  if (offs.length) { T(svg, Lp - 5, barY + 11, "official", "t", "end"); let px = 0, pg = 0, pn = "Start";
+    offs.forEach(o => { const d = o.g - pg, cls = d < -0.02 ? "gain" : d > 0.02 ? "lose" : "same", x1 = x(px), x2 = x(Math.min(o.x, xmax)), name = o.n === "Fin" ? "Finish" : o.n;
+      S(S(svg, "rect", {x: f(x1 + 1), y: barY, width: f(Math.max(1, x2 - x1 - 2)), height: bh, rx: 3, class: cls}), "title", {}).textContent = pn + " to " + name + ", official: " + (cls === "same" ? "level" : (d < 0 ? "gained " : "lost ") + Math.abs(d).toFixed(2) + " s");
+      if (x2 - x1 > 42) T(svg, (x1 + x2) / 2, barY + 11, sgn(d), "st", "middle");
+      S(S(svg, "circle", {cx: f(x2), cy: f(y(o.g)), r: 3.6, class: "off"}), "title", {}).textContent = name + ", official: " + sgn(o.g) + " s";
+      px = o.x; pg = o.g; pn = name; }); }
+  const cur = S(svg, "line", {x1: 0, x2: 0, y1: top, y2: barY + bh, class: "cur", visibility: "hidden"});
+  view = {gc, x, xmax, cur};
+  $("#gapNote").textContent = "Line: estimated from " + gc.n + " landmarks both athletes have, typically within ±" + e + " s (grey band). Dots and bar: official intermediate times; where a dot lies away from the line, trust the dot. Above the line: ahead.";
+  const toPos = ev => clamp((ev.clientX - svg.getBoundingClientRect().left - Lp) / pw * xmax, 0, xmax);
+  svg.addEventListener("pointerdown", ev => seekBoth(toPos(ev)));
+}
+function drawMarks() {
+  const box = $("#lms"); box.textContent = ""; const n = C.runs.length;
+  C.marks.forEach(m => { const bt = H("button", m.n / n >= 0.8 ? "hi" : m.n / n >= 0.4 ? "mid" : "lo", m.id + " " + m.n + "/" + n); bt.type = "button";
+    const both = a.hits[m.id] != null && b.hits[m.id] != null; bt.disabled = !both; bt.title = "About " + m.pos.toFixed(1) + " s after the start" + (both ? ". Click: both videos go here" : ". One of the two athletes does not have it");
+    bt.addEventListener("click", () => { if (ready < 2) { $("#state").textContent = "Load the two videos first: then a landmark brings both to that place."; return; } YA.seekTo(a.hits[m.id], true); YB.seekTo(b.hits[m.id], true); }); box.appendChild(bt); });
+}
+function paint() {                                   // corner boxes and the marker follow the two players
+  [[a, b, YA, "#ovA"], [b, a, YB, "#ovB"]].forEach(([r, o, Y, id], i) => {
+    const el = $(id); let t = null; try { if (ready >= 2) { const st = Y.getPlayerState(); if (st !== -1 && st !== 5) t = Y.getCurrentTime(); } } catch (e) {}      // not started yet: no time to show
+    const e = t == null ? null : t - r.start, head = "Bib " + r.bib + " " + r.name;
+    let l2 = "#" + r.rank + " · " + mmss(r.time), l3 = "", cls = "";
+    if (e != null) { l2 = e < 0 ? "Start in " + (-e).toFixed(1) + " s" : e > r.time ? "Finish " + mmss(r.time) : "Time ≈ " + e.toFixed(1);
+      if (r !== o && e >= 0 && e <= r.time) { const gc = i === 0 ? view && view.gc : gapCurve(r, o), m = posOf(r, t); if (gc && gc.n >= 2 && m <= gc.last + 2) { const gv = lerp(m, gc.pts, 0, 1); l3 = "vs bib " + o.bib + " ≈ " + sgn(gv, 1) + " s"; cls = gv > 0.05 ? "pos" : gv < -0.05 ? "neg" : ""; } }
+      if (i === 0 && view) { const xx = view.x(clamp(posOf(r, t), 0, view.xmax)); view.cur.setAttribute("x1", xx); view.cur.setAttribute("x2", xx); view.cur.setAttribute("visibility", "visible"); } }
+    const sig = head + "|" + l2 + "|" + l3; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.textContent = "";
+    el.appendChild(document.createTextNode(head)); el.appendChild(H("b", "", l2)); if (l3) el.appendChild(H("span", cls, l3)); });
+}
+function pick() { a = BY[+$("#selA").value]; b = BY[+$("#selB").value]; drawGap(); drawMarks(); if (ready >= 2) { YA.seekTo(a.start - 2, true); YB.seekTo(b.start - 2, true); } }
+[["#selA", () => a], ["#selB", () => b]].forEach(([id, cur]) => { const sel = $(id);
+  C.runs.slice().sort((p, q) => p.time - q.time).forEach(r => { const o = H("option", "", "#" + r.rank + " · bib " + r.bib + " · " + r.name + " · " + mmss(r.time)); o.value = r.bib; sel.appendChild(o); });
+  sel.value = cur().bib; sel.addEventListener("change", pick); });
+const tb = $("#runs tbody");
+C.runs.forEach(r => { const tr = H("tr"); [[r.bib, "num"], [r.name], [r.nsa], [mmss(r.time), "num"], [r.rank, "num"], [hms(r.start), "num"], [sgn(r.auto_late, 1) + " s", "num"], [Object.keys(r.hits).length + " of " + C.marks.length, "num"]].forEach(([v, c]) => tr.appendChild(H("td", c || "", String(v))));
+  const td = H("td"), link = H("a", "", "open at this run"); link.href = "https://www.youtube.com/watch?v=" + C.video + "&t=" + Math.max(0, Math.floor(r.start - 3)) + "s"; link.rel = "noopener"; link.target = "_blank"; td.appendChild(link); tr.appendChild(td); tb.appendChild(tr); });
+
+/* the rights holder's player, loaded only on request */
+$("#load").addEventListener("click", () => {
+  $("#load").disabled = true; $("#state").textContent = "Loading the player…";
+  window.onYouTubeIframeAPIReady = () => {
+    const mk = (id, r) => new YT.Player(id, {host: "https://www.youtube-nocookie.com", videoId: C.video, width: "100%", height: "100%",
+      playerVars: {start: Math.max(0, Math.floor(r.start - 2)), playsinline: 1, rel: 0, mute: 1},
+      events: {onReady: () => { ready++; if (ready >= 2) { ["#toStart", "#play", "#pause"].forEach(q => { $(q).disabled = false; }); $("#phA").hidden = $("#phB").hidden = true; $("#state").textContent = "Both videos are muted. Player timing is good to about 0.3 s."; drawMarks(); } },
+               onError: () => { $("#state").textContent = "The player reported an error. Use the links in the table below."; }}});
+    YA = mk("ytA", a); YB = mk("ytB", b);
+  };
+  const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => { $("#state").textContent = "The player could not be loaded. Use the links in the table below."; $("#load").disabled = false; }; document.head.appendChild(s);
+});
+$("#toStart").addEventListener("click", () => { YA.seekTo(a.start - 2, true); YB.seekTo(b.start - 2, true); });
+$("#play").addEventListener("click", () => { YA.playVideo(); YB.playVideo(); });
+$("#pause").addEventListener("click", () => { YA.pauseVideo(); YB.pauseVideo(); });
+drawGap(); drawMarks(); paint(); setInterval(paint, 200);
+let lw = 0; new ResizeObserver(() => { const w = $("#gap").clientWidth; if (w !== lw) { lw = w; drawGap(); } }).observe($("#gap"));
+window.__case = {state: () => ({a: a.bib, b: b.bib, ready, lines: document.querySelectorAll("#gap .ln").length, dots: document.querySelectorAll("#gap .off").length, rows: tb.children.length, marks: $("#lms").children.length})};
+})();
+</script>
+</body>
+</html>

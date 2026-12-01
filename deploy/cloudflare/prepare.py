@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / 'analysis/pipeline'))
 from export_coach import enrich  # names, official time, average speed  (noqa: E402)
 
 ICON = '<head>\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
-RACES = [('Super-G', '/'), ('Downhill', '/downhill/')]
+RACES = [('Super-G', '/'), ('Downhill', '/downhill/'), ('Test race (results only)', '/zauchensee.html')]
 BLIND_NOTICE = ('Frozen blind-test output, shown as the program produced it. Scoring against the official results later showed: '
                 'the start times on this page are about 17.5 s late, run 67 is a replay of the winner\'s run, and gaps between runs are off by about 0.6 s on average. '
                 'The corrected page is "Downhill"; the numbers are in the detailed report.')
@@ -204,6 +204,9 @@ def build(bibs, make_thumbs):
                                         '<path d="M9 6c8 3 10 7 5 11s-3 8 9 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>\n')
     if report.is_file():
         shutil.copy2(report, public / 'report.html')
+    case = ROOT / 'case_zauchensee.html'             # results of the third race (analysis/pipeline/export_case.py); no video of it is packaged
+    if case.is_file():
+        shutil.copy2(case, public / 'zauchensee.html')
     memo = (ROOT / 'astra_ultra_findings.html').read_text()
     if memo.count('<head>') == 1:
         memo = memo.replace('<head>', ICON, 1)

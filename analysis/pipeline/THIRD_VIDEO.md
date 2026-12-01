@@ -9,7 +9,8 @@ pipeline meets a video it was not built or tested on, from another venue, anothe
 |---|---|
 | Race | Audi FIS Ski World Cup, women's downhill, Zauchensee (AUT), 10 January 2026. Shortened course (2,160 m, winning time 1:06.24). 57 started, 55 finished, bibs 17 and 20 did not finish. One hold of about 27 minutes |
 | Video | The live stream on the federation's own YouTube channel ("Ski & Snowboard World Cup"): <https://www.youtube.com/watch?v=FyRPOEzNbWw>. 2 h 25 min 40 s, 1920x1080, **30.00 fps progressive**, 2.5 Mbps, video only |
-| Where it is | On the local disk only. It is not in the repository, no clip was cut from it and nothing from it is published. Only numbers are kept |
+| Where it is | On the local disk only. It is not in the repository, no clip was cut from it and no picture of it is hosted. Only numbers are kept |
+| Results page | <https://alpine-telemetry-demo.alpine-telemetry-cloudflare-demo.workers.dev/zauchensee.html>: the landmark table, the starts by the clock and the official results, with a gap chart for any two athletes. The pictures come from the federation's own video in its own (embedded) player, loaded when the visitor asks. Built by `analysis/pipeline/export_case.py` |
 | Answers | The official result document from fis-ski.com (start list, final and intermediate times), parsed by `score/fis_official.py` into `analysis/data/official/zau_2026-01-10_official.json`; and the clock the broadcast shows, read by `score/clock_scan.py` |
 
 ## Rules
@@ -96,7 +97,7 @@ Applied to copies of the frozen outputs (the frozen files themselves are not cha
 
 ## Not done
 
-- No page was built from this video, because its pictures are not ours to publish.
+- No player page with clips was built from this video, because its pictures are not ours to publish. The results page plays the rights holder's own video instead; its player allows jumps and parallel playback, not frame steps or exact linking.
 - No second run with tuned thresholds. The numbers above are the first attempt plus the `prune` stage.
 - One web copy, one more venue, the same graphics package. A clean feed from another venue was not available.
 - The worst alignment error (2.26 s at the first timing point of one athlete) was not looked into.

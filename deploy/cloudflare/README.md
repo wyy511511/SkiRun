@@ -16,6 +16,7 @@ Pages:
 | `/downhill/` | Downhill, 64 athletes (`app/downhill/data`, built by `analysis/pipeline/export_coach.py`) | `downhill/` |
 | `/dh/` | Frozen blind-test output, ten runs (`app/dh/data`) | `dh/` |
 | `/report.html` | Method and benchmark (`report_en.html`) | |
+| `/zauchensee.html` | Results of a third race (`case_zauchensee.html`, built by `analysis/pipeline/export_case.py`). Numbers only: its video is not packaged, it plays from the rights holder's embedded player | |
 
 All three race pages are the same file, `app/index.html`. The page asks `api/capabilities`; on this read-only site it keeps start corrections in the visitor's browser and hides "Mark this moment", which needs the local Python server.
 
