@@ -108,3 +108,36 @@ What changed: the player page is English only and has a first-visit guide, a men
   - `smoke.py` passed; `/report.html` and the new clip paths answer.
 - Start correction (`test/browser/calib-check.mjs`), on the live Super-G and Downhill pages: setting a start one second late moves the start, resets the time readout and marks the athlete "set by you" (on Super-G the list also warns that the new start is 1.0 s later than the landmarks suggest); the correction survives a reload; Reset brings the published start back. Passed on both pages.
 - Not done on this version: the full `site-check.mjs` and `stream-check.mjs` runs (their text checks were translated to English but the scripts were not re-run end to end), Safari, phones, and a second network.
+
+
+## 2026-11-30 night: clips answered 503 after a cancelled request; landmarks by hand; guide with a walk-through
+
+**The fault.** The project owner reported from the live Downhill page: "This video cannot be opened" together with "Full download failed (HTTP 503)", for several athletes, and Retry did not help.
+
+- Cause: the Worker kept the *promise* of the run-list read in a module-level cache and shared it between requests. When the browser cancelled the request that had started the read (it cancels a video request on every jump, and the page cancels its own download when a player needs the line), the read was cancelled with it. Every later media request of that data set on the same isolate then failed and got the Worker's 503 (`storage_unavailable`), until the isolate was replaced. A retry lands on the same isolate, so it failed again.
+- Evidence, on the live site before the fix, against the blind-test page (`/dh/`, the least visited data set): 40 rounds, each a new HTTP/2 connection, one request cancelled after 0 to 120 ms, then two normal requests on the same connection. In 5 of the 40 rounds both later requests got 503 with `storage_unavailable`, one second apart; in 4 of those 5 even the first request of the round got 503, so the isolate was already broken by an earlier round. `wrangler dev` does not show the fault: it does not cancel the Worker's request when the client goes away.
+- Fix: only a finished run list is kept; a request that arrives before that reads the list itself. The Worker logs the reason of every 503 (`console.error`), sends `Retry-After: 1`, and `observability` is on. Worker tests: 39 of 39 (two added: the list is read by each request until one read has finished; a read that never finishes, or fails, does not affect later requests).
+- The page also helps itself now: a video that fails to load is tried again after 0.6, 2.4 and 5.4 s, at the same place, before a message with a "Try again" button is shown.
+
+**New on the page.**
+
+- "Add landmark": the frame on screen becomes a landmark with a name and a picture taken in the browser. It appears in the picture row and on every athlete's track: exact for the athlete it was marked on, at the place the neighbouring landmarks imply for the others.
+- "Set … here": with a landmark selected, the frame on screen becomes its place for that athlete. It works for automatic landmarks too and can be taken back. A place set by hand replaces the automatic landmarks within one second of it for that athlete; where both athletes are set by hand, the gap shown there is the marked one.
+- With a landmark selected, a click on an athlete in the list opens that athlete at the landmark (Shift+click: right video); the other video goes to the same landmark.
+- The guide has nine steps. The first lights up both videos. Step 5 clicks a landmark for the viewer (the start on the Super-G page, L22 on the Downhill page) so that both videos jump to it. Step 6 is about adding a landmark.
+- All of this is kept in the visitor's browser (`localStorage`), one set per race page.
+
+**Checks before deployment**, headless Chrome against a local Worker that served the new page and read clips and thumbnails from the real bucket (`prepare.py --out .generated/trial`, `wrangler dev` with the R2 binding set to remote):
+
+- `test/browser/marks-check.mjs`: 27 of 27 on the Super-G page and on the Downhill page (no screenshots there). On the Downhill page the new landmark was on all 64 tracks (1 set by hand, 63 estimated); after setting it for the second athlete half a second later than estimated, the readout showed −0.5 s against an exact −0.517 s.
+- `calib-check.mjs`: passed on both pages.
+- `site-check.mjs` on the Super-G page: 83 of 84. The one failure was an outdated expectation in the script (it still expected bib 1 to be unpublished); corrected, not re-run in full.
+- `stream-check.mjs` on the Downhill page: 20 of 20.
+- `verify-package.mjs` on the package to deploy: passed (210 video ranges, 1,764 thumbnails).
+- Not checked: Safari, phones, a second network, and the gain in accuracy from landmarks set by hand.
+
+**Deployed** as version `6d6c6b82` (page and Worker together; no new media). **Live checks afterwards:**
+
+- The cancelled-request probe again, 40 rounds each on `/dh/` and on `/downhill/`: every later request answered 206 (before the fix 5 of 40 rounds on `/dh/` ended in 503).
+- `marks-check.mjs` on the live Super-G page and on the live Downhill page (no screenshots): 27 of 27 on both. `calib-check.mjs` on the live Downhill page: passed. `smoke.py`: passed.
+- Not re-run on the live site: `site-check.mjs` and `stream-check.mjs` (both passed against the local Worker with the same page and the real media, see above).

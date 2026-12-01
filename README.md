@@ -17,6 +17,8 @@ A coaching tool that turns one broadcast video of a ski race into a side-by-side
 - **A box in the corner of each video**: time since the start, the gap to the other athlete at this place on the course, the pace against the other athlete, and the last official speed-trap value where the race has one.
 - **Linked playback.** "Same place" keeps both videos at the same spot on the course; "same time" shows both at the same time after their start.
 - **A landmark timeline.** Pictures of the places the program recognised, with the number of runs each was found in. A green solid frame means 80 % of runs or more, an orange dashed frame 40–80 %, a grey frame fewer.
+- **Click a landmark, then an athlete.** A click on a landmark picture lists every athlete at that place; a click on an athlete, there or in the athlete list, opens that athlete at the place and brings the other video to the same place.
+- **Landmarks by hand.** "Add landmark" turns the frame on screen into a new landmark with a name; it appears on every athlete's track (estimated for the others). "Set … here" fixes any landmark for one athlete. Where both athletes are set by hand, the gap shown at that place is the marked one.
 - **Start correction.** Step to the frame where the athlete leaves the gate and press "Set start here". Everything for that athlete is recomputed at once.
 - **A guide** that opens on the first visit and walks through these steps; the "? Guide" button brings it back.
 
@@ -50,7 +52,7 @@ The Downhill page therefore takes its start times from the broadcast clock and l
 - **Speed in km/h from the video.** The page shows official average and speed-trap values, and an estimated pace in percent against the other athlete. The landmark method knows when two athletes are at the same place but not the distance between landmarks.
 - **Starts on a clean feed** (no clock) are estimates: one or two frames with a close-up of the gate, up to about 0.6 s when the start was only shown as a replay. Correcting them is manual.
 - **Video loading is slow** until a clip has been downloaded: a jump waits 0.2–0.5 s on a fast line and 0.7–2 s at 10 Mbps while streaming, about 0.01 s afterwards. The page shows the download progress.
-- **Corrections stay in the browser** on the hosted pages; there is no shared store yet.
+- **Corrections stay in the browser** on the hosted pages (starts and hand-set landmarks); there is no shared store yet. The gain from hand-set landmarks is not benchmarked.
 - Tested on two races from one venue, in desktop Chrome. Safari and phones are untested.
 
 The detailed report has the numbers behind each of these, what calibration buys, and what frame-by-frame AI reading would add and cost.
@@ -76,7 +78,7 @@ The detailed report has the numbers behind each of these, what calibration buys,
 | `report_en.html` | The detailed report, also served at `/report.html` |
 | `analysis/README.md`, `analysis/prototypes/` | Earlier findings and prototypes (shot detection, broadcast text recognition, dense alignment, course model) |
 
-Working notes in Chinese, kept for the record: `blind_test_zh.html`, `streaming_report_zh.md`, `report_zh.html`, `sg_progress_zh.html`, `deploy/cloudflare/README.md`, `deploy/cloudflare/validation.md`.
+`archive_reports_for_me/` holds the working reports written for the project owner, in Chinese, kept for the record: the blind-test report (`blind_test_zh.html`), the video-loading report (`streaming_report_zh.md`) and two earlier progress reports (`report_zh.html`, `sg_progress_zh.html`). Nothing on the site or in the scripts depends on them. `deploy/cloudflare/validation.md` and `deploy/cloudflare/architecture-notes.md` also have Chinese sections.
 
 ## Run it
 

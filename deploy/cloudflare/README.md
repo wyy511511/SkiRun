@@ -29,6 +29,7 @@ All three race pages are the same file, `app/index.html`. The page asks `api/cap
 - `test/browser/site-check.mjs`: end-to-end check in headless Chrome (playback, jumps, frame steps, linking, every thumbnail).
 - `test/browser/stream-check.mjs`: how the page behaves while a clip loads and after; `--mbps 10 --rtt 40` limits the connection.
 - `test/browser/calib-check.mjs`: start correction on the hosted site (set, reload, reset).
+- `test/browser/marks-check.mjs`: the guide (nine steps), landmarks by hand (add, set for another athlete, open an athlete at a landmark, reload, delete), and the automatic retry of a video that fails to load. Pass `noshots` on the Downhill pages.
 - `smoke.py`: HTTP checks of a deployed site.
 - `validation.md`: the deployment record. `architecture-notes.md`, `rollout-checklist.md`, `api-audit.md`: earlier planning notes (Chinese).
 
@@ -39,7 +40,7 @@ Needs Node 22, Python 3 with numpy, ffmpeg, and the clips in `app/clips/`, `app/
 ```sh
 cd deploy/cloudflare
 npm ci
-python3 -I prepare.py --thumbnails      # all 31 Super-G runs; --bibs 6,10 publishes a subset
+python3 -I prepare.py --thumbnails      # all 31 Super-G runs; --bibs 6,10 publishes a subset; --out .generated/trial builds a trial copy and leaves the package to deploy alone
 npm test
 npm run verify
 python3 -I upload.py                    # plan only
@@ -66,6 +67,8 @@ node test/browser/stream-check.mjs https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.de
 - After `wrangler deploy`, old and new versions answer in turn for some tens of seconds. Confirm the new version is being served before testing.
 - Cloudflare answers the default `Python-urllib` client name with 403, so `smoke.py` sends its own User-Agent.
 - Static assets are limited to 25 MiB per file and do not answer Range requests, so the clips go to R2.
+- Do not keep a promise in a module-level cache. The Worker used to keep the promise of the run-list read and share it between requests. When the browser cancelled the request that had started the read (it cancels a video request on every jump), every later media request of that data set on that isolate got 503 until the isolate was replaced. Only finished values are kept now, and `test/worker.test.mjs` has two tests for it. A cancelled request cannot be reproduced with `wrangler dev`; it needs the deployed Worker.
+- `observability` is on in `wrangler.jsonc`, and the Worker logs the reason of every 503 with `console.error`. `npx wrangler tail` shows them live; the dashboard keeps them for a few days.
 
 ## Video loading
 

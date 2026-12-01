@@ -227,7 +227,12 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
 
 <section id="cal">
   <h2><span class="n">3</span>What calibration buys <span class="st wn">work in progress</span></h2>
-  <p>A coach can correct any start on the page: step to the frame where the athlete pushes through the gate and press <b>Set start here</b>. Everything for that athlete is recomputed at once in the browser.</p>
+  <p>A coach can correct three things on the page. Each is applied at once and kept in the browser:</p>
+  <ul>
+    <li><b>A start.</b> Step to the frame where the athlete pushes through the gate and press <b>Set start here</b>.</li>
+    <li><b>A landmark for one athlete.</b> Select the landmark, step to the place and press <b>Set … here</b>. This replaces what the program found for that athlete, or fills it in where the broadcast used another camera.</li>
+    <li><b>A new landmark.</b> Press <b>Add landmark</b> on any frame and name it. It appears in the picture row and on every athlete's track: exact for the athlete it was marked on, and at the place the neighbouring landmarks imply for the others, until it is set for them too.</li>
+  </ul>
   <div class="note">
     <span class="lbl">Measured so far</span>
     <p>On the Downhill, replacing the automatic start estimates with exact starts cuts the average gap error from <b>0.57 s to 0.28 s</b>, and removes the 17.5 s offset of the displayed time. That is the most a perfect manual calibration of the starts can achieve with the current landmarks.</p>
@@ -237,7 +242,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
     <li>The 0.28 s figure uses starts read from the broadcast clock as a stand-in for manual marks. A person clicking the frame will be a little less exact: one or two frames (0.03–0.07 s) when the start gate is seen close up, 0.1–0.2 s when only a wide shot exists. This has not been measured with real users.</li>
     <li>On the hosted pages a correction is kept in the visitor's browser only. Sharing corrections between coaches needs a small database, which is the next step on Cloudflare (D1).</li>
     <li>The scoring script takes the published data set as it is. Feeding it a set of manual corrections and reporting the error before and after is a small extension that is not written yet.</li>
-    <li>Calibration of landmarks themselves (confirming or rejecting a match) is not offered yet; only starts can be corrected.</li>
+    <li>Landmarks set by hand were added on 30 Nov 2026 and are not benchmarked. Where two athletes are both set by hand at a place, the page shows the gap there as marked (one or two frames per mark) and not the smoothed estimate (about 0.3 s). How much this improves the gaps between such places has not been measured. A hand-set place also replaces the automatic landmarks within one second of it for that athlete.</li>
   </ul>
 </section>
 
@@ -294,7 +299,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
     <li><b>Replays.</b> One full replay was not recognised in the blind test. The fix is known (a replay passes every landmark at exactly the same interval as the original run) and is not yet in the automatic pipeline.</li>
     <li><b>Video loading is slow.</b> While a clip is still streaming, a jump waits 0.2–0.5 s on a fast line and 0.7–2 s at 10 Mbps. The page downloads each clip whole in the background and shows the progress; after that, jumps take about 0.01 s. Clips are served through a Worker from R2 without edge caching or adaptive bitrate.</li>
     <li><b>Browsers.</b> Checked in desktop Chrome. Safari and phones are untested.</li>
-    <li><b>Corrections are local.</b> On the hosted pages they stay in the visitor's browser.</li>
+    <li><b>Corrections are local.</b> On the hosted pages corrected starts and hand-set landmarks stay in the visitor's browser.</li>
   </ul>
 </section>
 

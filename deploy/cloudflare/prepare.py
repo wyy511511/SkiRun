@@ -169,6 +169,7 @@ def build(bibs, make_thumbs):
         ann=json.loads((ROOT / 'analysis/data/sg_start_annotations.json').read_text()),
         mom=json.loads((ROOT / 'analysis/data/sg_moments.json').read_text()),
         overrides={**common, 'title': 'Super-G · Beaver Creek, 5 Dec 2025', 'races': nav('/'), 'ref': {'label': 'Fastest'},
+                   'tour_mark': 'L01',                # the landmark the guide clicks as its example: the start
                    'subtitle': '{n} athletes · starts checked on video · landmarks found automatically'},
         official=ROOT / 'analysis/data/official/sg_2025-12-05_official.json',
         thumb_cache=ROOT / 'analysis/cache/thumbs', make_thumbs=make_thumbs)
@@ -180,7 +181,7 @@ def build(bibs, make_thumbs):
         m, t, b = build_dataset(
             data_dir=coach / 'data', media_root=coach, public=public / 'downhill', keys='downhill/', bibs=None,
             ann={'note': 'No published corrections: starts come from the broadcast clock.', 'starts': {}}, mom={'moments': []},
-            overrides={**common, 'races': nav('/downhill/')}, thumb_cache=None, make_thumbs=make_thumbs)
+            overrides={**common, 'races': nav('/downhill/'), 'tour_mark': 'L22'}, thumb_cache=None, make_thumbs=make_thumbs)
         media += m; datasets['downhill'] = {'bibs': b, 'thumbnail_count': t}
 
     blind = ROOT / 'app/dh/data'
@@ -226,5 +227,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bibs', default='all', help='Super-G bibs to publish, comma-separated, or "all"; include the reference (6)')
     parser.add_argument('--thumbnails', action='store_true', help='Copy cached frames or generate missing JPEGs with ffmpeg')
+    parser.add_argument('--out', help='Build into this folder inside the repository instead of .generated, for a trial build '
+                                      'that must not replace the package to deploy (for example .generated/trial)')
     args = parser.parse_args()
+    if args.out:
+        OUT = Path(args.out).resolve()
     build(None if args.bibs == 'all' else list(dict.fromkeys(int(x) for x in args.bibs.split(','))), args.thumbnails)

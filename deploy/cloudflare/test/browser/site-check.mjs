@@ -30,7 +30,7 @@ for (const r of SG.runs) {
     part.headers.get('content-range') === `bytes ${mid}-${mid + 2 * 1024 * 1024 - 1}/${size}` && (part.headers.get('content-type') || '').startsWith('video/mp4');
   check(ok, `clip bib ${r.bib}: HEAD + 2 MB range from the middle`, `${(size / 1e6).toFixed(1)} MB, ${ms.toFixed(0)} ms`);
 }
-for (const [path, want] of [['/api/annotations', 200], ['/api/moments', 200], ['/api/capabilities', 200], ['/clips/sg_bib01.mp4', 404], ['/app/serve.py', 404]]) {
+for (const [path, want] of [['/api/annotations', 200], ['/api/moments', 200], ['/api/capabilities', 200], ['/clips/sg_bib99.mp4', 404], ['/app/serve.py', 404]]) {      // bib 99 is not a published run
   const res = await fetch(base + path); check(res.status === want, `GET ${path} -> ${want}`, 'got ' + res.status);
 }
 const post = await fetch(base + '/api/annotations', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});

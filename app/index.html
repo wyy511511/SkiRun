@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,7 @@
   --accent:#1c5fbf; --accent-soft:#e8f0fb; --ok:#0b7a35; --ok-soft:#e3f2e7; --warn:#9a5b00; --warn-soft:#fbf0dc;
   --bad:#c22f2f; --bad-soft:#fbe8e8; --a:#2a78d6; --b:#eb6834; --mom:#6250d6; --hit:#52667b; --grid:#e9edf1;
   --pred:#2a78d6; --mine:#0b7a35; --head:#0f1a26; --shadow:rgba(15,26,38,.14); --buf:#c3cfdc; --cov-hi:#0b7a35; --cov-mid:#c96a00; --cov-lo:#9aa5b1;
-  --font-body:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
   --font-num:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace; color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -64,7 +64,7 @@ video{position:absolute;left:0;top:0;width:100%;height:100%;display:block;backgr
 .app.compact .vwrap{height:min(17vh, calc((50vw - 40px) * 0.5625))}
 .ov{position:absolute;left:8px;top:8px;background:rgba(5,10,16,.72);color:#fff;border-radius:7px;padding:4px 9px;font-size:12px;line-height:1.4;pointer-events:none}
 .ov .t{font:600 17px var(--font-num)} .ov .g{font:600 13px var(--font-num)} .ov .g.pos{color:#ff9a8a} .ov .g.neg{color:#7fe0a0}
-.vmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ddd;font-size:13px;text-align:center;padding:16px}
+.vmsg{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:#ddd;font-size:13px;text-align:center;padding:16px}
 .vmsg[hidden]{display:none}
 .spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:7px;align-items:center;background:rgba(5,10,16,.72);color:#fff;border-radius:7px;padding:5px 10px;font-size:12px;pointer-events:none}
 .spin[hidden]{display:none}
@@ -94,7 +94,7 @@ video{position:absolute;left:0;top:0;width:100%;height:100%;display:block;backgr
 .warnTxt{color:var(--bad);font-weight:600} .softTxt{color:var(--warn);font-weight:600}
 .scrub .rep{stroke:var(--bad);stroke-width:1.5;stroke-dasharray:2 3} .scrub .lab.r{fill:var(--bad)}
 .pick{display:flex;gap:5px;align-items:center}
-.pick input{border:1px solid var(--line);border-radius:7px;padding:4px 7px;background:var(--surface);width:170px;font-size:13px}
+.pick input{border:1px solid var(--line);border-radius:7px;padding:4px 7px;background:var(--surface);width:min(340px,60vw);font-size:13px}
 .pick[hidden]{display:none}
 
 .lower{flex:1 1 0;min-height:0;overflow:auto;padding:0 14px 20px}
@@ -156,7 +156,18 @@ details.help summary{cursor:pointer;font-weight:600} details.help li{margin:3px 
 a.btn{text-decoration:none;color:inherit;display:inline-block}
 a.btn[hidden]{display:none}
 .ov .s{font:600 12px var(--font-num)}
-.cloud .pickBtn{display:none}
+.th.mine img,.th.mine .ph{border:3px solid var(--mom)}
+.tracks .hit.you,.tracks .mo.you{fill:var(--mine);stroke:none}
+.scrub .mo.maybe{fill:var(--surface);stroke:var(--mom);stroke-width:1.2} .scrub .lm.you{stroke:var(--mine);opacity:1;stroke-width:2}
+.lg .y{width:9px;height:9px;border-radius:50%;background:var(--mine)}
+.card .noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;padding:0 6px;text-align:center;background:var(--surface);color:var(--muted);font-size:11px;border-bottom:1px dashed var(--line)}
+.card.you{border-color:var(--mine)}
+.mineList{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px;color:var(--ink-2);margin:4px 0}
+.mineList .btn{padding:0 7px;font-size:12px}
+.vmsg .btn{color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default} .btn:disabled:hover{border-color:var(--line)}
+.estList{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.estList .btn{font-size:12px;border-style:dashed} .estList .g.pos{color:var(--bad)} .estList .g.neg{color:var(--ok)}
 .nosv .sv{display:none}
 .cv{display:inline-block;width:16px;height:11px;border-radius:3px;vertical-align:middle;margin-right:5px}
 .cv.hi{border:2.5px solid var(--cov-hi)} .cv.mid{border:2.5px dashed var(--cov-mid)} .cv.lo{border:2.5px solid var(--cov-lo)}
@@ -167,9 +178,9 @@ a.btn[hidden]{display:none}
 .tourHole{position:fixed;border-radius:10px;box-shadow:0 0 0 200vmax rgba(6,10,16,.74);outline:2px solid var(--accent);pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
 .tourHole.none{left:50%;top:50%;width:0;height:0;outline:0}
 .tourCard{position:fixed;width:min(470px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:18px 20px 14px;font-size:14.5px;line-height:1.55;touch-action:pan-y}
-.tourCard.wide{width:min(640px,calc(100vw - 24px));padding:28px 30px 18px}
+.tourCard.wide{width:min(660px,calc(100vw - 24px));padding:20px 24px 14px}
 .tourCard h2{margin:0 0 8px;font-size:20px;line-height:1.3}
-.tourCard.wide h2{font-size:30px}
+.tourCard.wide h2{font-size:24px}
 .tourCard .big{font-size:17.5px}
 .tourCard ul,.tourCard ol{padding-left:1.25em;margin:.5em 0}
 .tourCard li{margin:.38em 0}
@@ -224,7 +235,7 @@ a.btn[hidden]{display:none}
     <div class="tlTop" style="padding-top:0">
       <div class="lg">
         <span><i class="cv hi"></i>landmark found in 80% of runs or more</span><span><i class="cv mid"></i>in 40–80%</span><span><i class="cv lo"></i>in fewer than 40%</span>
-        <span><i class="d"></i>found (reliable)</span><span><i class="h"></i>found (unsure)</span><span><i class="m"></i>hand-picked moment</span>
+        <span><i class="d"></i>found (reliable)</span><span><i class="h"></i>unsure, or estimated</span><span><i class="m"></i>landmark added by hand</span><span><i class="y"></i>set by you</span>
         <span class="sv"><i class="s1"></i>start close-up</span><span class="sv"><i class="s2"></i>start wide shot only</span><span class="sv"><i class="s3"></i>start not shown live</span>
         <span>■ official finish</span>
       </div>
@@ -276,7 +287,9 @@ const mmss = t => { const m = Math.floor(t / 60), s = t - m * 60; return m ? m +
 const who = r => lab(r.bib) + (r.name ? " " + r.name : "");
 const frameURL = (bib, t, w) => "api/frame?bib=" + bib + "&t=" + t.toFixed(3) + "&w=" + w;
 const LS = "start-checks-v2:" + location.pathname.replace(/[^/]*$/, "");        // one set of corrections per race page
-let ann = {}, moments = [], link = "pos", selId = null, sortMode = "bib", onlyCheck = false, active = null, mapCache = {};
+const LSM = "my-landmarks-v1:" + location.pathname.replace(/[^/]*$/, "");      // landmarks added or set by hand, one set per race page
+let ann = {}, moments = [], link = "pos", selId = null, sortMode = "bib", onlyCheck = false, active = null, mapCache = {}, anchorCache = null, marksCache = null;
+let myMarks = {seq: 0, added: [], hits: {}};       // added: [{id, label, bib, t, pos, img}]; hits: {landmark id: {bib: {t, img}}}
 
 
 /* ================= model ================= */
@@ -302,22 +315,57 @@ const needsCheck = r => { const k = startInfo(r).kind; return k === "lm" || k ==
 const replayAt = r => (SVD.replay_shown || {})[r.bib];
 const viewOf = r => SVD.views[r.bib] || "wide";
 const good = h => h && (h.cls === "ok" || h.cls === "src");
+function resetMaps() { mapCache = {}; anchorCache = null; marksCache = null; }   // after any change to starts, moments or hand-set landmarks
+const myHit = (id, bib) => { const q = myMarks.hits[id]; return q && q[bib]; };
+function anchors() {                                 // places with a known time per athlete: reliable automatic hits, and everything set by hand ([time, by hand?])
+  if (anchorCache) return anchorCache;
+  const out = LM.landmarks.map(l => { const t = {}, q = myMarks.hits[l.id] || {};
+    RUNS.forEach(r => { const h = l.hits[r.bib]; if (q[r.bib]) t[r.bib] = [q[r.bib].t, 1]; else if (good(h)) t[r.bib] = [h.t, 0]; }); return {pos: l.t_med, t}; });
+  const byHand = (id, pos) => { const q = myMarks.hits[id]; if (!q) return; const t = {}; Object.keys(q).forEach(b => { if (BY[b]) t[b] = [q[b].t, 1]; }); out.push({pos, t}); };
+  moments.forEach(m => byHand(m.id, m.m != null ? m.m : (BY[m.bib] ? m.t - startOf(BY[m.bib]) : 0)));
+  myMarks.added.forEach(u => byHand(u.id, u.pos));
+  return (anchorCache = out.sort((a, b) => a.pos - b.pos));
+}
 
-function marks() {                                   // auto landmarks + hand-picked moments, in course order
-  const out = LM.landmarks.map(l => ({id: l.id, kind: "auto", name: l.name || l.id, pos: l.t_med, hits: l.hits, src: l.src_bib, tsrc: l.t_src, noise: l.noise}));
+function marks() {                                   // automatic landmarks, published moments and the landmarks you added, in course order
+  if (marksCache) return marksCache;
+  // A place you set by hand replaces what the program found for that athlete.
+  const merged = (id, hits) => { const q = myMarks.hits[id]; if (!q) return hits; const o = Object.assign({}, hits);
+    Object.keys(q).forEach(b => { o[b] = {t: q[b].t, cls: "ok", by: "you", img: q[b].img || ""}; }); return o; };
+  const out = LM.landmarks.map(l => ({id: l.id, kind: "auto", name: l.name || l.id, pos: l.t_med, hits: merged(l.id, l.hits), src: l.src_bib, tsrc: l.t_src, noise: l.noise}));
   moments.forEach(m => {
     const pos = m.m != null ? m.m : (BY[m.bib] ? m.t - startOf(BY[m.bib]) : 0);
-    out.push({id: m.id, kind: "moment", name: m.label || "Hand-picked moment", pos, hits: m.hits || {}, src: m.bib, tsrc: m.t, by: m.by, refCut: m.ref_cut, note: m.note});
+    out.push({id: m.id, kind: "moment", name: m.label || "Hand-picked moment", pos, hits: merged(m.id, m.hits || {}), src: m.bib, tsrc: m.t, by: m.by, refCut: m.ref_cut, note: m.note});
   });
-  out.forEach(k => { let a = 0, b = 0; RUNS.forEach(r => { const h = k.hits[r.bib]; if (good(h)) a++; else if (h) b++; }); k.nOk = a; k.nMaybe = b; });
-  return out.sort((x, y) => x.pos - y.pos);
+  myMarks.added.forEach(u => {                       // a landmark you added: exact where you set it; for the other athletes, where the neighbouring landmarks put this place
+    const hits = {}, q = myMarks.hits[u.id] || {};
+    RUNS.forEach(r => {
+      if (q[r.bib]) { hits[r.bib] = {t: q[r.bib].t, cls: "ok", by: "you", img: q[r.bib].img || (r.bib === u.bib ? u.img || "" : "")}; return; }
+      const t = timeAt(r, u.pos);
+      if (t > r.clip_start + 0.1 && t < r.clip_start + r.clip_dur - 0.1 && (r.official ? t - startOf(r) <= r.official + 4 : u.pos <= lastPos(r) + 3)) hits[r.bib] = {t, cls: "est"};
+    });
+    out.push({id: u.id, kind: "moment", mine: true, name: u.label || "Landmark added by hand", pos: u.pos, hits, src: u.bib, tsrc: u.t, img: u.img || "", by: "you"});
+  });
+  out.forEach(k => { let a = 0, b = 0, n = 0; RUNS.forEach(r => { const h = k.hits[r.bib]; if (good(h)) a++; else if (h) b++; if (h && h.by === "you") n++; }); k.nOk = a; k.nMaybe = b; k.nYou = n; });
+  return (marksCache = out.sort((x, y) => x.pos - y.pos));
 }
 const markById = id => marks().find(k => k.id === id);
-function courseMap(r) {                              // [[position m, video time T]] : start + reliable auto landmarks
+function courseMap(r) {                              // [[position, video time T]]: the start, the reliable automatic landmarks, and the landmarks set by hand for this athlete
   if (mapCache[r.bib]) return mapCache[r.bib];
-  const pts = [[0, startOf(r)]];
-  LM.landmarks.forEach(l => { const h = l.hits[r.bib]; const p = pts[pts.length - 1];
-    if (good(h) && l.t_med > p[0] + 0.05 && h.t > p[1] + 0.05) pts.push([l.t_med, h.t]); });
+  const pts = [[0, startOf(r), 1]], c = [], fits = (q, p) => q[0] > p[0] + 0.05 && q[1] > p[1] + 0.05;
+  const hand = [];
+  anchors().forEach(a => { const q = a.t[r.bib]; if (q) { c.push([a.pos, q[0], q[1]]); if (q[1]) hand.push(a.pos); } });
+  // A place set by hand replaces the automatic landmarks within a second of it: two nearby points that disagree would bend the map sharply.
+  (hand.length ? c.filter(q => q[2] || !hand.some(x => Math.abs(x - q[0]) < 1)) : c).forEach((q, i, c) => {
+    if (q[2]) {                                      // set by hand: it wins over automatic points that contradict it
+      while (pts.length > 1 && !pts[pts.length - 1][2] && !fits(q, pts[pts.length - 1])) pts.pop();
+      if (fits(q, pts[pts.length - 1])) pts.push(q);
+    } else {
+      if (!fits(q, pts[pts.length - 1])) return;
+      for (let j = i + 1; j < c.length; j++) if (c[j][2]) { if (!fits(c[j], q)) return; break; }   // and it must come before the next point set by hand
+      pts.push(q);
+    }
+  });
   return (mapCache[r.bib] = pts);
 }
 function lerp(x, pts, i, j) {                        // piecewise linear from column i to column j, slope 1 outside
@@ -328,10 +376,14 @@ function lerp(x, pts, i, j) {                        // piecewise linear from co
 const posOf = (r, Tv) => lerp(Tv, courseMap(r), 1, 0);
 const timeAt = (r, m) => lerp(m, courseMap(r), 0, 1);
 const lastPos = r => { const p = courseMap(r); return p[p.length - 1][0]; };
-function gapCurve(a, b) {                            // smoothed gap a - b at shared landmarks (kernel 4 s), anchored 0 at the start
-  const pts = [[0, 0, 2]];
-  LM.landmarks.forEach(l => { const ha = l.hits[a.bib], hb = l.hits[b.bib]; if (good(ha) && good(hb)) pts.push([l.t_med, (ha.t - startOf(a)) - (hb.t - startOf(b)), 1]); });
-  const sm = pts.map(p => { let sw = 0, sv = 0; pts.forEach(q => { const w = q[2] * Math.exp(-Math.pow((q[0] - p[0]) / 4, 2)); sw += w; sv += w * q[1]; }); return [p[0], sv / sw]; });
+function gapCurve(a, b) {                            // gap a - b at the places both athletes have, smoothed (kernel 4 s), anchored 0 at the start
+  const pts = [[0, 0, 2]], sa = startOf(a), sb = startOf(b), raw = [], hand = [];
+  anchors().forEach(k => { const qa = k.t[a.bib], qb = k.t[b.bib]; if (!qa || !qb) return;
+    const w = qa[1] && qb[1] ? 3 : 1; raw.push([k.pos, (qa[0] - sa) - (qb[0] - sb), w]); if (w === 3) hand.push(k.pos); });
+  raw.forEach(p => { if (p[2] !== 3 && hand.some(x => Math.abs(x - p[0]) < 1)) return;      // set by hand for both: replaces the automatic landmarks within a second of it
+    if (p[0] > pts[pts.length - 1][0] + 0.02) pts.push(p); });
+  const sm = pts.map(p => { if (p[2] === 3) return [p[0], p[1]];      // set by hand for both athletes: exact, so not smoothed
+    let sw = 0, sv = 0; pts.forEach(q => { const w = q[2] * Math.exp(-Math.pow((q[0] - p[0]) / 4, 2)); sw += w; sv += w * q[1]; }); return [p[0], sv / sw]; });
   return {pts: sm, n: pts.length - 1, last: pts[pts.length - 1][0]};
 }
 
@@ -340,35 +392,83 @@ function gapCurve(a, b) {                            // smoothed gap a - b at sh
 // they are kept in this browser and laid over the published ones.
 let cloud = false, published = {}, mine = {};
 function setSave(txt, cls) { const e = $("#saveState"); e.textContent = txt; e.className = "save " + (cls || ""); }
+function mineNote() {                                // what of yours this browser holds for this page
+  const n = Object.keys(mine).length, h = Object.values(myMarks.hits).reduce((sum, q) => sum + Object.keys(q).length, 0), parts = [];
+  if (n) parts.push(n + " start correction" + (n > 1 ? "s" : "")); if (h) parts.push(h + " landmark mark" + (h > 1 ? "s" : ""));
+  return parts.length ? parts.join(" and ") + " of yours, kept in this browser" : "";
+}
 async function loadServer() {
   try { const c = await fetch("api/capabilities", {cache: "no-store"}); cloud = c.ok && (await c.json()).mode === "read-only"; } catch (e) { cloud = false; }
   document.body.classList.toggle("cloud", cloud);
   try { mine = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { mine = {}; }
+  loadMarks();
   try {
     const a = await (await fetch("api/annotations", {cache: "no-store"})).json(); published = {};
     Object.entries(a.starts || {}).forEach(([b, v]) => { published[+b] = v; });
     const m = await (await fetch("api/moments", {cache: "no-store"})).json(); moments = m.moments || [];
-    if (cloud) { ann = Object.assign({}, published, mine); const n = Object.keys(mine).length; setSave(n ? n + " start correction" + (n > 1 ? "s" : "") + " of yours, kept in this browser" : "", "ok"); }
+    if (cloud) { ann = Object.assign({}, published, mine); setSave(mineNote(), "ok"); }
     else { ann = published; mine = {}; try { localStorage.setItem(LS, JSON.stringify(ann)); } catch (e) {} setSave("Connected to the local server: corrections are saved to the project files", "ok"); }
   } catch (e) { ann = mine; setSave("No server: corrections are kept in this browser only", "warn"); }
+  resetMaps();
 }
 async function saveAnn(r, status, extra) {
   const rec = Object.assign({status, pred: defStart(r)}, extra || {});
   if (cloud) {
     if (status === "reset") delete mine[r.bib]; else mine[r.bib] = Object.assign({}, rec, {saved: new Date().toISOString()});
     try { localStorage.setItem(LS, JSON.stringify(mine)); } catch (e) {}
-    ann = Object.assign({}, published, mine); mapCache = {}; renderAll();
+    ann = Object.assign({}, published, mine); resetMaps(); renderAll();
     setSave(lab(r.bib) + ": " + (status === "reset" ? "back to the published start" : "start saved in this browser"), "ok"); return;
   }
   if (status === "reset") delete ann[r.bib]; else ann[r.bib] = Object.assign({}, rec, {saved: new Date().toISOString()});
   try { localStorage.setItem(LS, JSON.stringify(ann)); } catch (e) {}
-  mapCache = {}; renderAll();
+  resetMaps(); renderAll();
   try {
     const res = await fetch("api/annotations", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({bib: r.bib}, rec))});
     if (!res.ok) throw new Error(res.status);
     setSave(lab(r.bib) + ": " + (status === "reset" ? "back to the computed start" : "saved") + " (analysis/data/sg_start_annotations.json)", "ok");
   } catch (e) { setSave(lab(r.bib) + ": no local server, the correction is kept in this browser", "warn"); }
 }
+
+/* ---- landmarks added or set by hand: kept in this browser, laid over what the program found ---- */
+function loadMarks() {
+  try { const d = JSON.parse(localStorage.getItem(LSM) || "null");
+    if (d && Array.isArray(d.added) && d.hits && typeof d.hits === "object")
+      myMarks = {seq: +d.seq || d.added.length, added: d.added.filter(u => u && u.id && BY[u.bib] && isFinite(u.pos) && isFinite(u.t)), hits: d.hits};
+  } catch (e) {}
+  Object.keys(myMarks.hits).forEach(id => { const q = myMarks.hits[id]; if (!q || typeof q !== "object") { delete myMarks.hits[id]; return; }
+    Object.keys(q).forEach(b => { if (!BY[b] || !q[b] || !isFinite(q[b].t)) delete q[b]; }); });
+}
+function saveMarks() {                               // false when the browser refuses to store it (private window, storage full)
+  const put = () => { try { localStorage.setItem(LSM, JSON.stringify(myMarks)); return true; } catch (e) { return false; } };
+  if (put()) return true;
+  Object.values(myMarks.hits).forEach(q => Object.values(q).forEach(h => { delete h.img; }));   // out of room: keep the marks, drop the small pictures
+  if (put()) return true;
+  myMarks.added.forEach(u => { u.img = ""; }); return put();
+}
+function grab(x, w) {                                // a small picture of the frame on screen, so the landmark can be shown later
+  try { if (x.readyState < 2 || !x.videoWidth) return ""; const c = document.createElement("canvas"); c.width = w; c.height = Math.round(w * x.videoHeight / x.videoWidth);
+    c.getContext("2d").drawImage(x, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.72); } catch (e) { return ""; }
+}
+function marksChanged(txt) {
+  const kept = saveMarks(); resetMaps(); renderAll();
+  setSave(txt + (kept ? " Kept in this browser." : " This browser refused to store it: it is lost when the page is reloaded."), kept ? "ok" : "warn");
+}
+function addMark(P, name) {                          // the frame on screen becomes a new landmark
+  const r = P.run, Tv = +P.T().toFixed(3), id = "U" + (++myMarks.seq);
+  myMarks.added.push({id, label: name || "", bib: r.bib, t: Tv, pos: +posOf(r, Tv).toFixed(3), img: grab(P.v, 320), saved: new Date().toISOString()});
+  myMarks.hits[id] = {}; myMarks.hits[id][r.bib] = {t: Tv};
+  selId = id; marksChanged("Landmark " + id + " added from " + lab(r.bib) + ": it is now on every athlete's track."); return id;
+}
+function setHit(k, P) {                              // the frame on screen is where this athlete passes landmark k
+  const r = P.run, Tv = +P.T().toFixed(3); if (!myMarks.hits[k.id]) myMarks.hits[k.id] = {};
+  myMarks.hits[k.id][r.bib] = {t: Tv, img: grab(P.v, 160)};
+  marksChanged(k.id + " set for " + lab(r.bib) + " at " + (Tv - startOf(r)).toFixed(2) + " s after the start.");
+}
+function dropHit(id, r) {
+  const q = myMarks.hits[id]; if (!q) return; delete q[r.bib]; if (!Object.keys(q).length) delete myMarks.hits[id];
+  marksChanged("Your mark of " + id + " for " + lab(r.bib) + " is removed.");
+}
+function dropMark(id) { myMarks.added = myMarks.added.filter(u => u.id !== id); delete myMarks.hits[id]; if (selId === id) selId = null; marksChanged("Landmark " + id + " is deleted."); }
 
 /* ================= clip loading ================= */
 // A player starts by streaming its clip, so a picture appears at once and any place can be reached. In parallel
@@ -476,17 +576,18 @@ function makePlayer(key, label) {
   const mk = (txt, title, cls) => { const b = H("button", "btn" + (cls ? " " + cls : ""), txt); b.type = "button"; if (title) b.title = title; row.appendChild(b); return b; };
   const bPre = mk("⏮ Start", "Jump to 2 s before the start"), bB01 = mk("◀◀", "Back 0.1 s (Shift+←)"), bB1 = mk("◀", "Back 1 frame (←)"), bPlay = mk("▶ Play", "Space"),
         bF1 = mk("▶", "Forward 1 frame (→)"), bF01 = mk("▶▶", "Forward 0.1 s (Shift+→)"), bMute = mk("🔇 Muted", "Turn this video's sound on or off"),
-        bZoom = mk("🔍 Zoom on start", "Show only the seconds around the start on the bar, for precise dragging"), bPick = mk("📌 Mark this moment", "Save this frame as a landmark and look for the same place in the other runs", "pickBtn");
+        bZoom = mk("🔍 Zoom on start", "Show only the seconds around the start on the bar, for precise dragging"), bPick = mk("📌 Add landmark", "Save the frame on screen as a new landmark. It appears in the picture row and on every athlete's track", "pickBtn"),
+        bHere = mk("📍 Set landmark here", "", "hereBtn"); bHere.disabled = true;
   const read = H("span", "read num"); right.insertBefore(read, right.firstChild); el.appendChild(row);
   const pick = H("div", "row pick"); pick.hidden = true;
-  const pin = H("input"); pin.type = "text"; pin.placeholder = "Name this moment (optional)"; pin.maxLength = 60; pin.setAttribute("aria-label", "Moment name");
+  const pin = H("input"); pin.type = "text"; pin.placeholder = "Name this place, for example: compression before the jump"; pin.maxLength = 60; pin.setAttribute("aria-label", "Landmark name");
   const pOk = H("button", "btn pri", "Save"), pNo = H("button", "btn", "Cancel"), pMsg = H("span", "read"); pOk.type = pNo.type = "button";
   pick.appendChild(pin); pick.appendChild(pOk); pick.appendChild(pNo); pick.appendChild(pMsg); el.appendChild(pick);
   const srow = H("div", "row startRow"), stxt = H("span", "txt"); srow.appendChild(stxt); srow.appendChild(H("span", "sp"));
   const mk2 = (txt, cls, title) => { const b = H("button", "btn " + (cls || ""), txt); b.type = "button"; if (title) b.title = title; srow.appendChild(b); return b; };
   const bOk = mk2("✓ Start is right", "okb", "The start shown here is correct"), bSet = mk2("Set start here", "pri", "Use the frame on screen as the start (Enter)"), bUn = mk2("Not visible", "", "The start gate cannot be seen in the picture"), bRe = mk2("Reset", "", "Go back to the computed start");
   el.appendChild(srow);
-  const P = {key, el, v, run: null, zoom: false, sc: {}, last: {}, clip: null, src: "", onBlob: false, pendT: null, lastT: null, swap: null, swapTok: 0, seekAt: 0, seekMs: 0, busyAt: 0, fixAt: 0, pullAt: 0};
+  const P = {key, el, v, run: null, zoom: false, sc: {}, last: {}, clip: null, src: "", onBlob: false, pendT: null, lastT: null, swap: null, swapTok: 0, seekAt: 0, seekMs: 0, busyAt: 0, fixAt: 0, pullAt: 0, tries: 0};
   P.frame = () => Math.floor(v.currentTime * FPS + 1e-6);
   P.T = () => P.run.clip_start + P.frame() / FPS;
   P.elapsed = () => P.T() - startOf(P.run);
@@ -499,7 +600,7 @@ function makePlayer(key, label) {
     v.src = src;
   };
   P.load = (run, Tv) => {
-    const e = clipOf(run), was = P.clip; P.run = run; P.clip = e; e.used = performance.now(); msg.hidden = true; if (sel) sel.value = run.bib;
+    const e = clipOf(run), was = P.clip; P.run = run; P.clip = e; e.used = performance.now(); msg.hidden = true; P.tries = 0; if (sel) sel.value = run.bib;
     if (was !== e) { P.swapTok++; P.lastT = null; stopClip(was); }
     const T0 = Tv == null ? startOf(run) - 2 : Tv, done = e.state === "done", src = done ? e.blobUrl : e.url;
     if (P.src !== src) P.point(src, done, T0); else P.seekT(T0);
@@ -573,6 +674,12 @@ function makePlayer(key, label) {
       stxt.appendChild(H("span", "warnTxt", msg));
     } else if (softOff(r)) stxt.appendChild(H("span", "softTxt", " ⚠ " + Math.abs(dlm).toFixed(1) + " s " + (dlm > 0 ? "later" : "earlier") + " than the landmarks suggest"));
     bZoom.className = "btn" + (P.zoom ? " on" : ""); bMute.textContent = v.muted ? "🔇 Muted" : "🔊 Sound on"; bMute.className = "btn" + (v.muted ? "" : " on");
+    const kSel = selId && selId !== "S" ? markById(selId) : null, own = !!kSel && kSel.mine && kSel.src === r.bib, has = !!kSel && !!myHit(kSel.id, r.bib);
+    bHere.disabled = !kSel || own;                   // with a landmark selected, its place for this athlete can be set by hand (not on the athlete it was defined on)
+    bHere.textContent = kSel ? (has ? "📍 Move " : "📍 Set ") + kSel.id + " here" : "📍 Set landmark here"; bHere.className = "btn hereBtn" + (has ? " on" : "");
+    bHere.title = !kSel ? "Select a landmark picture first. This button then sets its place for this athlete to the frame on screen."
+      : own ? kSel.id + " was defined on this athlete. To move it, delete it and add it again."
+      : "Use the frame on screen as the place of " + kSel.id + (kSel.name && kSel.name !== kSel.id ? " (" + kSel.name + ")" : "") + " for " + who(r) + ". Kept in this browser.";
     P.drawScrub();
   };
   P.range = () => { const r = P.run; if (!P.zoom) return [r.clip_start, r.clip_start + r.clip_dur];
@@ -586,8 +693,8 @@ function makePlayer(key, label) {
     const st = startOf(r), span = b - a, step = P.zoom ? (span > 14 ? 2 : 1) : 10;
     for (let e = Math.ceil((a - st) / step) * step; st + e <= b; e += step) { const xx = x(st + e); S(svg, "line", {x1: xx, x2: xx, y1: 24, y2: 28, class: "tk"}); T(svg, xx, 38, (e > 0 ? "+" : "") + e + "s", "tkl", "middle"); }
     marks().forEach(k => { const h = k.hits[r.bib]; if (!h || h.t < a || h.t > b) return;
-      if (k.kind === "moment") { const xx = x(h.t); S(svg, "path", {d: "M" + xx + " 8l4 4l-4 4l-4-4z", class: "mo"}); }
-      else S(svg, "line", {x1: x(h.t), x2: x(h.t), y1: 12, y2: 28, class: "lm" + (k.id === selId ? " sel" : ""), "stroke-dasharray": good(h) ? "" : "2 2"}); });
+      if (k.kind === "moment") { const xx = x(h.t); S(svg, "path", {d: "M" + xx + " 8l4 4l-4 4l-4-4z", class: "mo" + (good(h) ? "" : " maybe")}); }
+      else S(svg, "line", {x1: x(h.t), x2: x(h.t), y1: 12, y2: 28, class: "lm" + (h.by === "you" ? " you" : "") + (k.id === selId ? " sel" : ""), "stroke-dasharray": good(h) ? "" : "2 2"}); });
     const d = defStart(r);
     if (d >= a && d <= b) { S(svg, "line", {x1: x(d), x2: x(d), y1: 6, y2: 30, class: "pred"}); if (P.zoom) T(svg, x(d), 8, "computed", "lab p", "middle"); }
     const rp = replayAt(r);
@@ -666,15 +773,20 @@ function makePlayer(key, label) {
   pNo.addEventListener("click", () => { pick.hidden = true; });
   pin.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); pOk.click(); } if (ev.key === "Escape") pNo.click(); ev.stopPropagation(); });
   pOk.addEventListener("click", async () => {
-    pMsg.textContent = "Looking for the same place in the other runs…"; pOk.disabled = true;
-    try {
-      const res = await fetch("api/moments", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({bib: P.run.bib, t: +P.T().toFixed(3), label: pin.value.trim(), by: "user"})});
-      const d = await res.json(); if (!res.ok || !d.moment) throw new Error(d.error || res.status);
-      moments.push(d.moment); pick.hidden = true; selId = d.moment.id; renderAll();
-      const k = markById(selId); setSave("Saved moment " + d.moment.id + ": found in " + k.nOk + " runs" + (k.nMaybe ? ", " + k.nMaybe + " more unsure" : ""), "ok");
-    } catch (e) { pMsg.textContent = "Not saved: " + e.message; }
-    pOk.disabled = false;
+    const name = pin.value.trim();
+    if (!P.run || v.readyState < 1) { pMsg.textContent = "The video is still loading."; return; }
+    if (!cloud) {                                    // with the local server: it also looks for the same picture in the other runs
+      pMsg.textContent = "Looking for the same place in the other runs…"; pOk.disabled = true;
+      try {
+        const res = await fetch("api/moments", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({bib: P.run.bib, t: +P.T().toFixed(3), label: name, by: "user"})});
+        const d = await res.json(); if (!res.ok || !d.moment) throw new Error(d.error || res.status);
+        moments.push(d.moment); resetMaps(); pick.hidden = true; pOk.disabled = false; selId = d.moment.id; renderAll();
+        const k = markById(selId); setSave("Saved landmark " + d.moment.id + ": found in " + k.nOk + " runs" + (k.nMaybe ? ", " + k.nMaybe + " more unsure" : ""), "ok"); return;
+      } catch (e) { pOk.disabled = false; }           // no answer from a server: keep the landmark in this browser instead
+    }
+    pick.hidden = true; addMark(P, name);
   });
+  bHere.addEventListener("click", () => { const k = selId && selId !== "S" ? markById(selId) : null; if (!k || !P.run || v.readyState < 1) return; v.pause(); setHit(k, P); });
   bOk.addEventListener("click", () => { const r = P.run; if (startInfo(r).kind === "lm") saveAnn(r, "corrected", {start: +defStart(r).toFixed(3), note: "confirmed landmark estimate"}); else saveAnn(r, "ok"); });
   bSet.addEventListener("click", () => saveAnn(P.run, "corrected", {start: +P.T().toFixed(3)}));
   bUn.addEventListener("click", () => saveAnn(P.run, "unseen"));
@@ -682,17 +794,21 @@ function makePlayer(key, label) {
   ldBtn.addEventListener("click", () => { const e = P.clip; P.pullAt = 0; if (e) { if (e.state === "error") e.state = "idle"; pullClip(e); } ldBtn.blur(); });
   function wire(x) {                                 // media events count only while `x` is the element on screen
     const on = (name, f) => x.addEventListener(name, () => { if (x === v) f(); });
-    on("loadedmetadata", () => { if (P.pendT != null) { const t = P.pendT; P.pendT = null; P.seekT(t); } });
+    on("loadedmetadata", () => { P.tries = 0; msg.hidden = true; if (P.pendT != null) { const t = P.pendT; P.pendT = null; P.seekT(t); } });
     on("play", () => { bPlay.textContent = "⏸ Pause"; const o = other(P); if (link !== "off" && active === P && o && o.run) o.v.play().catch(() => {}); });
     on("pause", () => { bPlay.textContent = "▶ Play"; const o = other(P); if (link !== "off" && active === P && o && o.run) { o.v.pause(); follow(P, true); } });
     on("seeking", () => { P.seekAt = performance.now(); });
     on("seeked", () => { if (P.seekAt) { const ms = performance.now() - P.seekAt; P.seekAt = 0; P.seekMs = P.seekMs ? 0.5 * P.seekMs + 0.5 * ms : ms; } if (active === P) follow(P, true); });
     on("error", () => {
-      if (P.onBlob && P.clip) { const e = P.clip; e.bad = true; e.state = "error"; e.err = "the downloaded video cannot be opened"; P.point(e.url, false, P.lastT == null ? startOf(P.run) - 2 : P.lastT); return; }   // back to streaming
-      msg.hidden = false; msg.textContent = "This video cannot be opened. Reload the page; if it still fails, the clip is missing on the server."; });
+      const run = P.run, e = P.clip, keep = P.pendT != null ? P.pendT : P.lastT == null ? startOf(run) - 2 : P.lastT;
+      if (P.onBlob && e) { e.bad = true; e.state = "error"; e.err = "the downloaded video cannot be opened"; P.point(e.url, false, keep); return; }   // back to streaming
+      const again = () => { if (P.run === run && x === v && v.error) P.point(e.url, false, keep); };
+      if (P.tries < 3) { const n = ++P.tries; msg.hidden = false; msg.textContent = "Connection problem. Trying again…"; setTimeout(again, 600 * n * n); return; }   // a hiccup on the way: again after 0.6, 2.4 and 5.4 s
+      msg.hidden = false; msg.textContent = ""; msg.appendChild(H("span", "", "This video could not be loaded."));
+      const b = H("button", "btn", "Try again"); b.type = "button"; b.addEventListener("click", () => { P.tries = 0; msg.textContent = "Trying again…"; again(); }); msg.appendChild(b); });
   }
   wire(v);
-  [bPre, bB01, bB1, bPlay, bF1, bF01, bMute, bZoom, bOk, bSet, bUn, bRe].forEach(b => b.addEventListener("pointerup", () => b.blur()));
+  [bPre, bB01, bB1, bPlay, bF1, bF01, bMute, bZoom, bHere, bOk, bSet, bUn, bRe].forEach(b => b.addEventListener("pointerup", () => b.blur()));
   $("#monitors").appendChild(el);
   return P;
 }
@@ -730,16 +846,16 @@ function rowsNow() {
   return rs;
 }
 function renderHeads() {
-  const box = $("#heads"); box.textContent = "";
+  const box = $("#heads"); box.textContent = ""; const kSel = selId && selId !== "S" ? markById(selId) : null;   // with a landmark selected, a click opens the athlete at that place
   rowsNow().forEach(r => {
     const b = H("button", "rh" + (players.A && players.A.run === r ? " A" : "") + (players.B && players.B.run === r ? " B" : "")); b.type = "button";
     const si = startInfo(r), [lab, cls] = conflict(r) ? ["conflict", "bad"] : softOff(r) ? [KIND[si.kind][0] + " ⚠", "warn"] : KIND[si.kind];
-    b.title = who(r) + " · start: " + KIND_LONG[si.kind] + (conflict(r) || softOff(r) ? "; " + sgn(lmDiff(r), 1) + " s from the landmark estimate" : "") + " · click: left video, Shift+click: right video";
+    b.title = who(r) + " · start: " + KIND_LONG[si.kind] + (conflict(r) || softOff(r) ? "; " + sgn(lmDiff(r), 1) + " s from the landmark estimate" : "") + " · click: left video, Shift+click: right video" + (kSel && kSel.hits[r.bib] ? " · opens at " + kSel.id : "");
     b.appendChild(H("span", "bib", String(r.bib)));
     b.appendChild(H("span", "nm", (short(r) || (r.note != null ? r.note : (r.score_full < 0.5 ? "may not have finished" : ""))) + (r.nsa ? " " + r.nsa : "")));
     b.appendChild(H("span", "st", r.official ? (r.bib === REFBIB || !TREF ? mmss(r.official) : sgn(r.official - TREF)) : r.status ? r.status : fmtV(si.t).slice(0, -1)));
     b.appendChild(H("span", "chip " + cls, lab));
-    b.addEventListener("click", ev => { const P = ev.shiftKey ? players.B : players.A; setActive(P); P.load(r); });
+    b.addEventListener("click", ev => { const P = ev.shiftKey ? players.B : players.A; setActive(P); if (kSel && kSel.hits[r.bib]) jumpTo(kSel, r, P); else P.load(r); });
     box.appendChild(b);
   });
 }
@@ -753,13 +869,15 @@ function drawRuler() {
   items.forEach((k, i) => { const row = i % 2; let px = clamp(x(k.pos) - TW / 2, 0, W - TW); const prev = rowsX[row][rowsX[row].length - 1]; if (prev && px < prev.px + TW + 3) px = prev.px + TW + 3; rowsX[row].push({k, px}); });
   rowsX.forEach(row => { for (let i = row.length - 1; i >= 0; i--) { const lim = (i === row.length - 1 ? W : row[i + 1].px) - TW - (i === row.length - 1 ? 0 : 3); if (row[i].px > lim) row[i].px = lim; } });
   rowsX.forEach((row, ri) => row.forEach(({k, px}) => {
-    const cv = k.start ? "" : k.nOk / NR >= 0.8 ? " c-hi" : k.nOk / NR >= 0.4 ? " c-mid" : " c-lo";       // how many runs have this landmark: green / orange dashed / grey frame
-    const top = ri === 0 ? 2 : 52, b = H("button", "th" + cv + (k.id === selId ? " sel" : "") + (k.kind === "moment" ? " mom" : "")); b.type = "button";
+    const cv = k.start || k.mine ? "" : k.nOk / NR >= 0.8 ? " c-hi" : k.nOk / NR >= 0.4 ? " c-mid" : " c-lo";       // how many runs have this landmark: green / orange dashed / grey frame
+    const top = ri === 0 ? 2 : 52, b = H("button", "th" + cv + (k.id === selId ? " sel" : "") + (k.kind === "moment" ? " mom" : "") + (k.mine ? " mine" : "")); b.type = "button";
     b.style.left = px + "px"; b.style.top = top + "px";
     if (k.start) { const nClose = RUNS.filter(r => ["wand", "side", "behind"].indexOf(viewOf(r)) >= 0).length;
       b.appendChild(H("div", "ph", "Start")); b.appendChild(H("span", "", "close-up " + nClose + "/" + NR)); b.title = "Start cameras: which athletes have a close-up of their start"; }
-    else { const im = H("img"); im.loading = "lazy"; im.alt = k.name; im.src = frameURL(k.src, k.tsrc, 160); b.appendChild(im);
-      b.appendChild(H("span", "", (k.kind === "moment" ? "📌" : "") + k.id + " " + k.nOk + "/" + NR)); b.title = k.id + (k.name && k.name !== k.id ? " " + k.name : "") + " · found in " + k.nOk + " of " + NR + " runs"; }
+    else { if (k.mine && !k.img) b.appendChild(H("div", "ph", "📌")); else { const im = H("img"); im.loading = "lazy"; im.alt = k.name; im.src = k.img || frameURL(k.src, k.tsrc, 160); b.appendChild(im); }
+      b.appendChild(H("span", "", (k.kind === "moment" ? "📌" : "") + k.id + " " + (k.mine ? k.nYou : k.nOk) + "/" + NR));
+      b.title = k.id + (k.name && k.name !== k.id ? " " + k.name : "") + (k.mine ? " · added by you · set by hand for " + k.nYou + " of " + NR + " athletes, estimated for the others"
+        : " · found in " + k.nOk + " of " + NR + " runs" + (k.nYou ? ", " + k.nYou + " of them set by you" : "")); }
     b.addEventListener("click", () => { selId = selId === k.id ? null : k.id; renderAll(); if (selId) $("#detail").scrollIntoView({block: "nearest", behavior: "smooth"}); });
     box.appendChild(b);
     S(svg, "path", {d: "M" + (px + TW / 2) + " " + (top + 47) + "L" + x(k.pos) + " 117", stroke: k.id === selId ? "var(--accent)" : "var(--line)", "stroke-width": k.id === selId ? 2 : 1, fill: "none"});
@@ -784,10 +902,10 @@ function drawTracks() {
     if (r.official) S(svg, "rect", {x: x(r.official) - 3.5, y: y - 3.5, width: 7, height: 7, class: "fin"});
     ks.forEach(k => {
       const h = k.hits[r.bib]; if (!h) return; const e = h.t - st; if (e < X0 || e > X1) return; const xx = x(e), sel = k.id === selId;
-      const cls = (k.kind === "moment" ? "mo" : "hit") + (good(h) ? "" : " maybe") + (sel ? " sel" : "");
+      const cls = (k.kind === "moment" ? "mo" : "hit") + (good(h) ? "" : " maybe") + (h.by === "you" ? " you" : "") + (sel ? " sel" : "");
       const node = k.kind === "moment" ? S(svg, "path", {d: "M" + xx + " " + (y - 5) + "l5 5l-5 5l-5-5z", class: cls}) : S(svg, "circle", {cx: xx, cy: y, r: sel ? 5 : 3.5, class: cls});
       if (sel) iso.push(xx.toFixed(1) + "," + y);
-      node.addEventListener("pointerenter", ev => { const o = players.B.run, ho = o && k.hits[o.bib]; const lines = [k.id + (k.name && k.name !== k.id ? " " + k.name : ""), who(r) + ": " + e.toFixed(2) + " s" + (good(h) ? "" : " (unsure)")];
+      node.addEventListener("pointerenter", ev => { const o = players.B.run, ho = o && k.hits[o.bib]; const lines = [k.id + (k.name && k.name !== k.id ? " " + k.name : ""), who(r) + ": " + e.toFixed(2) + " s" + (h.by === "you" ? " (set by you)" : h.cls === "est" ? " (estimated from the neighbouring landmarks)" : good(h) ? "" : " (unsure)")];
         if (o && o !== r && ho) lines.push("vs " + lab(o.bib) + " " + sgn(e - (ho.t - startOf(o))) + " s (one landmark: about ±0.3 s)"); lines.push("Click: both videos jump here"); showTip(ev, lines); });
       node.addEventListener("pointerleave", () => tip.classList.remove("on"));
       node.addEventListener("click", () => jumpTo(k, r));
@@ -797,7 +915,7 @@ function drawTracks() {
   const mkPh = cls => S(svg, "line", {x1: 0, x2: 0, y1: 0, y2: 0, class: cls, visibility: "hidden", "pointer-events": "none"});
   tl = {x, rs, phA: mkPh("phA"), phB: mkPh("phB")};
   const cov = LM.landmarks.length ? LM.landmarks.length + " landmarks found automatically; timing error about ±" + (LM.noise_all || 0.3) + " s per landmark" : "";
-  $("#tlNote").textContent = cov + (moments.length ? " · " + moments.length + " hand-picked moment" + (moments.length > 1 ? "s" : "") : "");
+  const nh = moments.length + myMarks.added.length; $("#tlNote").textContent = cov + (nh ? " · " + nh + " added by hand" : "");
 }
 function paintHeads() {
   [["A", "phA"], ["B", "phB"]].forEach(([k, ph]) => { const P = players[k], el = tl[ph]; if (!el) return; const i = P.run ? tl.rs.indexOf(P.run) : -1;
@@ -805,19 +923,25 @@ function paintHeads() {
     const e = P.elapsed(); if (e < X0 || e > X1) { el.setAttribute("visibility", "hidden"); return; }
     const xx = tl.x(e); el.setAttribute("x1", xx); el.setAttribute("x2", xx); el.setAttribute("y1", i * RH + 1); el.setAttribute("y2", (i + 1) * RH - 1); el.setAttribute("visibility", "visible"); });
 }
-function jumpTo(k, r) {                              // both players to the same landmark
-  const h = k.hits[r.bib]; if (!h) return; const A = players.A, B = players.B, keep = link; link = "off";
-  if (B.run === r && A.run !== r) { B.v.pause(); B.seekT(h.t); const ha = A.run && k.hits[A.run.bib]; if (ha) { A.v.pause(); A.seekT(ha.t); } }
-  else { A.v.pause(); if (A.run !== r) A.load(r, h.t); else A.seekT(h.t); const hb = B.run && k.hits[B.run.bib]; if (hb && B.run !== r) { B.v.pause(); B.seekT(hb.t); } }
-  setTimeout(() => { link = keep; }, 400);
+let linkWas = null, linkTimer = 0;
+function jumpTo(k, r, P) {                           // athlete r at landmark k in player P (left, unless r is already on the right); the other player goes to the same landmark
+  const h = k.hits[r.bib]; if (!h) return; const A = players.A, B = players.B;
+  if (!P) P = B.run === r && A.run !== r ? B : A;
+  if (linkWas == null) linkWas = link; link = "off"; clearTimeout(linkTimer);       // the two jumps must not pull at each other
+  linkTimer = setTimeout(() => { link = linkWas; linkWas = null; }, 400);
+  const o = other(P), ho = o.run && o.run !== r && k.hits[o.run.bib];
+  P.v.pause(); if (P.run !== r) P.load(r, h.t); else P.seekT(h.t);
+  if (ho) { o.v.pause(); o.seekT(ho.t); }
   if (selId !== k.id) { selId = k.id; renderAll(); }
 }
 
 /* ================= detail panel ================= */
 function renderDetail() {
   const box = $("#detail"); box.textContent = ""; if (!selId) { box.hidden = true; return; } box.hidden = false;
-  const card = (r, Tv, txt, gapTxt, gcls, maybe, onClick) => { const c = H("button", "card" + (maybe ? " maybe" : "")); c.type = "button";
-    const im = H("img"); im.loading = "lazy"; im.alt = who(r); im.src = frameURL(r.bib, Tv, 240); c.appendChild(im);
+  // pic: nothing = the server's picture of that frame; "data:…" = a picture kept in this browser; any other text = no picture, the text is shown instead
+  const card = (r, Tv, txt, gapTxt, gcls, maybe, onClick, pic) => { const c = H("button", "card" + (maybe ? " maybe" : "")); c.type = "button";
+    if (pic && pic.slice(0, 5) !== "data:") c.appendChild(H("div", "noimg", pic));
+    else { const im = H("img"); im.loading = "lazy"; im.alt = who(r); im.src = pic || frameURL(r.bib, Tv, 240); c.appendChild(im); }
     const d = H("div"); d.appendChild(H("b", "", lab(r.bib) + " ")); d.appendChild(document.createTextNode(txt + " ")); if (gapTxt) d.appendChild(H("span", "g num " + gcls, gapTxt)); c.appendChild(d);
     c.addEventListener("click", onClick); return c; };
   if (selId === "S") {
@@ -833,26 +957,51 @@ function renderDetail() {
     return;
   }
   const k = markById(selId); if (!k) { selId = null; box.hidden = true; return; }
-  const head = H("div", "dHead"), im = H("img"); im.alt = k.name; im.src = frameURL(k.src, k.tsrc, 480); head.appendChild(im);
+  const head = H("div", "dHead");
+  if (!(k.mine && !k.img)) { const im = H("img"); im.alt = k.name; im.src = k.img || frameURL(k.src, k.tsrc, 480); head.appendChild(im); }
   const info = H("div"); info.appendChild(H("h3", "", (k.kind === "moment" ? "📌 " : "") + k.id + " · " + k.name));
-  info.appendChild(H("p", "", (k.kind === "moment" ? "Hand-picked moment (" + (k.by === "claude" ? "an example" : "marked by you") + "), taken from " : "Found automatically; the reference picture is from ") + lab(k.src) + "."));
-  info.appendChild(H("p", "", "Found in " + k.nOk + " of " + NR + " runs" + (k.nMaybe ? ", plus " + k.nMaybe + " unsure (dashed frame)" : "") + ". About " + k.pos.toFixed(1) + " s after the start." + (k.noise ? " Timing error of this landmark: about ±" + k.noise + " s." : "")));
+  if (k.mine) {
+    info.appendChild(H("p", "", "Added by you from " + lab(k.src) + ", " + (k.tsrc - startOf(BY[k.src])).toFixed(2) + " s after the start. Kept in this browser."));
+    info.appendChild(H("p", "", "Set by hand for " + k.nYou + " of " + NR + " athletes. For the others the place is estimated from the neighbouring landmarks (hollow marks), usually within about 0.3–0.6 s."));
+    info.appendChild(H("p", "", "To make it exact for another athlete: open the athlete, step to the same place, and press “📍 Set " + k.id + " here” under the video."));
+  } else {
+    info.appendChild(H("p", "", (k.kind === "moment" ? "Hand-picked moment (" + (k.by === "claude" ? "an example" : "marked by you") + "), taken from " : "Found automatically; the reference picture is from ") + lab(k.src) + "."));
+    info.appendChild(H("p", "", "Found in " + k.nOk + " of " + NR + " runs" + (k.nYou ? " (" + k.nYou + " set by you)" : "") + (k.nMaybe ? ", plus " + k.nMaybe + " unsure (dashed frame)" : "") + ". About " + k.pos.toFixed(1) + " s after the start." + (k.noise ? " Timing error of this landmark: about ±" + k.noise + " s." : "")));
+    info.appendChild(H("p", "", "Wrong or missing for one athlete? Open the athlete, step to this place, and press “📍 Set " + k.id + " here” under the video."));
+  }
   if (k.refCut) info.appendChild(H("p", "", "⚠ This moment sits on a camera cut, so the matches are not reliable."));
   if (k.note) info.appendChild(H("p", "", "⚠ " + k.note));
+  const yours = RUNS.filter(r => myHit(k.id, r.bib) && !(k.mine && r.bib === k.src));
+  if (yours.length) { const row = H("div", "mineList"); row.appendChild(H("span", "", "Set by you:"));
+    yours.forEach(r => { const x = H("button", "btn", lab(r.bib) + " ✕"); x.type = "button"; x.title = "Remove your mark for " + who(r); x.addEventListener("click", () => dropHit(k.id, r)); row.appendChild(x); });
+    info.appendChild(row); }
   const ref = players.B.run || BY[REFBIB], hr = k.hits[ref.bib];
-  info.appendChild(H("p", "muted", hr ? "Sorted by time. The gap is against " + lab(ref.bib) + " in the right video (positive = slower)." : lab(ref.bib) + " in the right video has no picture of this place, so no gap is shown."));
-  if (k.kind === "moment") { const del = H("button", "btn", "Delete this moment"); del.type = "button"; del.addEventListener("click", async () => {
+  info.appendChild(H("p", "muted", (hr ? "Sorted by time. The gap is against " + lab(ref.bib) + " in the right video (positive = slower)." : lab(ref.bib) + " in the right video has no picture of this place, so no gap is shown.")
+    + " Click an athlete here, or in the list on the left, to open that athlete at this place."));
+  if (k.mine) { const del = H("button", "btn", "Delete this landmark"); del.type = "button"; del.addEventListener("click", () => dropMark(k.id)); info.appendChild(del); }
+  else if (k.kind === "moment") { const del = H("button", "btn", "Delete this moment"); del.type = "button"; del.addEventListener("click", async () => {
       try { await fetch("api/moments", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({delete: k.id})}); } catch (e) {}
-      moments = moments.filter(m => m.id !== k.id); selId = null; renderAll(); }); info.appendChild(del); }
+      moments = moments.filter(m => m.id !== k.id); selId = null; resetMaps(); renderAll(); }); info.appendChild(del); }
   head.appendChild(info); box.appendChild(head);
   const found = RUNS.filter(r => k.hits[r.bib]).sort((a, b) => (k.hits[a.bib].t - startOf(a)) - (k.hits[b.bib].t - startOf(b)));
+  const gapOf = (r, e) => { if (!hr || r === ref) return ["", ""]; const d = e - (hr.t - startOf(ref)); return [sgn(d), d > 0.05 ? "pos" : d < -0.05 ? "neg" : ""]; };
+  const plain = cloud ? found.filter(r => k.hits[r.bib].cls === "est") : [];     // the hosted site has no picture of an estimated place: those go into a compact list
   const g = H("div", "cards");
-  found.forEach(r => { const h = k.hits[r.bib], e = h.t - startOf(r); let gt = "", gc = "";
-    if (hr && r !== ref) { const d = e - (hr.t - startOf(ref)); gt = sgn(d); gc = d > 0.05 ? "pos" : d < -0.05 ? "neg" : ""; }
-    g.appendChild(card(r, h.t, e.toFixed(2) + " s", gt, gc, !good(h), () => jumpTo(k, r))); });
-  box.appendChild(g);
+  found.filter(r => plain.indexOf(r) < 0).forEach(r => { const h = k.hits[r.bib], e = h.t - startOf(r), you = h.by === "you", est = h.cls === "est", [gt, gc] = gapOf(r, e);
+    const c = card(r, h.t, e.toFixed(2) + " s" + (you ? " ✓" : est ? " ≈" : ""), gt, gc, !good(h), () => jumpTo(k, r), you ? (h.img || "set by you") : null);
+    if (you) { c.classList.add("you"); c.title = "Set by you"; } else if (est) c.title = "Estimated from the neighbouring landmarks";
+    g.appendChild(c); });
+  if (g.childNodes.length) box.appendChild(g);
+  if (plain.length) {
+    box.appendChild(H("div", "grp", "Estimated from the neighbouring landmarks (no picture): " + plain.length + " of " + NR + " athletes. Click one to open the athlete at this place."));
+    const l = H("div", "estList");
+    plain.forEach(r => { const h = k.hits[r.bib], e = h.t - startOf(r), [gt, gc] = gapOf(r, e), b = H("button", "btn"); b.type = "button";
+      b.appendChild(H("b", "", lab(r.bib))); b.appendChild(document.createTextNode(" " + e.toFixed(2) + " s ≈ ")); if (gt) b.appendChild(H("span", "g num " + gc, gt));
+      b.title = who(r) + ": estimated from the neighbouring landmarks"; b.addEventListener("click", () => jumpTo(k, r)); l.appendChild(b); });
+    box.appendChild(l);
+  }
   const miss = RUNS.filter(r => !k.hits[r.bib]).map(r => r.bib);
-  if (miss.length) box.appendChild(H("p", "muted", "Not found (the broadcast used another camera, or the athlete did not get this far): " + miss.map(lab).join(", ")));
+  if (miss.length) box.appendChild(H("p", "muted", (k.mine ? "No estimate (the athlete did not get this far, or the clip does not cover it): " : "Not found (the broadcast used another camera, or the athlete did not get this far): ") + miss.map(lab).join(", ")));
 }
 
 /* ================= wiring ================= */
@@ -886,16 +1035,28 @@ new ResizeObserver(() => { const w = $("#tracks").clientWidth; if (w === lastW) 
 /* ================= guide ================= */
 // A short tour over the real page: each step lights up the part it talks about. It opens on the first visit;
 // the "? Guide" button brings it back. Arrow keys and a sideways swipe move between steps.
+const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+let tourK = null;
+function tourMark() {                                // the landmark the guide clicks as an example: one that both athletes on screen have
+  const A = players.A.run, B = players.B.run, ks = marks().filter(k => k.kind === "auto" && A && B && good(k.hits[A.bib]) && good(k.hits[B.bib]));
+  return ks.find(k => k.id === SG.tour_mark) || ks.slice().sort((x, y) => y.nOk - x.nOk)[0] || null;
+}
 const TOUR = [
-  {t: "Compare two runs, side by side", wide: true, h: "<p class='big'>Pick two athletes, play their runs together, and see where time is won or lost.</p><ul><li><b>Right video</b>: the fastest run. <b>Left video</b>: the athlete you choose.</li><li>The box in the corner of each video shows the time, the gap to the other athlete and the pace.</li><li>Every number says where it comes from: the official results, or an estimate from the video.</li></ul><p class='muted'>This guide takes about a minute. The <b>? Guide</b> button brings it back at any time.</p>"},
+  {t: "Two runs, side by side", wide: true, sel: "#monitors", h: "<p class='big'>Watch two athletes on the same course at the same time, and see where time is won or lost.</p><ul><li><b>Right video</b>: the fastest run, as the benchmark. <b>Left video</b>: the athlete you choose.</li><li>The two videos <b>play together</b> and stay at the same place on the course.</li><li>The box in the corner of each video shows the time, the gap to the other athlete and the pace.</li></ul><p class='muted'>Nine short steps. The <b>? Guide</b> button brings this back at any time.</p>"},
   {t: "1 · Pick two athletes", sel: "#monitors .plHead", h: "<p>Each video has its own menu at the top right. Choose the athlete there.</p><ul><li><b>Right</b> starts with the fastest run, so there is always a benchmark.</li><li><b>Left</b> is your athlete.</li><li>Or click a name in the list at the bottom: a click loads it on the left, <span class='kbd'>Shift</span>+click on the right.</li></ul>"},
   {t: "2 · Read the box in the corner", sel: "#plA .ov", h: "<ul><li><b>Time</b>: seconds since this athlete left the start gate.</li><li><b>vs Bib …</b>: the gap to the athlete in the other video <i>at this same place on the course</i>. <span class='g pos'>Red, +</span> means behind. <span class='g neg'>Green, −</span> means ahead.</li><li><b>Pace here</b>: faster or slower than the other athlete over the last few seconds of course.</li><li><b>Speed</b>: the official speed-trap value, in races that have one.</li></ul><p class='muted'>Gap and pace are estimates from the video: usually within about 0.3 s, and up to about 0.6 s where landmarks are far apart. The official time and average speed next to the name are exact.</p>"},
   {t: "3 · Play the two runs together", sel: "#linkSeg", also: "#plA .row:not(.pick):not(.startRow)", h: "<ul><li><b>Linked · same place</b> keeps both videos at the same spot on the course, so you see both athletes in the same turn.</li><li><b>Linked · same time</b> shows both at the same time after their start, so the gap shows as distance.</li><li><span class='kbd'>Space</span> plays or pauses. <span class='kbd'>←</span> <span class='kbd'>→</span> step one frame; with <span class='kbd'>Shift</span>, 0.1 s.</li><li>Drag the bar under a video to move through the run. The video you touched last leads, the other follows.</li></ul>"},
-  {t: "4 · Landmarks, and how far to trust them", sel: ".ruler", h: "<p>A landmark is a place on the course that the program recognised in many runs. The pictures above the timeline are the landmarks. The number under each one says in how many runs it was found, for example <b>58/64</b>.</p><ul class='covL'><li><i class='cv hi'></i><b>Green, solid frame</b>: found in 80% of runs or more. Comparisons here are well supported.</li><li><i class='cv mid'></i><b>Orange, dashed frame</b>: found in 40–80%. Check that both of your athletes have it.</li><li><i class='cv lo'></i><b>Grey frame</b>: found in fewer than 40%. Treat gaps here with care.</li></ul><p>Click a picture to see every athlete at that place, sorted by time. Click a dot on an athlete's track to jump both videos there.</p>"},
-  {t: "5 · Check a start, and correct it", sel: "#plA .startRow", h: "<p>Every time on this page counts from the start, so a wrong start shifts everything for that athlete.</p><ol><li>Press <b>⏮ Start</b>, then <b>🔍 Zoom on start</b>.</li><li>Step with <span class='kbd'>←</span> <span class='kbd'>→</span> to the frame where the athlete pushes through the gate.</li><li>Press <b>Set start here</b>. Times, gaps and the timeline update at once.</li></ol><p><b>✓ Start is right</b> confirms a start without changing it. <b>Reset</b> goes back. The small label says where a start comes from: <span class='chip ok'>clock</span> broadcast clock, <span class='chip auto'>auto</span> computed, <span class='chip warn'>estimated</span> please check, <span class='chip ok'>set by you</span>.</p><p class='muted'>On this site your corrections are kept in this browser only.</p>"},
-  {t: "6 · Loading, and where the details are", sel: "#plA .ld", also: "#reportLink, #helpBtn", h: "<ul><li>The strip under each video shows the download. After <b>✓ Fully downloaded</b>, jumps and frame steps are instant. Before that the video may stutter.</li><li><b>Detailed report</b> has the method, the benchmark against official times, the known limits, and what frame-by-frame AI reading would add and cost.</li><li><b>? Guide</b> brings this guide back.</li></ul>"}
+  {t: "4 · Landmarks: places on the course", sel: ".ruler", h: "<p>A landmark is a place on the course that the program recognised in many runs. The pictures above the timeline are the landmarks, in course order. The number under each one says in how many runs it was found, for example <b>58/64</b>.</p><ul class='covL'><li><i class='cv hi'></i><b>Green, solid frame</b>: found in 80% of runs or more. Comparisons here are well supported.</li><li><i class='cv mid'></i><b>Orange, dashed frame</b>: found in 40–80%. Check that both of your athletes have it.</li><li><i class='cv lo'></i><b>Grey frame</b>: found in fewer than 40%. Treat gaps here with care.</li></ul><p>Next: what a click on a landmark does.</p>"},
+  {t: "5 · Click a landmark, then an athlete", sel: "#monitors",
+   enter: () => { const k = tourMark(); tourK = k ? k.id : null; if (k) { setActive(players.A); jumpTo(k, players.A.run, players.A); } },
+   h: () => { const k = tourK && markById(tourK), nm = k ? "<b>" + esc(k.id) + "</b>" + (k.name && k.name !== k.id ? " (" + esc(k.name) + ")" : "") : "";
+     return (k ? "<p>We just clicked the landmark " + nm + " for you. <b>Both videos jumped to that place</b>: each athlete at the same spot on the course.</p>" : "")
+       + "<p>You do it in two clicks:</p><ol><li><b>Click a landmark picture</b> above the timeline. It gets a blue ring, and a panel below the timeline lists every athlete at that place, fastest first.</li><li><b>Then click an athlete</b>, in that panel or in the list on the left. The athlete opens in the left video at this place (<span class='kbd'>Shift</span>+click: in the right video), and the other video goes to the same place.</li></ol><p class='muted'>A click on a dot in an athlete's track does both at once.</p>"; }},
+  {t: "6 · Add your own landmark", sel: "#plA .row:not(.pick):not(.startRow)", h: "<p>Is the place you care about not among the landmarks? Add it.</p><ol><li>Pause on the frame. Step with <span class='kbd'>←</span> <span class='kbd'>→</span> until it is exact.</li><li>Press <b>📌 Add landmark</b> and give it a name, for example <i>compression before the jump</i>.</li><li>It appears in the picture row and on <b>every athlete's track</b>: a solid mark where you set it, hollow marks for the other athletes, placed by the neighbouring landmarks. Click it like any landmark to bring both videos there.</li><li>For an exact comparison, set it for the second athlete too: select the landmark, open the athlete, step to the same place and press <b>📍 Set … here</b>. The same button corrects an automatic landmark for one athlete.</li></ol><p class='muted'>Landmarks you add or set are kept in this browser only.</p>"},
+  {t: "7 · Check a start, and correct it", sel: "#plA .startRow", h: "<p>Every time on this page counts from the start, so a wrong start shifts everything for that athlete.</p><ol><li>Press <b>⏮ Start</b>, then <b>🔍 Zoom on start</b>.</li><li>Step with <span class='kbd'>←</span> <span class='kbd'>→</span> to the frame where the athlete pushes through the gate.</li><li>Press <b>Set start here</b>. Times, gaps and the timeline update at once.</li></ol><p><b>✓ Start is right</b> confirms a start without changing it. <b>Reset</b> goes back. The small label says where a start comes from: <span class='chip ok'>clock</span> broadcast clock, <span class='chip auto'>auto</span> computed, <span class='chip warn'>estimated</span> please check, <span class='chip ok'>set by you</span>.</p><p class='muted'>On this site your corrections are kept in this browser only.</p>"},
+  {t: "8 · Loading, and where the details are", sel: "#plA .ld", also: "#reportLink, #helpBtn", h: "<ul><li>The strip under each video shows the download. After <b>✓ Fully downloaded</b>, jumps and frame steps are instant. Before that the video may stutter.</li><li><b>Detailed report</b> has the method, the benchmark against official times, the known limits, and what frame-by-frame AI reading would add and cost.</li><li><b>? Guide</b> brings this guide back.</li></ul>"}
 ];
-const tourEl = $("#tour"), tHole = $("#tourHole"), tCard = $("#tourCard"), SEEN = "guide-seen-v1";
+const tourEl = $("#tour"), tHole = $("#tourHole"), tCard = $("#tourCard"), SEEN = "guide-seen-v2";
 let tourAt = 0, swipeX = null;
 const tourTargets = st => (st.sel ? [...document.querySelectorAll(st.sel)] : []).concat(st.also ? [...document.querySelectorAll(st.also)] : []).filter(e => e.getClientRects().length);
 function placeTour() {
@@ -907,11 +1068,12 @@ function placeTour() {
   tHole.classList.remove("none"); tHole.style.left = x0 + "px"; tHole.style.top = y0 + "px"; tHole.style.width = (x1 - x0) + "px"; tHole.style.height = (y1 - y0) + "px";
   const cw = tCard.offsetWidth, ch = tCard.offsetHeight;
   const top = innerHeight - y1 >= ch + 16 ? y1 + 10 : y0 >= ch + 16 ? y0 - ch - 10 : Math.max(12, innerHeight - ch - 12);
-  tCard.style.left = clamp(x0, 12, Math.max(12, innerWidth - cw - 12)) + "px"; tCard.style.top = top + "px";
+  tCard.style.left = clamp(x1 - x0 > cw ? x0 + (x1 - x0 - cw) / 2 : x0, 12, Math.max(12, innerWidth - cw - 12)) + "px"; tCard.style.top = top + "px";
 }
 function showTour(i) {
   tourAt = clamp(i, 0, TOUR.length - 1); const st = TOUR[tourAt], last = tourAt === TOUR.length - 1; tourEl.hidden = false;
-  tCard.classList.toggle("wide", !!st.wide); $("#tourTitle").textContent = st.t; $("#tourBody").innerHTML = st.h;
+  if (st.enter) st.enter();                         // a step may act on the page first, to show what a click does
+  tCard.classList.toggle("wide", !!st.wide); $("#tourTitle").textContent = st.t; $("#tourBody").innerHTML = typeof st.h === "function" ? st.h() : st.h;
   const dots = $("#tourDots"); dots.textContent = ""; TOUR.forEach((_, k) => dots.appendChild(H("i", k === tourAt ? "on" : "")));
   $("#tourPrev").hidden = tourAt === 0; $("#tourSkip").hidden = last; $("#tourNext").textContent = tourAt === 0 ? "Show me" : last ? "Start comparing" : "Next";
   const els = tourTargets(st); if (els.length) els[0].scrollIntoView({block: "center", inline: "nearest"});
@@ -944,7 +1106,7 @@ players.A = makePlayer("A"); players.B = makePlayer("B");
   let seen = false; try { seen = !!localStorage.getItem(SEEN); } catch (e) {}
   if (!seen && !/[#&]noguide/.test(location.hash)) showTour(0);
 })();
-window.__sg = {players, marks, startOf, BY, tour: {show: showTour, close: closeTour, steps: TOUR.length}, state: () => ({link, selId, active: active && active.key, ann, moments: moments.length}),
+window.__sg = {players, marks, startOf, BY, tour: {show: showTour, close: closeTour, steps: TOUR.length}, state: () => ({link, selId, active: active && active.key, ann, moments: moments.length, cloud}), myMarks: () => JSON.parse(JSON.stringify(myMarks)),
   clips: () => [...CLIPS.values()].map(e => ({clip: e.url.split("/").pop(), state: e.state, got: e.got, total: e.total, rate: Math.round(e.rate), held: e.held, users: clipUsers(e).map(P => P.key).join("")})),
   whole: () => wholeClips};
 })();
