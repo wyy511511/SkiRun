@@ -14,7 +14,10 @@ Stages (each can be run alone; outputs are plain files in WORK_DIR)
              list every run in the broadcast, drop replays (near-identical footage of an earlier run)
   landmarks  camera views that come back in many runs -> table landmark x run -> video time,
              plus a start estimate per run                                            (sg_landmarks.py)
+  prune      two checks on that table: a run listed twice, and a replay of an earlier run (added 2026-11-30,
+             after the Downhill video and a third video were scored; it changes no threshold of the stages before it)
 Results: WORK_DIR/runs.json, WORK_DIR/landmarks.json, WORK_DIR/manifest.json (parameters, timings, counts).
+A source with a frame rate other than 29.97 is resampled to it by the index stage (index_video.py).
 """
 import json, math, os, subprocess, sys, time
 import numpy as np
@@ -50,6 +53,12 @@ PARAMS = {
     # --- start estimate: see origin_shift()
     "origin_quiet_q": 0.35, "origin_min_runs": 5,
     "origin_camera_lag_s": 1.1,  # learned on the Super-G video: the start camera begins to move ~1.1 s after the push-off
+    # --- prune (see stage_prune): start intervals in a race are a minute or more; identical footage keeps its landmark spacing
+    "dup_start_s": 30.0,         # two listed runs whose start estimates are closer than this are one run
+    "dup_interval_frac": 0.7,    # ... or closer than this share of the usual start interval (its lower quartile) of this broadcast;
+                                 # real intervals were never under 0.96 of that quartile (Downhill, third video), the stray entry sat at 0.63
+    "replay_lm_spread_s": 0.06,  # landmark times that differ by a constant to within this: the same footage shown twice
+    "replay_lm_min": 6,          # ... over at least this many landmarks both entries have
 }
 
 
@@ -421,8 +430,76 @@ def stage_landmarks(work):
              params=PARAMS)
 
 
+# ------------------------------------------------------------------------------------------ prune
+def stage_prune(work):
+    """Two checks on the finished table (landmark x run -> video time). Scoring showed the need for both: the Downhill
+    video had 2 runs listed twice and 1 replay listed as a run, the third video 10 and 1.
+      listed twice  two listed runs whose start estimates are closer than dup_start_s are one run: the entry with fewer
+                    landmarks goes (a second, weaker match of the same footage a few seconds off). Then once more with
+                    a limit taken from the broadcast itself: dup_interval_frac of the lower quartile of the remaining
+                    start intervals (athletes start at regular intervals; one Downhill entry sat 54 s after its run,
+                    where the interval is 110 s)
+      replay        a replay passes every landmark after the same delay as the run it repeats. Two entries whose landmark
+                    times differ by a constant (spread under replay_lm_spread_s over at least replay_lm_min landmarks)
+                    are one run shown twice: the later one goes. Different athletes differ by 0.15 s and more.
+    """
+    p = os.path.join(work, "landmarks.json")
+    A = json.load(open(p))
+    if "pruned" in A:
+        log("prune: already done"); return
+    lms, used = A["landmarks"], list(A["runs_used"])
+    good = lambda h: h is not None and h.get("cls") in ("ok", "src")
+    hits = {k: {lm["id"]: lm["hits"][str(k)]["t"] for lm in lms if good(lm["hits"].get(str(k)))} for k in used}
+    R = {r["k"]: r for r in json.load(open(os.path.join(work, "runs.json")))["runs"]}
+    when = {k: A["starts"].get(str(k), {}).get("t", R.get(k, {}).get("cand", 0.0)) for k in used}
+    drop, twice, replays = set(), [], []
+    order = sorted(used, key=lambda k: when[k])
+
+    def merge_close(limit):                             # neighbours in time: the weaker entry of a close pair goes
+        rest = [k for k in order if k not in drop]
+        keep = rest[0] if rest else None
+        for k in rest[1:]:
+            if when[k] - when[keep] < limit:
+                weak, strong = (k, keep) if len(hits[k]) <= len(hits[keep]) else (keep, k)
+                drop.add(weak); twice.append({"kept": strong, "dropped": weak, "apart_s": round(when[k] - when[keep], 2), "landmarks": [len(hits[strong]), len(hits[weak])], "limit_s": round(limit, 1)})
+                keep = strong
+            else:
+                keep = k
+    merge_close(PARAMS["dup_start_s"])
+    left = [k for k in order if k not in drop]
+    if len(left) >= 8:
+        limit = PARAMS["dup_interval_frac"] * float(np.quantile(np.diff([when[k] for k in left]), 0.25))
+        if limit > PARAMS["dup_start_s"]:
+            merge_close(limit)
+    left = [k for k in order if k not in drop]
+    for j, b in enumerate(left):                        # the same footage again, later in the broadcast
+        for a in left[:j]:
+            if a in drop:
+                continue
+            both = [i for i in hits[a] if i in hits[b]]
+            if len(both) < PARAMS["replay_lm_min"]:
+                continue
+            d = np.array([hits[b][i] - hits[a][i] for i in both])
+            if float(d.std()) < PARAMS["replay_lm_spread_s"]:
+                drop.add(b); replays.append({"run": a, "replay": b, "later_by_s": round(float(np.median(d)), 1), "spread_s": round(float(d.std()), 3), "landmarks": len(both)})
+                break
+    for lm in lms:
+        lm["hits"] = {k: h for k, h in lm["hits"].items() if int(k) not in drop}
+        if lm["src_bib"] in drop:                       # its picture came from an entry that is gone: take the best remaining one
+            rest = sorted(((h.get("score", 0), int(k)) for k, h in lm["hits"].items() if good(h)), reverse=True)
+            if rest:
+                lm["src_bib"] = rest[0][1]; lm["t_src"] = lm["hits"][str(rest[0][1])]["t"]; lm["hits"][str(rest[0][1])]["cls"] = "src"
+        lm["n_ok"] = sum(1 for h in lm["hits"].values() if good(h)); lm["n_maybe"] = sum(1 for h in lm["hits"].values() if not good(h))
+    A["runs_used"] = [k for k in used if k not in drop]
+    A["starts"] = {k: v for k, v in A["starts"].items() if int(k) not in drop}
+    A["pruned"] = {"listed_twice": twice, "replays": replays}
+    save_json(p, A)
+    log(f"prune: {len(used)} listed, {len(twice)} second listings and {len(replays)} replays removed, {len(A['runs_used'])} runs left")
+    manifest(work, n_runs_used=len(A["runs_used"]), n_listed_twice=len(twice), n_replays_by_landmarks=len(replays), params=PARAMS)
+
+
 def main():
-    if len(sys.argv) < 3 or sys.argv[1] not in ("all", "index", "runs", "landmarks"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("all", "index", "runs", "landmarks", "prune"):
         sys.exit(__doc__)
     stage = sys.argv[1]
     if stage in ("all", "index"):
@@ -435,6 +512,8 @@ def main():
         stage_runs(work)
     if stage in ("all", "landmarks"):
         stage_landmarks(work)
+    if stage in ("all", "prune"):
+        stage_prune(work)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,916 @@
+{
+ "race": "Zauchensee (AUT), Women's Downhill, 2026-01-10",
+ "source": "https://www.fis-ski.com/DB/v2/download/competition-attachment/c3533dfd-64da-11f1-b635-1866da7ef77e.pdf",
+ "note": "Parsed from the public FIS/LONGINES result document; times in seconds.",
+ "course_length_m": 2160,
+ "n_start_list": 57,
+ "n_finished": 55,
+ "not_finished": [
+  {
+   "bib": 17,
+   "name": "EGGER Magdalena",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 20,
+   "name": "MONSEN Marte",
+   "status": "DID NOT FINISH"
+  }
+ ],
+ "split_names": [
+  "Int1",
+  "Int2",
+  "Int3",
+  "Fin"
+ ],
+ "racers": [
+  {
+   "bib": 1,
+   "name": "SUTER Corinne",
+   "nsa": "SUI",
+   "rank": 22,
+   "time": 67.34,
+   "splits": {
+    "Int1": 11.14,
+    "Int2": 32.69,
+    "Int3": 51.45,
+    "Fin": 67.34
+   },
+   "speeds_kmh": {
+    "Sp1": 109.47
+   }
+  },
+  {
+   "bib": 2,
+   "name": "FLURY Jasmine",
+   "nsa": "SUI",
+   "rank": 36,
+   "time": 67.81,
+   "splits": {
+    "Int1": 11.22,
+    "Int2": 33.23,
+    "Int3": 51.88,
+    "Fin": 67.81
+   },
+   "speeds_kmh": {
+    "Sp1": 107.38
+   }
+  },
+  {
+   "bib": 3,
+   "name": "MIRADOLI Romane",
+   "nsa": "FRA",
+   "rank": 8,
+   "time": 66.97,
+   "splits": {
+    "Int1": 10.99,
+    "Int2": 32.76,
+    "Int3": 51.21,
+    "Fin": 66.97
+   },
+   "speeds_kmh": {}
+  },
+  {
+   "bib": 4,
+   "name": "LIE Kajsa Vickhoff",
+   "nsa": "NOR",
+   "rank": 2,
+   "time": 66.61,
+   "splits": {
+    "Int1": 10.9,
+    "Int2": 32.65,
+    "Int3": 50.82,
+    "Fin": 66.61
+   },
+   "speeds_kmh": {
+    "Sp1": 111.88
+   }
+  },
+  {
+   "bib": 5,
+   "name": "RAEDLER Ariane",
+   "nsa": "AUT",
+   "rank": 24,
+   "time": 67.44,
+   "splits": {
+    "Int1": 11.13,
+    "Int2": 33.28,
+    "Int3": 51.64,
+    "Fin": 67.44
+   },
+   "speeds_kmh": {
+    "Sp1": 112.5
+   }
+  },
+  {
+   "bib": 6,
+   "name": "VONN Lindsey",
+   "nsa": "USA",
+   "rank": 1,
+   "time": 66.24,
+   "splits": {
+    "Int1": 11.0,
+    "Int2": 32.76,
+    "Int3": 50.71,
+    "Fin": 66.24
+   },
+   "speeds_kmh": {
+    "Sp1": 111.33
+   }
+  },
+  {
+   "bib": 7,
+   "name": "WEIDLE-WINKELMANN Kira",
+   "nsa": "GER",
+   "rank": 12,
+   "time": 67.01,
+   "splits": {
+    "Int1": 10.97,
+    "Int2": 32.78,
+    "Int3": 51.13,
+    "Fin": 67.01
+   },
+   "speeds_kmh": {
+    "Sp1": 112.54
+   }
+  },
+  {
+   "bib": 8,
+   "name": "PUCHNER Mirjam",
+   "nsa": "AUT",
+   "rank": 29,
+   "time": 67.62,
+   "splits": {
+    "Int1": 11.29,
+    "Int2": 33.3,
+    "Int3": 52.04,
+    "Fin": 67.62
+   },
+   "speeds_kmh": {
+    "Sp1": 113.2
+   }
+  },
+  {
+   "bib": 9,
+   "name": "LEDECKA Ester",
+   "nsa": "CZE",
+   "rank": 10,
+   "time": 66.99,
+   "splits": {
+    "Int1": 11.01,
+    "Int2": 32.94,
+    "Int3": 51.3,
+    "Fin": 66.99
+   },
+   "speeds_kmh": {
+    "Sp1": 111.28
+   }
+  },
+  {
+   "bib": 10,
+   "name": "PIROVANO Laura",
+   "nsa": "ITA",
+   "rank": 4,
+   "time": 66.87,
+   "splits": {
+    "Int1": 11.15,
+    "Int2": 33.02,
+    "Int3": 51.24,
+    "Fin": 66.87
+   },
+   "speeds_kmh": {
+    "Sp1": 110.21
+   }
+  },
+  {
+   "bib": 11,
+   "name": "AICHER Emma",
+   "nsa": "GER",
+   "rank": 6,
+   "time": 66.92,
+   "splits": {
+    "Int1": 11.1,
+    "Int2": 33.12,
+    "Int3": 51.36,
+    "Fin": 66.92
+   },
+   "speeds_kmh": {
+    "Sp1": 113.59
+   }
+  },
+  {
+   "bib": 12,
+   "name": "HUETTER Cornelia",
+   "nsa": "AUT",
+   "rank": 20,
+   "time": 67.25,
+   "splits": {
+    "Int1": 11.08,
+    "Int2": 33.2,
+    "Int3": 51.56,
+    "Fin": 67.25
+   },
+   "speeds_kmh": {
+    "Sp1": 110.42
+   }
+  },
+  {
+   "bib": 13,
+   "name": "JOHNSON Breezy",
+   "nsa": "USA",
+   "rank": 7,
+   "time": 66.94,
+   "splits": {
+    "Int1": 11.15,
+    "Int2": 32.95,
+    "Int3": 51.24,
+    "Fin": 66.94
+   },
+   "speeds_kmh": {
+    "Sp1": 112.09
+   }
+  },
+  {
+   "bib": 14,
+   "name": "STUHEC Ilka",
+   "nsa": "SLO",
+   "rank": 16,
+   "time": 67.16,
+   "splits": {
+    "Int1": 10.92,
+    "Int2": 32.86,
+    "Int3": 51.26,
+    "Fin": 67.16
+   },
+   "speeds_kmh": {
+    "Sp1": 114.59
+   }
+  },
+  {
+   "bib": 15,
+   "name": "GOGGIA Sofia",
+   "nsa": "ITA",
+   "rank": 17,
+   "time": 67.21,
+   "splits": {
+    "Int1": 11.12,
+    "Int2": 33.22,
+    "Int3": 51.16,
+    "Fin": 67.21
+   },
+   "speeds_kmh": {
+    "Sp1": 112.43
+   }
+  },
+  {
+   "bib": 16,
+   "name": "WILES Jacqueline",
+   "nsa": "USA",
+   "rank": 3,
+   "time": 66.72,
+   "splits": {
+    "Int1": 10.89,
+    "Int2": 32.82,
+    "Int3": 50.98,
+    "Fin": 66.72
+   },
+   "speeds_kmh": {
+    "Sp1": 113.23
+   }
+  },
+  {
+   "bib": 17,
+   "name": "EGGER Magdalena",
+   "nsa": "AUT",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 18,
+   "name": "ORTLIEB Nina",
+   "nsa": "AUT",
+   "rank": 39,
+   "time": 67.86,
+   "splits": {
+    "Int1": 11.28,
+    "Int2": 33.57,
+    "Int3": 52.1,
+    "Fin": 67.86
+   },
+   "speeds_kmh": {
+    "Sp1": 111.79
+   }
+  },
+  {
+   "bib": 19,
+   "name": "DELAGO Nicol",
+   "nsa": "ITA",
+   "rank": 9,
+   "time": 66.98,
+   "splits": {
+    "Int1": 11.15,
+    "Int2": 33.14,
+    "Int3": 51.2,
+    "Fin": 66.98
+   },
+   "speeds_kmh": {
+    "Sp1": 111.96
+   }
+  },
+  {
+   "bib": 20,
+   "name": "MONSEN Marte",
+   "nsa": "NOR",
+   "status": "DID NOT FINISH"
+  },
+  {
+   "bib": 21,
+   "name": "MING-NUFER Priska",
+   "nsa": "SUI",
+   "rank": 40,
+   "time": 67.95,
+   "splits": {
+    "Int1": 11.26,
+    "Int2": 33.37,
+    "Int3": 52.15,
+    "Fin": 67.95
+   },
+   "speeds_kmh": {
+    "Sp1": 107.45
+   }
+  },
+  {
+   "bib": 22,
+   "name": "CASHMAN Keely",
+   "nsa": "USA",
+   "rank": 18,
+   "time": 67.23,
+   "splits": {
+    "Int1": 11.28,
+    "Int2": 33.33,
+    "Int3": 51.31,
+    "Fin": 67.23
+   },
+   "speeds_kmh": {
+    "Sp1": 111.37
+   }
+  },
+  {
+   "bib": 23,
+   "name": "AGER Christina",
+   "nsa": "AUT",
+   "rank": 38,
+   "time": 67.82,
+   "splits": {
+    "Int1": 11.2,
+    "Int2": 33.12,
+    "Int3": 51.68,
+    "Fin": 67.82
+   },
+   "speeds_kmh": {
+    "Sp1": 109.67
+   }
+  },
+  {
+   "bib": 24,
+   "name": "SCHMITT Janine",
+   "nsa": "SUI",
+   "rank": 5,
+   "time": 66.89,
+   "splits": {
+    "Int1": 11.04,
+    "Int2": 33.05,
+    "Int3": 51.07,
+    "Fin": 66.89
+   },
+   "speeds_kmh": {
+    "Sp1": 112.01
+   }
+  },
+  {
+   "bib": 25,
+   "name": "MELESI Roberta",
+   "nsa": "ITA",
+   "rank": 34,
+   "time": 67.78,
+   "splits": {
+    "Int1": 11.23,
+    "Int2": 33.69,
+    "Int3": 51.8,
+    "Fin": 67.78
+   },
+   "speeds_kmh": {
+    "Sp1": 110.77
+   }
+  },
+  {
+   "bib": 26,
+   "name": "GAUCHE Laura",
+   "nsa": "FRA",
+   "rank": 15,
+   "time": 67.15,
+   "splits": {
+    "Int1": 11.01,
+    "Int2": 32.99,
+    "Int3": 51.25,
+    "Fin": 67.15
+   },
+   "speeds_kmh": {
+    "Sp1": 109.98
+   }
+  },
+  {
+   "bib": 27,
+   "name": "CURTONI Elena",
+   "nsa": "ITA",
+   "rank": 10,
+   "time": 66.99,
+   "splits": {
+    "Int1": 11.05,
+    "Int2": 32.99,
+    "Int3": 51.14,
+    "Fin": 66.99
+   },
+   "speeds_kmh": {
+    "Sp1": 111.57
+   }
+  },
+  {
+   "bib": 28,
+   "name": "MOLLIN Allison",
+   "nsa": "USA",
+   "rank": 14,
+   "time": 67.09,
+   "splits": {
+    "Int1": 11.17,
+    "Int2": 33.17,
+    "Int3": 51.26,
+    "Fin": 67.09
+   },
+   "speeds_kmh": {
+    "Sp1": 111.32
+   }
+  },
+  {
+   "bib": 29,
+   "name": "BLANC Malorie",
+   "nsa": "SUI",
+   "rank": 13,
+   "time": 67.05,
+   "splits": {
+    "Int1": 11.03,
+    "Int2": 33.13,
+    "Int3": 51.13,
+    "Fin": 67.05
+   },
+   "speeds_kmh": {
+    "Sp1": 110.34
+   }
+  },
+  {
+   "bib": 30,
+   "name": "DURRER Delia",
+   "nsa": "SUI",
+   "rank": 31,
+   "time": 67.76,
+   "splits": {
+    "Int1": 11.3,
+    "Int2": 33.38,
+    "Int3": 51.86,
+    "Fin": 67.76
+   },
+   "speeds_kmh": {}
+  },
+  {
+   "bib": 31,
+   "name": "DELAGO Nadia",
+   "nsa": "ITA",
+   "rank": 18,
+   "time": 67.23,
+   "splits": {
+    "Int1": 11.19,
+    "Int2": 33.05,
+    "Int3": 51.47,
+    "Fin": 67.23
+   },
+   "speeds_kmh": {
+    "Sp1": 112.98
+   }
+  },
+  {
+   "bib": 32,
+   "name": "SUTER Jasmina",
+   "nsa": "SUI",
+   "rank": 44,
+   "time": 68.37,
+   "splits": {
+    "Int1": 11.2,
+    "Int2": 33.56,
+    "Int3": 52.27,
+    "Fin": 68.37
+   },
+   "speeds_kmh": {
+    "Sp1": 107.97
+   }
+  },
+  {
+   "bib": 33,
+   "name": "ROBINSON Alice",
+   "nsa": "NZL",
+   "rank": 26,
+   "time": 67.5,
+   "splits": {
+    "Int1": 11.12,
+    "Int2": 33.37,
+    "Int3": 51.56,
+    "Fin": 67.5
+   },
+   "speeds_kmh": {
+    "Sp1": 108.96
+   }
+  },
+  {
+   "bib": 34,
+   "name": "SCHOEPF Emily",
+   "nsa": "AUT",
+   "rank": 32,
+   "time": 67.77,
+   "splits": {
+    "Int1": 11.2,
+    "Int2": 33.39,
+    "Int3": 51.96,
+    "Fin": 67.77
+   },
+   "speeds_kmh": {
+    "Sp1": 110.59
+   }
+  },
+  {
+   "bib": 35,
+   "name": "ZEGG Leonie",
+   "nsa": "AUT",
+   "rank": 30,
+   "time": 67.63,
+   "splits": {
+    "Int1": 11.24,
+    "Int2": 33.21,
+    "Int3": 51.71,
+    "Fin": 67.63
+   },
+   "speeds_kmh": {
+    "Sp1": 110.83
+   }
+  },
+  {
+   "bib": 36,
+   "name": "GROB Stefanie",
+   "nsa": "SUI",
+   "rank": 41,
+   "time": 68.14,
+   "splits": {
+    "Int1": 11.13,
+    "Int2": 33.53,
+    "Int3": 52.07,
+    "Fin": 68.14
+   },
+   "speeds_kmh": {
+    "Sp1": 111.16
+   }
+  },
+  {
+   "bib": 37,
+   "name": "PLESHKOVA Julia",
+   "nsa": "AIN",
+   "rank": 51,
+   "time": 69.14,
+   "splits": {
+    "Int1": 11.38,
+    "Int2": 33.93,
+    "Int3": 52.8,
+    "Fin": 69.14
+   },
+   "speeds_kmh": {
+    "Sp1": 110.75
+   }
+  },
+  {
+   "bib": 38,
+   "name": "FEST Nadine",
+   "nsa": "AUT",
+   "rank": 24,
+   "time": 67.44,
+   "splits": {
+    "Int1": 11.22,
+    "Int2": 33.23,
+    "Int3": 51.55,
+    "Fin": 67.44
+   },
+   "speeds_kmh": {
+    "Sp1": 108.53
+   }
+  },
+  {
+   "bib": 39,
+   "name": "SPIELBERGER Carmen",
+   "nsa": "AUT",
+   "rank": 28,
+   "time": 67.59,
+   "splits": {
+    "Int1": 11.1,
+    "Int2": 33.09,
+    "Int3": 51.4,
+    "Fin": 67.59
+   },
+   "speeds_kmh": {
+    "Sp1": 114.6
+   }
+  },
+  {
+   "bib": 40,
+   "name": "WEMBSTAD Inni Holm",
+   "nsa": "NOR",
+   "rank": 27,
+   "time": 67.53,
+   "splits": {
+    "Int1": 11.15,
+    "Int2": 33.15,
+    "Int3": 51.35,
+    "Fin": 67.53
+   },
+   "speeds_kmh": {
+    "Sp1": 112.61
+   }
+  },
+  {
+   "bib": 41,
+   "name": "THALER Sara",
+   "nsa": "ITA",
+   "rank": 23,
+   "time": 67.35,
+   "splits": {
+    "Int1": 11.12,
+    "Int2": 32.98,
+    "Int3": 51.54,
+    "Fin": 67.35
+   },
+   "speeds_kmh": {
+    "Sp1": 111.77
+   }
+  },
+  {
+   "bib": 42,
+   "name": "WECHNER Lena",
+   "nsa": "AUT",
+   "rank": 36,
+   "time": 67.81,
+   "splits": {
+    "Int1": 11.29,
+    "Int2": 33.39,
+    "Int3": 51.77,
+    "Fin": 67.81
+   },
+   "speeds_kmh": {
+    "Sp1": 110.37
+   }
+  },
+  {
+   "bib": 43,
+   "name": "CUTLER Haley",
+   "nsa": "USA",
+   "rank": 45,
+   "time": 68.45,
+   "splits": {
+    "Int1": 11.25,
+    "Int2": 33.29,
+    "Int3": 52.38,
+    "Fin": 68.45
+   },
+   "speeds_kmh": {
+    "Sp1": 110.88
+   }
+  },
+  {
+   "bib": 44,
+   "name": "HAEHLEN Joana",
+   "nsa": "SUI",
+   "rank": 34,
+   "time": 67.78,
+   "splits": {
+    "Int1": 11.11,
+    "Int2": 33.39,
+    "Int3": 51.88,
+    "Fin": 67.78
+   },
+   "speeds_kmh": {
+    "Sp1": 111.47
+   }
+  },
+  {
+   "bib": 45,
+   "name": "MUZAFERIJA Elvedina",
+   "nsa": "BIH",
+   "rank": 32,
+   "time": 67.77,
+   "splits": {
+    "Int1": 10.93,
+    "Int2": 32.97,
+    "Int3": 51.4,
+    "Fin": 67.77
+   },
+   "speeds_kmh": {
+    "Sp1": 109.48
+   }
+  },
+  {
+   "bib": 46,
+   "name": "CERUTTI Camille",
+   "nsa": "FRA",
+   "rank": 21,
+   "time": 67.33,
+   "splits": {
+    "Int1": 11.02,
+    "Int2": 32.92,
+    "Int3": 51.27,
+    "Fin": 67.33
+   },
+   "speeds_kmh": {
+    "Sp1": 110.63
+   }
+  },
+  {
+   "bib": 47,
+   "name": "MEYER Garance",
+   "nsa": "FRA",
+   "rank": 41,
+   "time": 68.14,
+   "splits": {
+    "Int1": 11.28,
+    "Int2": 33.73,
+    "Int3": 52.33,
+    "Fin": 68.14
+   },
+   "speeds_kmh": {
+    "Sp1": 109.21
+   }
+  },
+  {
+   "bib": 48,
+   "name": "BERNARDI Vicky",
+   "nsa": "ITA",
+   "rank": 43,
+   "time": 68.25,
+   "splits": {
+    "Int1": 11.11,
+    "Int2": 33.29,
+    "Int3": 52.12,
+    "Fin": 68.25
+   },
+   "speeds_kmh": {
+    "Sp1": 107.85
+   }
+  },
+  {
+   "bib": 49,
+   "name": "DORIGO Fabiana",
+   "nsa": "GER",
+   "rank": 48,
+   "time": 68.96,
+   "splits": {
+    "Int1": 11.29,
+    "Int2": 33.7,
+    "Int3": 52.85,
+    "Fin": 68.96
+   },
+   "speeds_kmh": {
+    "Sp1": 104.97
+   }
+  },
+  {
+   "bib": 50,
+   "name": "MANGAN Tricia",
+   "nsa": "USA",
+   "rank": 46,
+   "time": 68.46,
+   "splits": {
+    "Int1": 11.21,
+    "Int2": 34.08,
+    "Int3": 52.14,
+    "Fin": 68.46
+   },
+   "speeds_kmh": {
+    "Sp1": 109.1
+   }
+  },
+  {
+   "bib": 51,
+   "name": "CAMINAL SANTURE Jordina",
+   "nsa": "AND",
+   "rank": 53,
+   "time": 69.46,
+   "splits": {
+    "Int1": 11.29,
+    "Int2": 33.91,
+    "Int3": 52.51,
+    "Fin": 69.46
+   },
+   "speeds_kmh": {
+    "Sp1": 109.24
+   }
+  },
+  {
+   "bib": 52,
+   "name": "ALLEMAND Sara",
+   "nsa": "ITA",
+   "rank": 50,
+   "time": 69.01,
+   "splits": {
+    "Int1": 11.29,
+    "Int2": 33.72,
+    "Int3": 52.53,
+    "Fin": 69.01
+   },
+   "speeds_kmh": {
+    "Sp1": 108.81
+   }
+  },
+  {
+   "bib": 53,
+   "name": "MORENO Cande",
+   "nsa": "AND",
+   "rank": 52,
+   "time": 69.34,
+   "splits": {
+    "Int1": 11.29,
+    "Int2": 34.12,
+    "Int3": 52.8,
+    "Fin": 69.34
+   },
+   "speeds_kmh": {
+    "Sp1": 111.83
+   }
+  },
+  {
+   "bib": 54,
+   "name": "DIREZ Clara",
+   "nsa": "FRA",
+   "rank": 49,
+   "time": 68.97,
+   "splits": {
+    "Int1": 11.37,
+    "Int2": 33.9,
+    "Int3": 52.5,
+    "Fin": 68.97
+   },
+   "speeds_kmh": {
+    "Sp1": 107.82
+   }
+  },
+  {
+   "bib": 55,
+   "name": "SMALL Greta",
+   "nsa": "AUS",
+   "rank": 55,
+   "time": 73.87,
+   "splits": {
+    "Int1": 11.83,
+    "Int2": 36.33,
+    "Int3": 56.56,
+    "Fin": 73.87
+   },
+   "speeds_kmh": {
+    "Sp1": 92.63
+   }
+  },
+  {
+   "bib": 56,
+   "name": "BOCOCK Mary",
+   "nsa": "USA",
+   "rank": 47,
+   "time": 68.82,
+   "splits": {
+    "Int1": 11.21,
+    "Int2": 33.92,
+    "Int3": 52.29,
+    "Fin": 68.82
+   },
+   "speeds_kmh": {
+    "Sp1": 110.16
+   }
+  },
+  {
+   "bib": 57,
+   "name": "CAILL Ania Monica",
+   "nsa": "ROU",
+   "rank": 54,
+   "time": 71.95,
+   "splits": {
+    "Int1": 11.55,
+    "Int2": 35.2,
+    "Int3": 54.81,
+    "Fin": 71.95
+   },
+   "speeds_kmh": {
+    "Sp1": 102.88
+   }
+  }
+ ]
+}

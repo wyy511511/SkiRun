@@ -39,7 +39,8 @@ def parse(text):
                     continue
                 m = re.match(r'\s*(\d{1,3})\s+(\d{4,8})\s+(.+?)\s+(\d{4})\s+([A-Z]{3})\b', l)
                 if m and out:
-                    dnf.append({"bib": int(m.group(1)), "name": m.group(3).strip(), "status": out})
+                    if not any(d["bib"] == int(m.group(1)) for d in dnf):        # a document with several result pages lists them more than once
+                        dnf.append({"bib": int(m.group(1)), "name": m.group(3).strip(), "status": out})
         elif "PERFORMANCE ANALYSIS BY RANK" in head:
             cur = None
             for l in lines:

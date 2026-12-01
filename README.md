@@ -46,6 +46,10 @@ The method was developed on the Super-G video, frozen, and then run on the Downh
 | Gap between two athletes | 0.28 s average error with an exact start; 0.57 s with the automatic start estimate; 1.39 s with no matching |
 | Start time, automatic | 17.5 s late on this broadcast, and 0.5 s different from run to run. This is the weak point |
 
+The Super-G video has no clock, but the official document has intermediate times, so the gaps its page shows were checked against them too: 0.28 s average error against the winner (95 comparisons, median 0.20 s) and 0.41 s over all pairs of finishers; the same check on the Downhill page gives 0.33 s against the winner (`analysis/pipeline/score/score_sg_splits.py`). Super-G is the development video, so this is a check of the page, not of how the method carries over.
+
+On the last day the pipeline met a third video: the federation's public stream of the women's downhill at Zauchensee (another venue, a 30 fps web copy). With the frozen thresholds it found all 55 runs that the broadcast shows with a clock, and matched places to 0.14 s on average; it also listed ten runs twice and took a replay for a run, and its start estimate was 8.3 s late. Two checks added that night (the `prune` stage) leave exactly the 55 real runs, and on the Downhill output exactly the 64. The pitfalls a new video brought (frame rate, sparse keyframes, and more) are in [`analysis/pipeline/THIRD_VIDEO.md`](analysis/pipeline/THIRD_VIDEO.md).
+
 The Downhill page therefore takes its start times from the broadcast clock and labels them as measured. Names, results, average speeds and speed-trap values on both pages come from the official result documents and are labelled as official. Gaps and pace are estimates and are labelled so.
 
 ## What it does not do yet
@@ -54,7 +58,7 @@ The Downhill page therefore takes its start times from the broadcast clock and l
 - **Starts on a clean feed** (no clock) are estimates: one or two frames with a close-up of the gate, up to about 0.6 s when the start was only shown as a replay. Correcting them is manual.
 - **Video loading is slow** until a clip has been downloaded: a jump waits 0.2–0.5 s on a fast line and 0.7–2 s at 10 Mbps while streaming, about 0.01 s afterwards. The page shows the download progress.
 - **Corrections stay in the browser** on the hosted pages (starts and hand-set landmarks); there is no shared store yet. The gain from hand-set landmarks is not benchmarked.
-- Tested on two races from one venue, in desktop Chrome. Safari and phones are untested.
+- Scored on three races from two venues (the third as numbers only, no page), with one graphics package. The pages are checked in desktop Chrome; Safari and phones are untested.
 
 The detailed report has the numbers behind each of these, what calibration buys, and what frame-by-frame AI reading would add and cost.
 
@@ -62,6 +66,7 @@ The detailed report has the numbers behind each of these, what calibration buys,
 
 - The two broadcast files provided by the organizers: men's Downhill, Beaver Creek, 4 Dec 2025 (with on-screen graphics) and men's Super-G, 5 Dec 2025 (clean feed). They are not in the repository.
 - The official result documents of both races from fis-ski.com, for names, results, intermediate times and speeds. Parsed tables are in `analysis/data/official/`.
+- For testing only: the federation's public stream of the women's downhill at Zauchensee, 10 Jan 2026, and its official result document. The video is not in the repository, no clip was cut from it and nothing from it is published.
 - The Super-G course sheet from the organizers is **not** used by the tool. An early physics prototype in `analysis/prototypes/course_model.py` reads it; nothing on the pages depends on it.
 
 ## Repository map
@@ -74,6 +79,7 @@ The detailed report has the numbers behind each of these, what calibration buys,
 | `analysis/pipeline/score/` | Scoring against the answers: official results parser, clock reader, scorer |
 | `analysis/pipeline/export_coach.py` | Builds the Downhill page data from the frozen landmarks, the clock starts and the official results |
 | `analysis/pipeline/BLIND_TEST.md` | Blind-test protocol, both attempts, and the scoring |
+| `analysis/pipeline/THIRD_VIDEO.md` | A third video from another venue: result, and the pitfalls a new video brought |
 | `analysis/data/score/dh_score.json` | Every benchmark number, per run and per timing point |
 | `deploy/cloudflare/` | Worker, build and upload scripts, tests, deployment record |
 | `report_en.html` | The detailed report, also served at `/report.html` |
@@ -90,6 +96,7 @@ Requirements: Python 3.13 with numpy and OpenCV (`pip install -r requirements.tx
 python3 -I analysis/pipeline/auto_pipeline.py index "VIDEO.mp4" WORK
 python3 -I analysis/pipeline/auto_pipeline.py runs WORK
 python3 -I analysis/pipeline/auto_pipeline.py landmarks WORK
+python3 -I analysis/pipeline/auto_pipeline.py prune WORK         # or "all VIDEO.mp4 WORK" for the four stages in one go
 
 # 2. the local player with start correction and hand-picked moments (Super-G data)
 python3 -I analysis/prototypes/make_clips.py "SG_VIDEO.mp4" app/data/clip_jobs.json app/clips

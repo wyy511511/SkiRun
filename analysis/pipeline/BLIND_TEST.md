@@ -111,3 +111,15 @@ python3 -I analysis/pipeline/auto_pipeline.py landmarks WORK
 ```
 
 Outputs: `WORK/runs.json`, `WORK/landmarks.json`, `WORK/manifest.json`.
+
+## After the blind test: a third video, and a `prune` stage (2026-11-30, night)
+
+The pipeline was run on a third video from another venue; the record is in [`THIRD_VIDEO.md`](THIRD_VIDEO.md). Scoring it
+showed the same two faults as on the Downhill video, only more often: runs listed twice (10 there, 2 here) and a replay
+of the winner's run listed as a run. A last stage, `prune`, now removes both from the finished landmark table. It changes
+no threshold of the earlier stages. Applied to a copy of the frozen Downhill output it turns the 67 entries into the
+correct 64 (entries 28, 34 and 67 go); on the Super-G output it changes nothing. The frozen files in
+`analysis/data/auto/dh_*` and the `/dh/` page stay as they were.
+
+Two assumptions that the two challenge videos had hidden were also removed: the indexer and the clock reader no longer
+take 29.97 frames per second for granted, and the clock reader can sample at a fixed rate instead of at keyframes.

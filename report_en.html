@@ -223,7 +223,49 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
       <tr><td class="k">Timing noise per landmark</td><td class="num">0.30 s</td><td class="num">0.27 s</td></tr>
     </tbody>
   </table></div>
-  <p class="small">The three runs the automatic version misses are bibs 14, 29 and 31; the result document lists all three as did-not-finish. The Super-G broadcast has no on-screen clock, so its gaps could not be scored the way the Downhill ones were. The official document has three intermediate times per athlete, but where those points lie in the picture is not known yet.</p>
+  <p class="small">The three runs the automatic version misses are bibs 14, 29 and 31; the result document lists all three as did-not-finish. A landmark is found in 5 to 25 of the 28 runs in the automatic version, and in 8 to 28 of the 31 runs on the page. Super-G is the video the method was developed on, so these numbers say that the method works there, not how well it carries over. That is what the Downhill benchmark above and the third video below are for.</p>
+
+  <h3>Super-G gaps against the official intermediate times</h3>
+  <p>The Super-G broadcast has no clock, but the official document gives three intermediate times and the finish time for each of the 25 finishers. For every athlete and timing point, the gap the page shows to another athlete at the place where the athlete was at that official time was compared with the official gap (<code>analysis/pipeline/score/score_sg_splits.py</code>; every row is in <code>analysis/data/score/sg_split_score.json</code>). The page's own start times are used, so their errors are part of the result.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Compared</th><th>Comparisons</th><th>Mean error</th><th>Median</th><th>Nine in ten under</th><th>Worst</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Super-G: each finisher against the winner</td><td class="num">95</td><td class="num"><b>0.28 s</b></td><td class="num">0.20 s</td><td class="num">0.61 s</td><td class="num">2.11 s</td></tr>
+      <tr><td class="k">Super-G: all pairs of finishers</td><td class="num">1,176</td><td class="num">0.41 s</td><td class="num">0.31 s</td><td class="num">0.91 s</td><td class="num">2.64 s</td></tr>
+      <tr><td class="k">Super-G with no alignment (always "level"), against the winner</td><td class="num">96</td><td class="num">1.46 s</td><td class="num">1.28 s</td><td class="num">2.56 s</td><td class="num">3.71 s</td></tr>
+      <tr><td class="k">Downhill page, the same check: each finisher against the winner</td><td class="num">304</td><td class="num">0.33 s</td><td class="num">0.29 s</td><td class="num">0.68 s</td><td class="num">1.63 s</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>By the kind of start (Super-G, against the winner): automatic start 0.23 s (59 comparisons), start read frame by frame 0.27 s (12), start estimated from landmarks 0.43 s (24). A weak start costs about 0.2 s.</li>
+    <li>The worst case is bib 18 at the first timing point: the page shows 3.66 s where the official gap is 1.55 s, while that athlete's three later points are within 0.7 s. This points to one wrong landmark match early in that run, not to the start.</li>
+    <li>What is scored is the gap as the page shows it (the smoothed curve). The plain "same place" link between the two videos is a little worse: 0.37 s on Super-G and 0.42 s on Downhill, against the winner.</li>
+  </ul>
+
+  <h3>Super-G starts without a clock</h3>
+  <p>The broadcast shows the 31 starts in very different ways: a wide shot only for 20 athletes, a close-up of the start gate for 4, a view from behind for 3, a side view for 1, and for 3 athletes the start was not shown live at all. This sorting was done by an AI assistant looking at the frames (see "Who looked at what").</p>
+  <ul>
+    <li>Four starts with a close view (bibs 3, 6, 11 and 28) were read frame by frame by the AI assistant. For the other athletes the first seconds of the run are matched to those four runs and the start is carried over. Leaving each of the four out in turn and predicting it from the other three gives an error of 0.056 s on average and 0.075 s at most. These are four samples: they show that the transfer works between runs with a close view, not that all 31 starts are that good.</li>
+    <li>An early check at the finish, made before the check above existed: at the last landmark the gaps to the winner were +0.38, +0.82 and +1.75 s for bibs 10, 9 and 28, where the official gaps are +0.56, +1.03 and +1.62 s. That is 0.17 s mean error, on three samples.</li>
+  </ul>
+  <div class="note">
+    <span class="lbl">The program questioning a person</span>
+    <p>The project owner corrected four starts by hand. For three of them (bibs 19, 20 and 26) the program reported a conflict: with those starts the finish area would be reached after 46 to 54 s where the winner needs 67 s, and the intervals between starts would be 101, 75 and 64 s instead of the regular 80 s or so. The cause: the director had not shown these three starts live but as a replay 14 to 21 s later, and the replay had been taken for the start. The owner went back to the program's estimates, which are good to about 0.5 to 0.7 s. The page now warns when a start set by hand is more than 3 s away from what the landmarks imply. Checking works in both directions.</p>
+  </div>
+
+  <h3>A third video: another venue, a web copy</h3>
+  <p>On the last day the pipeline was run on a video it had never met: the federation's public stream of the women's downhill at Zauchensee (Austria, 10 January 2026), a 30 fps web copy of 2 h 25 min. Another venue, another director, a shortened course and a 27-minute hold. The thresholds were those frozen for the Downhill test. It was scored like the Downhill video, against the official document and the broadcast clock. Nobody looked at its frames, and nothing from it is published: only the numbers are kept.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Question</th><th>First attempt</th><th>With the two checks added that night</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Did it find the runs?</td><td>55 of the 55 runs shown with a clock (57 started; the two who did not finish are not listed). But 66 entries: 10 runs twice, and a replay of the winner's run.</td><td><b>55 entries, all real</b></td></tr>
+      <tr><td class="k">Same place on the course?</td><td colspan="2">With exact starts the matched frames are off by <b>0.14 s</b> on average at the official timing points between landmarks (median 0.08 s, nine in ten under 0.26 s, worst 2.26 s; 123 comparisons). 0.15 to 0.24 s with three other reference athletes; 0.26 s at timing points outside the landmarks.</td></tr>
+      <tr><td class="k">Start time?</td><td colspan="2">The automatic estimate is <b>8.3 s late</b> here (17.5 s on Downhill). From run to run it varies by 0.37 s on average, 0.19 s in the median.</td></tr>
+      <tr><td class="k">Who is fastest?</td><td>It picked the replay.</td><td>The winner.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The two checks are now a last stage of the pipeline (<code>prune</code>). A run listed twice: two entries closer together than athletes ever start are one run. A replay: it passes every landmark after the same delay as the run it repeats (the delays agree to 0.02 s; two different athletes differ by 0.15 s or more). Applied to the frozen Downhill output, the same stage turns 67 entries into the correct 64.</p>
+  <p>The run also met problems that had nothing to do with skiing, and they are the kind a new video brings: the indexer assumed 29.97 frames per second and this file has 30.00, which would have shifted every time by up to 8.7 s; the clock reader relied on one keyframe per second and a web copy has one every 4 to 7 s. Both are fixed. The full list is in <code>analysis/pipeline/THIRD_VIDEO.md</code>.</p>
 </section>
 
 <section id="cal">
@@ -266,7 +308,7 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
   <div class="tbl"><table>
     <thead><tr><th>How much is read</th><th>What it can improve</th><th>Expected gain</th></tr></thead>
     <tbody>
-      <tr><td class="k">One frame per second, all runs</td><td>Labels, not timing: which athlete, live or replay, did the run finish. One second is far coarser than the 0.3 s the landmarks already reach.</td><td>Would have removed the replay and the two double listings (67 → 64). No change to gaps.</td></tr>
+      <tr><td class="k">One frame per second, all runs</td><td>Labels, not timing: which athlete, live or replay, did the run finish. One second is far coarser than the 0.3 s the landmarks already reach.</td><td>The athlete's identity, and who did not finish. The replay and the double listings no longer need it: a check on the landmark times removes them. No change to gaps.</td></tr>
       <tr><td class="k">Every frame, 2 s either side of each start</td><td>The start frame on broadcasts without a clock.</td><td>Up to the calibration gain above: gap error from about 0.57 s towards 0.28 s. Not yet measured.</td></tr>
       <tr><td class="k">Every frame of every run</td><td>Many more reference points, for example each gate passage, between the landmarks.</td><td>Could bring the 0.28 s down towards one or two frames. Unproven; a non-AI dense alignment prototype reached 0.04 s on one pair of runs at no API cost.</td></tr>
     </tbody>
@@ -294,10 +336,11 @@ footer{padding-block:44px 52px;color:var(--muted);font-size:13px}
 <section id="limits">
   <h2><span class="n">6</span>Known limits</h2>
   <ul>
-    <li><b>Two races, one venue, one broadcaster.</b> The method relies on the director repeating the same camera sequence. It has not been tried on another venue.</li>
+    <li><b>Three races, two venues, one graphics package.</b> The method relies on the director repeating the same camera sequence. It held on a third video from another venue (section 2). A clean feed from another venue, and a broadcast with other graphics, have not been tried.</li>
     <li><b>Start on a clean feed.</b> Without a clock the start is an estimate. On the Super-G page it is good to one or two frames where a close-up of the gate exists, to 0.1–0.2 s with a wide shot only, and to about ±0.6 s for three athletes whose start was only shown as a delayed replay.</li>
     <li><b>Top of the Downhill course.</b> The first landmark that many runs share comes 20 s after the start, so gaps in the first 20 s are interpolated from the start and not measured.</li>
-    <li><b>Replays.</b> One full replay was not recognised in the blind test. The fix is known (a replay passes every landmark at exactly the same interval as the original run) and is not yet in the automatic pipeline.</li>
+    <li><b>Replays and double listings.</b> The blind test and the third video each listed one full replay as a run, and some runs twice. A last stage of the pipeline now removes both (a replay passes every landmark after the same delay as the run it repeats). The published pages were not rebuilt with it; the Downhill page had its three extra entries removed when it was built.</li>
+    <li><b>Athletes who do not finish</b> are not found by the automatic pipeline (three on Super-G, two on the third video): it looks for the full camera sequence of a run.</li>
     <li><b>Video loading is slow.</b> While a clip is still streaming, a jump waits 0.2–0.5 s on a fast line and 0.7–2 s at 10 Mbps. The page downloads each clip whole in the background and shows the progress; after that, jumps take about 0.01 s. Clips are served through a Worker from R2 without edge caching or adaptive bitrate.</li>
     <li><b>Browsers.</b> Checked in desktop Chrome. Safari and phones are untested.</li>
     <li><b>Corrections are local.</b> On the hosted pages corrected starts and hand-set landmarks stay in the visitor's browser.</li>

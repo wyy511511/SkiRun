@@ -165,3 +165,12 @@ Added after reading the judging criteria again ("ability to show where time was 
 - Checks: `marks-check.mjs` has three more checks (38 in all): the chart shows the pair on screen with coloured stretches and a band; one dot and one section per official time, ending at the official finish gap; the marker shows the same value as the corner of the video, and a click at 60 % of the width puts the marker there. Passed against the local Worker with the real media on both pages, then, after deployment as version `d5506e29`, on both live pages.
 - Not checked: Safari, phones, narrow windows.
 - The report page was redeployed afterwards as version `95613fc2`, so that `/report.html` carries the paragraph about the chart; `smoke.py` passed.
+
+
+## 2026-11-30, late night: report sections for Super-G and a third video
+
+No change to the pages or the Worker; the report (`/report.html`) gained three parts, and the pipeline scripts changed.
+
+- Report: Super-G gaps checked against the official intermediate times (0.28 s mean against the winner, 95 comparisons); how the Super-G starts were set without a clock; the third video (women's downhill, Zauchensee, a 30 fps web copy): 55 of 55 runs, 0.14 s alignment, start 8.3 s late. Known limits updated.
+- Scripts: `auto_pipeline.py` has a `prune` stage (runs listed twice, replays by constant landmark delay); `index_video.py` resamples sources that are not 29.97 fps (checked: 600 frames of the Super-G video index to the same bytes as before); `clock_scan.py --every`; `export_web.py --no-clips`; `score/score_sg_splits.py` is new. Records: `analysis/pipeline/THIRD_VIDEO.md`.
+- Deployed as version `bc72fdd2`; the new report sections are served; `smoke.py` passed; Worker tests 39 of 39. No browser check was run for this deployment, because the player page did not change.

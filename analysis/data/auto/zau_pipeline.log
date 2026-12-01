@@ -1,0 +1,14 @@
+21:29:21 index: 8740 s of video, 4 spans of 2190 s, 216 s
+21:29:25 runs: 87313 samples at 0.100 s, 8732 at 1 Hz, features in 5 s
+21:29:27 runs: the most repeated 30 s starts at 1960 s, 56 occurrences; typical one at 5135 s
+21:29:29 runs: pass 1 with the 30 s probe: 76 candidates, 56 score above 0.55 (gap 0.19)
+21:29:29 runs: common sequence reaches -25 .. +40 s around the probe start; reference run 5380.2 .. 5445.2 s (65 s)
+21:29:32 runs: pass 2: 85 candidates, 0 replays dropped, 66 confirmed by pass 1, 19 weak (11 s)
+21:29:32 landmarks: 66 runs + 19 weak candidates, window -8 .. +77 s, min coverage 16, at most 39
+21:29:38 features: 66 runs x 2546 frames in 6s
+21:41:40 all-pairs coarse matching done in 728s
+21:41:40 coverage of candidates (other runs with a confident hit): p50=5, p75=22, p90=38, p99=52, max=58
+21:41:41 picked 22 landmarks in 729s
+21:42:11 landmarks: weak candidates need 4 landmarks: 0 accepted [], 19 rejected (most hits among them: 3)
+21:42:27 landmarks: 22 kept, coverage 6..58 of 66, timing noise per hit 0.22 s, push-off 2.26 s before the first landmark (776 s)
+exit 0

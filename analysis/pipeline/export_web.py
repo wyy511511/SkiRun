@@ -2,7 +2,8 @@
 """
 Turn the automatic pipeline's output into a data set for the web player (app/index.html).
 
-  python3 -I analysis/pipeline/export_web.py WORK_DIR VIDEO APP_DIR --prefix dh --title "..." [--publish 10]
+  python3 -I analysis/pipeline/export_web.py WORK_DIR VIDEO APP_DIR --prefix dh --title "..." [--publish 10] [--no-clips]
+  (--no-clips writes the data only: for scoring a video whose pictures are not to be published)
 
 Writes APP_DIR/data/{runs.js, landmarks.js, start_views.js, publish.json} and cuts 720p clips for the
 published runs into APP_DIR/clips/ (make_clips.py). Nothing here looks at frames or reads graphics.
@@ -83,7 +84,8 @@ def main():
                      "clip": f"clips/{name}.mp4", "clip_cut": cut, "clip_start": round(cut - FIELD, 4), "clip_dur": round(LEAD_S + t_last + TAIL_S, 3)})
     jp = os.path.join(app, "data", "clip_jobs.json"); json.dump(jobs, open(jp, "w"), indent=1)
     t0 = time.time()
-    subprocess.run([sys.executable, "-I", os.path.join(PROTO, "make_clips.py"), video, jp, os.path.join(app, "clips"), "--workers", "4"], check=True)
+    if "--no-clips" not in sys.argv:
+        subprocess.run([sys.executable, "-I", os.path.join(PROTO, "make_clips.py"), video, jp, os.path.join(app, "clips"), "--workers", "4"], check=True)
     for r in runs:
         p = os.path.join(app, r["clip"])
         if os.path.exists(p):

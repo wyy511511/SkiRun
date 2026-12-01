@@ -2,7 +2,7 @@
 One decoding pass over a broadcast video (or a span of it) -> a small per-frame index used to
 find every run and to align runs.
 
-For each frame (29.97 fps, both fields averaged) it stores:
+For each frame (29.97 fps; a source with another frame rate is resampled to that grid) it stores:
   PREFIX_g48.u8    27x48 grey thumbnail, uint8 (1,296 B/frame, ~330 MB for 2h22m)
   PREFIX_cut.f32   shot-change score (HSV-histogram + grey difference, same formula as shot_detect.py)
   PREFIX_rgb.f32   mean R, G, B (finds black frames, logo wipes, adverts)
@@ -24,12 +24,30 @@ def arg(name, default):
     return float(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
 
 
+def source_rate(video):
+    """Average frame rate of the first video stream (ffprobe), in frames per second."""
+    out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate,r_frame_rate", "-of", "json", video])
+    st = json.loads(out)["streams"][0]
+
+    def val(text):
+        a, _, b = (text or "0/1").partition("/")
+        return float(a) / float(b) if b and float(b) else float(a or 0)
+    return val(st.get("avg_frame_rate")) or val(st.get("r_frame_rate"))
+
+
 def main():
     video, out = sys.argv[1], sys.argv[2]
     start, dur = arg("--start", 0.0), arg("--dur", 0.0)
-    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-ss", str(start)] + (["-t", str(dur)] if dur else []) + [
-        "-i", video, "-map", "0:v:0", "-vf", f"scale={W}:{H}:flags=area", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]
     fps = 30000 / 1001
+    # Everything downstream counts frames at 29.97 per second. The two challenge videos are 29.97 (interlaced) and are
+    # read as they are. Any other source (25, 30, 50, 60 fps: web copies, European feeds) is resampled to that grid first.
+    # Without this a 30.00 fps file drifts by 0.1 %: 8.7 s over 2 h 25 min. (Found on the third video, 2026-11-30.)
+    src = source_rate(video)
+    vf = f"scale={W}:{H}:flags=area"
+    if src and abs(src / fps - 1) > 1e-4:
+        vf = "fps=30000/1001," + vf
+    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-ss", str(start)] + (["-t", str(dur)] if dur else []) + [
+        "-i", video, "-map", "0:v:0", "-vf", vf, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=10 ** 7)
     fg, fc, fr = open(out + "_g48.u8", "wb"), open(out + "_cut.f32", "wb"), open(out + "_rgb.f32", "wb")
     fb, n, t0 = W * H * 3, 0, time.time()
@@ -54,7 +72,7 @@ def main():
     p.wait()
     for fh in (fg, fc, fr):
         fh.close()
-    json.dump({"start": start, "fps": fps, "n": n, "h": 27, "w": 48}, open(out + "_meta.json", "w"))
+    json.dump({"start": start, "fps": fps, "n": n, "h": 27, "w": 48, "source_fps": round(src, 5)}, open(out + "_meta.json", "w"))
     print(f"done: {n} frames ({n / fps:.1f}s) in {time.time() - t0:.0f}s", flush=True)
 
 

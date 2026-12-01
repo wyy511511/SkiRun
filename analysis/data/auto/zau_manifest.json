@@ -1,0 +1,61 @@
+{
+ "video": "zau_w_dh_2026-01-10.mp4",
+ "duration_s": 8740.07,
+ "index_s": 216,
+ "runs_s": 11,
+ "n_candidates": 85,
+ "n_runs": 66,
+ "n_weak": 19,
+ "n_replays": 0,
+ "reference": [
+  5380.2,
+  5445.2
+ ],
+ "landmarks_s": 776,
+ "n_landmarks": 22,
+ "noise_all": 0.22,
+ "coverage": [
+  6,
+  58
+ ],
+ "n_runs_used": 55,
+ "origin": {
+  "lead_to_first_landmark_s": 2.26,
+  "n_runs": 18,
+  "spread_s": 0.3,
+  "found": true
+ },
+ "params": {
+  "probe_len_s": 30,
+  "probe_dil_s": 1,
+  "probe_thr": 0.55,
+  "probe_sep_s": 60,
+  "probe_excl_s": 90,
+  "extent_step_s": 5,
+  "extent_level": 0.25,
+  "extent_bridge_s": 30,
+  "extent_shrink_s": 5,
+  "extent_despace_s": 15,
+  "extent_back_s": 240,
+  "extent_fwd_s": 240,
+  "confirm_s": 20.0,
+  "weak_min_hits": 4,
+  "weak_min_frac": 0.15,
+  "run_min_score": 0.35,
+  "replay_sim": 0.9,
+  "replay_frac": 0.5,
+  "pre_s": 8.0,
+  "post_margin_s": 12.0,
+  "min_cov_abs": 8,
+  "min_cov_frac": 0.25,
+  "origin_quiet_q": 0.35,
+  "origin_min_runs": 5,
+  "origin_camera_lag_s": 1.1,
+  "dup_start_s": 30.0,
+  "dup_interval_frac": 0.7,
+  "replay_lm_spread_s": 0.06,
+  "replay_lm_min": 6
+ },
+ "n_listed_twice": 10,
+ "n_replays_by_landmarks": 1
+}
