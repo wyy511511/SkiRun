@@ -124,8 +124,12 @@ async function asset(request, env, path) {
 }
 
 // The run list is a static asset: it changes only with a new deployment, and a deployment starts fresh isolates.
-// So it is read once per isolate and data set, not on every video or thumbnail request.
-const MANIFESTS = new WeakMap(); // ASSETS binding -> Map(base -> Promise<runs>)
+// So the parsed list is kept per isolate and data set, not read on every video or thumbnail request.
+// Only a finished list is kept, never the promise of a read that is still under way. A promise belongs to the
+// request that started it: when the browser cancels that request (it does so on every jump in a video), the read
+// is cancelled with it, and every later request waiting on the same promise fails. Keeping the promise made the
+// isolate answer 503 to all media requests of that data set until it was replaced (seen on 2026-11-30).
+const MANIFESTS = new WeakMap(); // ASSETS binding -> Map(base -> runs)
 
 async function readRuns(request, env, base) {
   const response = await asset(request, env, base + '/data/runs.js');
@@ -135,18 +139,16 @@ async function readRuns(request, env, base) {
   return data.runs;
 }
 
-function loadRuns(request, env, base = '') {
+async function loadRuns(request, env, base = '') {
   const binding = env.ASSETS;
   if (!binding || typeof binding !== 'object') return readRuns(request, env, base);
   let byBase = MANIFESTS.get(binding);
   if (!byBase) MANIFESTS.set(binding, byBase = new Map());
-  let pending = byBase.get(base);
-  if (!pending) {
-    pending = readRuns(request, env, base);
-    byBase.set(base, pending);
-    pending.catch(() => byBase.delete(base)); // a failed read is retried by the next request
-  }
-  return pending;
+  const kept = byBase.get(base);
+  if (kept) return kept;
+  const runs = await readRuns(request, env, base);   // each request that arrives before the list is kept reads it itself
+  byBase.set(base, runs);
+  return runs;
 }
 
 async function frame(request, env, base = '', keys = '') {
@@ -156,7 +158,7 @@ async function frame(request, env, base = '', keys = '') {
     return json({error: 'invalid_frame_request'}, 400);
   let runs; const t0 = Date.now();
   try { runs = await loadRuns(request, env, base); }
-  catch { return json({error: 'invalid_run_manifest'}, 503); }
+  catch (error) { console.error('invalid_run_manifest', base, String(error?.message || error)); return json({error: 'invalid_run_manifest'}, 503, {'Retry-After': '1'}); }
   const run = runs.find(r => r.bib === bib);
   const k = run ? Math.floor((t - run.clip_start) * FPS + 1e-6) : -1;
   if (!run || k < 1 || k > Math.floor(run.clip_dur * FPS) - 2) return json({error: 'frame_outside_clip'}, 404);
@@ -194,8 +196,10 @@ export default {
       if (!STATIC_PATHS.has(path)) return json({error: 'not_found'}, 404, {}, head);
       if (!env.ASSETS) return json({error: 'assets_not_configured'}, 503, {}, head);
       return await env.ASSETS.fetch(request);
-    } catch {
-      return json({error: 'storage_unavailable', message: 'The configured storage could not serve this request.'}, 503, {}, head);
+    } catch (error) {
+      // The reason goes to the Worker's log (wrangler tail), not to the visitor.
+      console.error('storage_unavailable', request.method, base + path, String(error?.message || error));
+      return json({error: 'storage_unavailable', message: 'The configured storage could not serve this request.'}, 503, {'Retry-After': '1'}, head);
     }
   },
 };

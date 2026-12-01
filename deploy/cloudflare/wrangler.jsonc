@@ -3,6 +3,8 @@
   "name": "alpine-telemetry-demo",
   "main": "src/worker.mjs",
   "compatibility_date": "2026-11-01",
+  // Keeps the Worker's own log lines (for example the reason of a 503) in the Cloudflare dashboard for a few days.
+  "observability": {"enabled": true},
   "assets": {
     "directory": "./.generated/public",
     "binding": "ASSETS",

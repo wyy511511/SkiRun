@@ -181,3 +181,26 @@ test('the Downhill page under /downhill/ has its own manifest and R2 keys, and t
   assert.equal((await worker.fetch(request('/downhill/clips/dh_run03.mp4'), env)).status, 404);    // a clip of the other data set
   assert.equal(await (await worker.fetch(request('/report.html'), env)).text(), '<html>Report</html>');
 });
+
+// Regression, 2026-11-30: the run list used to be kept as a promise shared by all requests. When the request that
+// started the read was cancelled by the browser, every later media request of that data set got 503.
+test('the run list is read by each request until one read has finished, then kept', async () => {
+  const {env} = setup(); let reads = 0; const real = env.ASSETS.fetch;
+  env.ASSETS = {async fetch(req) { if (new URL(req.url).pathname === '/data/runs.js') reads++; return real(req); }};
+  const both = await Promise.all([worker.fetch(request(undefined, {Range: 'bytes=0-1'}), env), worker.fetch(request(undefined, {Range: 'bytes=0-1'}), env)]);
+  assert.deepEqual(both.map(r => r.status), [206, 206]); assert.equal(reads, 2);
+  assert.equal((await worker.fetch(request(undefined, {Range: 'bytes=0-1'}), env)).status, 206); assert.equal(reads, 2);
+  assert.equal((await worker.fetch(request('/api/frame?bib=6&t=101&w=240'), env)).status, 200); assert.equal(reads, 2);
+});
+test('a run-list read that never finishes, or fails, does not affect later requests', async () => {
+  const {env} = setup(); const real = env.ASSETS.fetch; let n = 0;
+  env.ASSETS = {fetch(req) {
+    if (new URL(req.url).pathname !== '/data/runs.js') return real(req);
+    n++; return n === 1 ? new Promise(() => {}) : n === 2 ? Promise.reject(new Error('cancelled')) : real(req);   // 1: its request was cancelled; 2: fails
+  }};
+  worker.fetch(request(), env);                                  // never answers, like a cancelled request
+  const failed = await worker.fetch(request(), env);
+  assert.equal(failed.status, 503); assert.equal(failed.headers.get('Retry-After'), '1');
+  const res = await Promise.race([worker.fetch(request(undefined, {Range: 'bytes=2-5'}), env), new Promise(ok => setTimeout(() => ok(null), 2000))]);
+  assert.ok(res, 'the third request must not wait for the first one'); assert.equal(res.status, 206); assert.equal(await res.text(), '2345');
+});
